@@ -231,8 +231,8 @@ setup.himari.canStart = function () {
     return !!nq?.barter_day && variables().game.day >= nq.barter_day + 3;
 };
 
-/** Is the step allowed right now (gap, time, extra condition)? place is checked by the caller. */
-setup.himari.ready = function (step) {
+/** Is the step allowed right now (gap, time, extra condition)? place is checked by the caller. skipTime: ignore the time window. */
+setup.himari.ready = function (step, skipTime) {
     const day = variables().game.day;
     const q = setup.himari.q();
     if (step.id === 'delivery') {
@@ -244,7 +244,22 @@ setup.himari.ready = function (step) {
         if (day < last + Math.max(1, step.gap)) return false;
     }
     if (step.needs && !step.needs(q)) return false;
-    return timeBetween(step.from, step.to);
+    return skipTime ? true : timeBetween(step.from, step.to);
+};
+
+/**
+ * Outside.tw: the Sanctuary tile is closed after 18:00, but The Air Hole only fires on arrival at night. While it is
+ * due, keep the tile open when leaving now (travelHours on the road) would arrive inside its time window.
+ */
+setup.himari.nightTripOpen = function (travelHours) {
+    const step = setup.himari.nextStep();
+    if (!step || step.id !== 'airhole' || !setup.himari.ready(step, true)) return false;
+    const now = new Date(variables().gameDate);
+    const arrive = (now.getHours() * 60 + now.getMinutes() + Math.round(travelHours * 60)) % 1440;
+    const toMins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+    const from = toMins(step.from), to = toMins(step.to);
+    // same comparison as timeBetween: from inclusive, to exclusive, window may wrap past midnight
+    return from <= to ? (arrive >= from && arrive < to) : (arrive >= from || arrive < to);
 };
 
 /** Has the player been kind enough that The Lesson comes early (or a repeat punishment)? */

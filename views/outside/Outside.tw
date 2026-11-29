@@ -35,7 +35,7 @@
 		<<grid settlement octavia 'Octavia - Camp' "Octavia's Camp" 0 _isDisabled>>
   <</if>>
   <<if ($game.location.sanctuary ?? false)>>
-  	<<set _isDisabled = (!timeBetween('08:00', '18:00') ? 30 : 4)>>
+  	<<set _isDisabled = (!timeBetween('08:00', '18:00') && !setup.himari.nightTripOpen(($player.horse ?? false) ? 2 : 4) ? 30 : 4)>>
     <<grid outside sanctuary 'Sanctuary' 'Sanctuary' 0 _isDisabled>>
   <</if>>
   <<if ($game.location.quarry ?? false)>>

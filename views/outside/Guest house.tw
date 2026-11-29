@@ -17,7 +17,9 @@
 		<span @class="_hornyClass">
 			<<link '<div class="char-in-location">[img[setup.ImagePath+"people/laura/avatar.jpg"]]</div>'>>
 				<<set _guests = setup.getAvailablePersons18yo($guests)>>
-				<<if (_guests[0] ?? []).length && timeBetween('10:00', '11:00')>>
+				<<if $characters.laura.quests.gear_back && !$characters.laura.quests.gear_returned_day>>
+					<<goto 'Laura - What the Lab Left home'>>
+				<<elseif (_guests[0] ?? []).length && timeBetween('10:00', '11:00')>>
 					<<goto 'Lab'>>
 				<<else>>		
 					<<goto 'Laura - lab talk'>>
