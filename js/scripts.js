@@ -26,16 +26,33 @@ function checkVideos() {
         $('video').each(function(){
             $(this)[0].pause();
             $(this)[0].volume = SugarCube.settings.volume / 100;
+            $(this)[0].muted = !(SugarCube.settings.volume > 0); /* a tap on play gets sound; playVideo mutes again if needed */
             if(!SugarCube.settings.autoplay) {
                 return;
             }
             if ($(this).visible()) {
-                $(this)[0].play();
+                playVideo($(this)[0]);
             } else {
                 $(this)[0].pause();
             }
         });
     }, 500);
+}
+
+/* Videos start `muted playsinline` (iPhone only autoplays those, and plays them in the page instead of fullscreen).
+   Try with sound when the volume setting is on; if the browser refuses (no tap yet on iOS), play muted. */
+function playVideo(video) {
+    video.muted = !(SugarCube.settings.volume > 0);
+    const p = video.play();
+    if (p && typeof p.catch === 'function') {
+        p.catch(function () {
+            if (video.muted) {
+                return;
+            }
+            video.muted = true;
+            video.play().catch(function () {});
+        });
+    }
 }
 
 window.hasTime = function (hours, minutes, max = '23:59') {

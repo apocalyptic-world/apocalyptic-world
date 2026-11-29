@@ -741,6 +741,7 @@ Save.onLoad.add(function (save) {
                 if (!setup.humans.has(Number(value.gender), 'pussy')) {
                     delete value.pussy;
                 }
+                setup.humans.heightOf(value); /* 0.93: everyone gets a height (same roll every load, from id/name) */
             }
             for (const key of Object.keys(value)) {
                 walk(value[key], depth + 1);

@@ -17,7 +17,8 @@ setup.automatization = {
       help:
         'When on:<ul>' +
         '<li>Prevents you from giving a settler duplicate items</li>' +
-        '<li>Morning check removes duplicates</li></ul>When off<ul>' +
+        '<li>Morning check removes duplicates</li>' +
+        '<li>Arrows never count as duplicates</li></ul>When off<ul>' +
         '<li>Morning check - other rules may remove duplicates relevant to the rule</li></ul>',
     },
     job: {

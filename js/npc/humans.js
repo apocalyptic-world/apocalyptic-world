@@ -83,6 +83,34 @@ setup.humans = (function () {
         return FEMALE_NAMED.includes(gender) ? setup.npcFemaleNames : setup.npcMaleNames;
     }
 
+    /* ---------- height (cm, adult height; no gameplay effect) ---------- */
+
+    const BORN_MALE = Object.freeze([1, 2]);
+    const HEIGHT = Object.freeze({ female: [165, 6.5], male: [178, 7], min: 148, max: 200 });
+
+    /** A random adult height for this gender (born male or born female), roughly a bell curve. */
+    function heightRoll(gender, rng = Math.random) {
+        const [mean, sd] = BORN_MALE.includes(Number(gender)) ? HEIGHT.male : HEIGHT.female;
+        const z = (rng() + rng() + rng() - 1.5) * 2; /* sum of 3 uniforms: mean 0, sd 1 */
+        return Math.max(HEIGHT.min, Math.min(HEIGHT.max, Math.round(mean + z * sd)));
+    }
+
+    /** A repeatable rng from a text (an NPC's id or name), so a height rolled for an old NPC never changes. */
+    function seededRng(text) {
+        let h = 2166136261;
+        for (const c of String(text)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+        return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0, h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0, h ^= h >>> 16) >>> 0) / 4294967296;
+    }
+
+    /** The person's height, rolled (from id/name, so always the same) and stored if they have none yet. */
+    function heightOf(npc) {
+        if (!npc) return null;
+        if (typeof npc.height !== 'number') {
+            npc.height = heightRoll(npc.gender, seededRng(npc.id ?? npc.name ?? 'npc'));
+        }
+        return npc.height;
+    }
+
     /** Removes body fields this person's gender doesn't have (e.g. a boy's pussy from the old <<newchild>>). */
     function fitBody(npc) {
         for (const part of Object.keys(ANATOMY)) {
@@ -99,7 +127,7 @@ setup.humans = (function () {
      * The fields every person has, at any age. Body fields depend on gender: `pussy` (experience, starts at 0),
      * `breasts` and `dick` (sizes from body, when given) only exist for the genders that have them.
      * @param {{ gender: number, name: string, birthDate: Date, id?: string,
-     *           looks?: { race?, naturalHair?, hair?, eyes?, beauty? }, body?: { breasts?, dick? } }} p
+     *           looks?: { race?, naturalHair?, hair?, eyes?, beauty? }, body?: { breasts?, dick?, height? } }} p
      */
     function humanBeing({ gender, name, birthDate, id = newId(), looks = {}, body = {} }) {
         const person = {
@@ -146,6 +174,7 @@ setup.humans = (function () {
             bj: 0,
             dp: 0
         };
+        person.height = body.height ?? heightRoll(gender);
         if (has(gender, 'pussy')) person.pussy = 0;
         if (has(gender, 'breasts') && body.breasts) person.breasts = body.breasts;
         if (has(gender, 'dick') && body.dick) person.dick = body.dick;
@@ -174,7 +203,8 @@ setup.humans = (function () {
                 eyes: setup.eyesRoll(race, naturalHair),
                 beauty: mother.beauty
             },
-            body: { breasts: mother.breasts }
+            /* adult height: a roll for the baby's gender, pulled halfway toward how tall or short the mother is */
+            body: { breasts: mother.breasts, height: Math.max(HEIGHT.min, Math.min(HEIGHT.max, heightRoll(gender, rng) + Math.round(((mother.height ?? HEIGHT.female[0]) - HEIGHT.female[0]) / 2))) }
         });
 
         Object.assign(child, {
@@ -249,7 +279,7 @@ setup.humans = (function () {
             name: name ?? pick(rng, namesFor(gender)),
             birthDate: birthDateFor(age, now, rng),
             looks: { race, naturalHair, hair, eyes, beauty },
-            body: { breasts: pick(rng, SIZES), dick: pick(rng, SIZES) }
+            body: { breasts: pick(rng, SIZES), dick: pick(rng, SIZES), height: heightRoll(gender, rng) }
         });
         Object.assign(npc, {
             corruption: randInt(rng, 0, 50),
@@ -349,6 +379,8 @@ setup.humans = (function () {
         newId,
         copyPlain,
         fitBody,
+        heightRoll,
+        heightOf,
         humanBeing,
         newBorn,
         newAdult,

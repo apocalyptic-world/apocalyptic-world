@@ -77,7 +77,16 @@
 		<<elseif $characters.vincent.quests.old_debt_day && !$characters.vincent.quests.old_debt_followup_day>>
 			Talk with Vincent in the farm
 		<<else>>
-			<<if !$characters?.rodger?.quests?.dead>>
+			<<if !$characters?.rodger?.quests?.dead && $characters?.dom?.dead && !isMetChar('negan')>>
+				/* Isabel's route: Dom is dead, so the Sanctuary opens by trade (Sanctuary.tw: 20 sold) */
+				<<if ($player.stats.slaves_sold ?? 0) < 20>>
+					Sell slaves at the Underground slave market (<<= $player.stats.slaves_sold ?? 0>>/20), then visit the Sanctuary.
+				<<else>>
+					Visit the Sanctuary.
+				<</if>>
+			<<elseif !$characters?.rodger?.quests?.dead && $characters?.dom?.dead>>
+				Progress with Negan's story or wait.
+			<<elseif !$characters?.rodger?.quests?.dead>>
 				Progress with Dom's story or wait.
 			<<else>>
 				<<if !$characters.vincent.quests.wood_house>>

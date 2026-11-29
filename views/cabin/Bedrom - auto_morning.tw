@@ -102,13 +102,12 @@
             <<if ['coat_wolf'].includes(_item)>><<continue>><</if>>
             <<set _itemcount = setup.npcInventoryCount(_npc, _item)>>
 
-            /* duplicates go to backpack or storage */
-            <<if _ruleDup || (_ruleCondom  && _item === 'condom')  || (_ruleDumbbell  && ['dumbbell', 'kettlebell', 'dumbestbell'].includes(_item)) ||
+            /* duplicates go to backpack or storage; stackable items (arrows, setup.npcInventoryMultipleItems) never count as duplicates */
+            <<if !setup.npcInventoryMultipleItems.includes(_item) && (_ruleDup || (_ruleCondom  && _item === 'condom')  || (_ruleDumbbell  && ['dumbbell', 'kettlebell', 'dumbestbell'].includes(_item)) ||
                     (_ruleHunter &&  ['bow', 'axe'].includes(_item)) ||
-                    (_ruleJob &&  !['condom', 'dumbbell', 'kettlebell', 'dumbestbell'].includes(_item)) >>
+                    (_ruleJob &&  !['condom', 'dumbbell', 'kettlebell', 'dumbestbell'].includes(_item))) >>
                 <<if _itemcount > 1>>
-                    /* armed jobs with crossbow in loadout keep up to 2 arrows */
-                    <<set _maxAllowed = (_isArmedJob && _item === 'arrow' && _effectiveJobTools.includes('crossbow')) ? 2 : 1>>
+                    <<set _maxAllowed = 1>>
                     <<if _itemcount > _maxAllowed>>
                         <<set _stripCount = _itemcount - _maxAllowed>>
                         <<run setup.cabinInventory.from_npc(_npc, _item, _stripCount, _managedWeapons.includes(_item))>>

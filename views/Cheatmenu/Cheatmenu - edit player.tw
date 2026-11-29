@@ -20,6 +20,10 @@
         <td>Money (caps):</td>
         <td><<numberbox "_money" $player.money>></td>
     </tr>
+    <tr>
+        <td>Horniness (0-100):</td>
+        <td><<numberbox "_horny" $player.horny>></td>
+    </tr>
 </table>
 
 <<link 'Save'>>
@@ -28,6 +32,8 @@
     <<set $player.endurance = Math.max(0, Math.floor(_endurance))>>
     <<set $player.reputation = Math.max(0, Math.floor(_reputation))>>
     <<set $player.money = Math.max(0, Math.floor(_money))>>
+    <<set $player.horny = Math.min(100, Math.max(0, Math.floor(_horny)))>> /* a percentage: the bar is full at 100 */
+    <<updatemeter '$hornyBar' `$player.horny / 100`>>
     <<goto `passage()`>>
     <<dialogclose>>
 <</link>>
