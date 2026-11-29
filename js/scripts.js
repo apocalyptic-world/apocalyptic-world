@@ -243,7 +243,9 @@ setup.conditions = {
             let chance = 0;
             if (v.game.outbreak && setup.fever.patients().length) chance += v.game.outbreak.quarantine ? 3 : 8;
             if (opts.isColdSnap) chance += 3;
-            const rotten = v.game.foodRotten && setup.percentageChance(30); /* the guests' rotten food (sleepRottenFood) */
+            if (setup.perks.rank('iron_stomach')) chance = chance * (100 - setup.perks.val('iron_stomach')) / 100;
+            /* the guests' rotten food (sleepRottenFood); Iron Stomach never gets sick from it */
+            const rotten = v.game.foodRotten && !setup.perks.rank('iron_stomach') && setup.percentageChance(30);
             if (rotten || (chance && setup.percentageChance(chance))) {
                 C.set('sick', setup.conditionList.sick.days);
                 msg(rotten
@@ -871,6 +873,13 @@ setup.includesAll = function(have, want) {
 
 /** Percent chance that person agrees to sex with a partner of gender (default 1: the MC); rules in setup.npcs.mcAttraction. */
 setup.sexChance = function (person, gender = 1, beauty) {
+    /* asked by the MC (no beauty given): Smooth Talker perk adds on top */
+    /* never past a real blocker (married, incest policy, orientation): those stay as they are */
+    if (beauty === undefined && setup.perks.val('smooth_talker')) {
+        const base = setup.sexChance(person, gender, Number(person.relationship) || 0);
+        if (base >= 100 || setup.npcs.mcAttraction(person, gender).blocker) return base;
+        return Math.min(100, base + setup.perks.val('smooth_talker'));
+    }
     const appeal = (beauty ?? person.relationship);
     const { blocker, reason } = setup.npcs.mcAttraction(person, gender);
 
@@ -914,7 +923,13 @@ setup.suicideChance = function (person) {
     return new Date(year, month - 1, day); 
   }
 
+  /** Second argument for pregnancy rolls where someone other than the MC is the father (clients, crowds, strangers). */
+  setup.NOT_MC_FATHER = Object.freeze({ id: 'not_mc' });
+
   setup.pregnancyChance = function (person, father) {
+    // the MC is the father when none is given (or father is the MC object / 'mc'); the potion and Virile only work for him
+    var mcFather = !father || father === 'mc' || father.id === 'mc';
+    if (mcFather && setup.perks.rank('virile') && variables().player.fertilityMode === 'none') return false; /* Virile perk */
     // A feral nun sensed she is ovulating today (Church encounter - feral fertile); noted before any early return
     var ovulating = setup.churchEncounters.fertileToday(person);
     if (father && (father.traits ?? []).includes('infertile')) return false;
@@ -952,8 +967,12 @@ setup.suicideChance = function (person) {
         chance = Math.min(100, chance*2);
     }
 
-    if(setup.conditionHas('fertility')) {
+    if(mcFather && setup.conditionHas('fertility')) {
         chance = Math.min(100, chance*2);
+    }
+
+    if(mcFather && setup.perks.rank('virile') && variables().player.fertilityMode === 'boosted') {
+        chance = Math.min(100, chance*2); /* Virile perk */
     }
 
     if(ovulating) {

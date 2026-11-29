@@ -19,7 +19,7 @@ A tin cup on the window sill, not yet rusted through. The door is ajar.
         <<run $('#opt_wait').hide()>>
         <<run $('#opt_drive').hide()>>
         <<addmins 15>>
-        <<if setup.percentageChance(60)>>
+        <<if setup.percentageChance(setup.perks.findChance(60))>>
             <center>
                 <<image 'places/explore_car/outpost2.jpg' sfw>>
             </center>
@@ -58,7 +58,7 @@ A tin cup on the window sill, not yet rusted through. The door is ajar.
         <<run $('#opt_wait').hide()>>
         <<run $('#opt_drive').hide()>>
         <<addmins 10>>
-        <<if setup.percentageChance(55)>>
+        <<if setup.percentageChance(setup.perks.findChance(55))>>
             The tire tracks lead around the back. Whoever it was pulled in off the road and parked out of sight — smart habit. They left in a hurry though: a sealed jerry can sits forgotten against the back wall, wedged behind a generator that stopped working years ago.
             <br /><br />
                         <center>
@@ -67,8 +67,9 @@ A tin cup on the window sill, not yet rusted through. The door is ajar.
             <br />
             Still sloshing. You don't ask questions about abandoned fuel.
             <br /><br />
-            You got <strong class="iitem">fuel (+20)</strong>.
-            <<set $player.car.fuel = Math.min($player.car.fuel + 20, 100)>>
+            <<set _foundFuel = setup.perks.fuel(20)>> /* Siphon Expert perk */
+            You got <strong class="iitem">fuel (+<<=_foundFuel>>)</strong>.
+            <<set $player.car.fuel = Math.min($player.car.fuel + _foundFuel, 100)>>
         <<else>>
             Three shallow mounds behind the building, no markers. The kind of graves people dig fast and don't come back to. A rusted rifle jammed barrel-down into the earth next to the largest one — whether that's a grave marker or a warning is hard to say.
             <br /><br />

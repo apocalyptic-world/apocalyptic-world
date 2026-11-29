@@ -45,7 +45,7 @@ You pulled over where the road ran straight enough to see anything coming, and g
 		<<set _cNpc.relationship = Math.min((_cNpc.relationship ?? 0) + 5, 100)>>
 		<<set _cNpc.happy = Math.min((_cNpc.happy ?? 0) + 5, 100)>>
 	<<else>>
-		<<set $player.car.health = Math.max(($player.car.health ?? 0) - 5, 0)>>
+		<<set $player.car.health = Math.max(($player.car.health ?? 0) - setup.perks.carDamage(5), 0)>>
 		<<set _cNpc.relationship = Math.min((_cNpc.relationship ?? 0) + 8, 100)>>
 	<</if>>
 	<<run setup.companionEvents.record($companionEvent.npcId, 'drive', { droveChoice: 'yes' })>>

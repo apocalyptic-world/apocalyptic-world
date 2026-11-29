@@ -133,12 +133,12 @@
 <<run window.buildMultipliers = window.buildMultipliers || {}; window.buildRequirements = {};>>
 <<for _baseBuildingName, _baseBuilding range _managementBuildings>>
     <<set _required to Object.keys(_baseBuilding.required)>>
-    <<set _workEnergy = _baseBuilding.energy>>
+    <<set _workEnergy = setup.perks.buildEnergy(_baseBuilding.energy)>> /* Handyman perk */
     <<capture _baseBuildingName, _baseBuilding, _required, _workEnergy>>
         <<if !_baseBuilding.show>>
             <<continue>>
         <</if>>
-        <<set _maxBuild = Math.floor($player.energy / _baseBuilding.energy)>>
+        <<set _maxBuild = Math.floor($player.energy / _workEnergy)>>
         <<if _baseBuilding.minutes>>
             <<set _minutesLeftToday = (23 * 60 + 59) - ($gameDate.getHours() * 60 + $gameDate.getMinutes())>>
             <<set _maxBuild = Math.min(_maxBuild, Math.max(1, Math.floor(_minutesLeftToday / _baseBuilding.minutes)))>>
@@ -179,11 +179,11 @@
 							  <</if>>
 							  <span @class="_hasCount < _reqCount ? 'req-insufficient' : ''"><span class="req-amount" @data-req-key="_reqKey" @data-req-base="_baseBuilding.required[_reqKey]"><<=_reqCount>></span> <<=Item.get(_reqKey).name>> <span class="req-missing"><<=_needtxt>></span></span><br />
 						  <</for>>
-						  <span @class="$player.energy < _baseBuilding.energy ? 'req-insufficient' : ''"><span class="req-amount" @data-energy-base="_baseBuilding.energy"><<=_baseBuilding.energy>></span> energy</span>
-						  <<if $player.energy < _baseBuilding.energy>>
+						  <span @class="$player.energy < _workEnergy ? 'req-insufficient' : ''"><span class="req-amount" @data-energy-base="_workEnergy"><<=_workEnergy>></span> energy</span>
+						  <<if $player.energy < _workEnergy>>
 					   	  	<<set _itemHasResources = false>>
 						  <</if>>
-						  <<run window.buildRequirements[_baseBuildingName] = {max: _maxBuild, energy: _baseBuilding.energy, minutes: _baseBuilding.minutes || 0, materials: Object.assign({}, _baseBuilding.required)};>>
+						  <<run window.buildRequirements[_baseBuildingName] = {max: _maxBuild, energy: _workEnergy, minutes: _baseBuilding.minutes || 0, materials: Object.assign({}, _baseBuilding.required)};>>
 					  </div>
 				  </td>
 				  <td style="width: 10%">
@@ -203,6 +203,7 @@
 	                                    <<run setup.cabinInventory.drop(_reqKey, _reqCount)>>
 									<</capture>>
 								<</for>>
+								<<xp `25 * _buildMult` 'building'>>
 	                            <<if _baseBuilding.minutes>>
 	                                <<addmins `_baseBuilding.minutes * _buildMult`>>
 	                            <</if>>

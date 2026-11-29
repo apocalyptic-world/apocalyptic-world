@@ -100,7 +100,7 @@
 
 <<if typeof $sexAction !== 'undefined'>>
     <<addmins 5>>
-    <<energy -3>>
+    <<energy `-setup.perks.sexEnergy(3)`>>
 
     <<set _hornyGained = 10>>
     <<horny _hornyGained>>
@@ -134,7 +134,7 @@
             <<=setup.pronounceWhat($tmpGirl, true)>> asks for mercy!<strong> (Submission + 2, Happy / Relationship - 5)</strong>
         <<else>>
             <<set
-                $tmpGirl.relationship = Math.min($tmpGirl.relationship + 1, 100),
+                $tmpGirl.relationship = Math.min($tmpGirl.relationship + setup.perks.loverRel(1), 100),
                 $tmpGirl.happy = Math.min($tmpGirl.happy + 1, 100)
             >>
             <<=setup.pronounceWhat($tmpGirl, true)>> welcomes the attention.<strong> (Happy / Relationship + 1)</strong>
@@ -157,7 +157,7 @@
 			<<=setup.displayName($tmpGirl, true)>> has an orgasm!<strong> (Happy / Relationship + 5)</strong>
 			<br />
 			<<set
-				$tmpGirl.relationship = Math.min($tmpGirl.relationship + 5, 100),
+				$tmpGirl.relationship = Math.min($tmpGirl.relationship + setup.perks.loverRel(5), 100),
 				$tmpGirl.happy = Math.min($tmpGirl.happy + 5, 100)>>
             <<if typeof $tmpGirl.orgasms !== 'undefined'>>
                 <<set $tmpGirl.orgasms++>>

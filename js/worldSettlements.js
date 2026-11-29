@@ -417,6 +417,7 @@ setup.settlements = {
 	},
 
 	modifyRelationship: function (s, delta, reason) {
+		if (delta > 0 && setup.perks.val('diplomat')) delta = Math.round(delta * (100 + setup.perks.val('diplomat')) / 100); /* Diplomat perk */
 		s.relationship = Math.max(-100, Math.min(100, s.relationship + delta));
 		if (reason) setup.settlements.logEvent(s, 'Relationship ' + (delta >= 0 ? '+' : '') + delta + ': ' + reason);
 		return s.relationship;
@@ -464,7 +465,7 @@ setup.settlements = {
 	/** Price multiplier applied to all trades. Below 1 = discount, above 1 = markup. */
 	getTradeModifier: function (s) {
 		// a Renowned (or Legend) leader on the notice board trades 5% cheaper everywhere
-		const discount = setup.noticeBoard ? setup.noticeBoard.tradeDiscount() : 1;
+		const discount = (setup.noticeBoard ? setup.noticeBoard.tradeDiscount() : 1) * (100 - setup.perks.val('haggler')) / 100; /* + Haggler perk */
 		if (setup.settlements.isAllied(s))     return 0.70 * discount;
 		if (setup.settlements.isFriendly(s))   return 0.85 * discount;
 		if (setup.settlements.isNeutral(s))    return 1.00 * discount;
@@ -506,7 +507,7 @@ setup.settlements = {
 		if (!setup.settlements.canTrade(s)) return null;
 
 		const config        = setup.settlements.typeConfig[s.type];
-		const wantsPremium  = 1.5;  // they pay 50 % above base price for items they need
+		const wantsPremium  = 1.5 * (100 + setup.perks.val('haggler')) / 100;  // they pay 50 % above base price for items they need (+ Haggler perk)
 		const goods         = [];
 
 		for (let i = 0; i < config.wantsGoods.length; i++) {

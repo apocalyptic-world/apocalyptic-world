@@ -43,6 +43,15 @@
                             <<goto `passage()`>>
                         <</link>>
                     <</if>>
+                    <<if setup.perks.rank('tinkerer') && !setup.perks.usedToday('tinkerer') && $player.car.health < 100>>
+                        <br />
+                        <<link 'Tinker (free fix, once a day)'>>
+                            <<run setup.perks.useToday('tinkerer')>>
+                            <<set $player.car.health = Math.min($player.car.health + 20, 100)>>
+                            <<addmins 30>>
+                            <<goto `passage()`>>
+                        <</link>>
+                    <</if>>
                 </td>
             </tr>
             <tr>

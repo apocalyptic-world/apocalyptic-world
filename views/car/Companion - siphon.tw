@@ -46,7 +46,8 @@ You both walked it once. The tank read heavy when <<=_cName>> knocked on it. But
 <div id="cs_all">
 <<linkreplace 'Take all of it'>>
 	<<run $('#cs_half, #cs_none').hide()>>
-	<<set $player.car.fuel = Math.min(($player.car.fuel ?? 0) + 30 + _cBonus, 100)>>
+	<<set _cFuel = setup.perks.fuel(30 + _cBonus)>> /* Siphon Expert perk */
+	<<set $player.car.fuel = Math.min(($player.car.fuel ?? 0) + _cFuel, 100)>>
 	<<set $player.goodwill -= 2>>
 	<<if _cHoarder>>
 		<<set _cNpc.happy = Math.min((_cNpc.happy ?? 0) + 5, 100)>>
@@ -66,7 +67,7 @@ You both walked it once. The tank read heavy when <<=_cName>> knocked on it. But
 		<br />
 		<<=setup.pronounceWhat(_cNpc, true)>> coiled the hose without being asked.
 		<br /><br />
-		<strong>(Fuel +<<=30 + _cBonus>>. <<=_cName>>: Happy +5. Goodwill -2)</strong>
+		<strong>(Fuel +<<=_cFuel>>. <<=_cName>>: Happy +5. Goodwill -2)</strong>
 	<<else>>
 		<<sayNpc _cNpc>>
 			They'll die out here without that. You know that, right?
@@ -74,7 +75,7 @@ You both walked it once. The tank read heavy when <<=_cName>> knocked on it. But
 		<br />
 		<<=setup.pronounceWhat(_cNpc, true)>> got back in the car before you did and didn't say anything else about it.
 		<br /><br />
-		<strong>(Fuel +<<=30 + _cBonus>>. <<=_cName>>: Relationship -5, Happy -10. Goodwill -2)</strong>
+		<strong>(Fuel +<<=_cFuel>>. <<=_cName>>: Relationship -5, Happy -10. Goodwill -2)</strong>
 	<</if>>
 	<br /><br />
 
@@ -87,7 +88,8 @@ You both walked it once. The tank read heavy when <<=_cName>> knocked on it. But
 <div id="cs_half">
 <<linkreplace 'Take half and leave the rest'>>
 	<<run $('#cs_all, #cs_none').hide()>>
-	<<set $player.car.fuel = Math.min(($player.car.fuel ?? 0) + 15 + _cBonus, 100)>>
+	<<set _cFuel = setup.perks.fuel(15 + _cBonus)>> /* Siphon Expert perk */
+	<<set $player.car.fuel = Math.min(($player.car.fuel ?? 0) + _cFuel, 100)>>
 	<<set _cNpc.relationship = Math.min((_cNpc.relationship ?? 0) + 2, 100)>>
 	<<run setup.companionEvents.record($companionEvent.npcId, 'siphon', { siphonChoice: 'half' })>>
 
@@ -98,7 +100,7 @@ You both walked it once. The tank read heavy when <<=_cName>> knocked on it. But
 		That's the right amount of wrong. I can live with that.
 	<</sayNpc>>
 	<br />
-	<strong>(Fuel +<<=15 + _cBonus>>. <<=_cName>>: Relationship +2)</strong>
+	<strong>(Fuel +<<=_cFuel>>. <<=_cName>>: Relationship +2)</strong>
 	<br /><br />
 
 	<<link 'Drive on'>>

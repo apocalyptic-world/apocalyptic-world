@@ -34,6 +34,11 @@ setup.guestRoom = {
         return variables().guesthouseLimit - before;
     },
 
+    /** Places to sleep: the built beds plus the Big House perk (js/perks.js). MAX and building only count built beds. */
+    capacity: function () {
+        return this.limit() + setup.perks.val('big_house');
+    },
+
     isMaxed: function () {
         return this.limit() >= this.MAX;
     },
@@ -49,7 +54,7 @@ setup.guestRoom = {
     },
 
     freeBeds: function () {
-        return Math.max(0, this.limit() - this.occupants().length);
+        return Math.max(0, this.capacity() - this.occupants().length);
     },
 
     /** True when the guest house is built and has `count` free beds. Gate every guest-house offer with this. */
@@ -100,7 +105,7 @@ setup.guestRoom = {
             return [];
         }
 
-        let settle = bedless.length - Math.max(0, guests.length - this.limit());
+        let settle = bedless.length - Math.max(0, guests.length - this.capacity());
         for (const baby of bedless) {
             if (settle <= 0) {
                 break;

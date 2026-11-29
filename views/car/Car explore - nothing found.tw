@@ -5,7 +5,12 @@
 	[img[setup.ImagePath+'places/explore_car/nothing.jpg']]
 </center>
 <br /><br />
-You found nothing while driving around.
+<<set _keenFind = setup.perks.keenEyeFind()>>
+<<if _keenFind>>
+	You almost turned back. <<= _keenFind>>
+<<else>>
+	You found nothing while driving around.
+<</if>>
 <br /><br />
 <<set _companionKeys = setup.companions.ids()>>
 <<set _eligibleKeys = []>>

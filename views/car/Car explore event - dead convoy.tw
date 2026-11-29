@@ -19,7 +19,7 @@ The whole place feels dead, but not forgotten.
 <div id="option_search">
     <<linkreplace 'Stop and search the convoy'>>
         <<run $('#option_avoid').hide()>>
-        <<if setup.percentageChance(50)>>
+        <<if setup.percentageChance(setup.perks.findChance(50))>>
             <center>
                 <<image 'places/explore_car/dead_convoy2.jpg' sfw>>
             </center>
@@ -65,7 +65,7 @@ The whole place feels dead, but not forgotten.
             <br />
             Takes 30 minutes to patch or swap. You get the uneasy feeling this wasn’t an accident.
             <<addmins 30>>
-            <<set $player.car.health -=5>>
+            <<set $player.car.health = Math.max(0, $player.car.health - setup.perks.carDamage(5))>>
         <</if>>
         <br /><br />
         <<link 'Leave'>>

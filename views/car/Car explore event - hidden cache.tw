@@ -36,10 +36,11 @@ Whoever left this had somewhere to go, and a vehicle to get there.
         The map marks routes between locations — old highway connectors, fuel caches, rest stops. The kind of knowledge that's only useful if you can actually cover ground. Which you can.
         <br /><br />
         <<set _food = randomInteger(3, 6)>>
-        You found <strong class="iitem"><<=_food>> food</strong>, <strong class="iitem">2 bandages</strong>, and <strong class="iitem">fuel (+15)</strong>.
+        <<set _foundFuel = setup.perks.fuel(15)>> /* Siphon Expert perk */
+        You found <strong class="iitem"><<=_food>> food</strong>, <strong class="iitem">2 bandages</strong>, and <strong class="iitem">fuel (+<<=_foundFuel>>)</strong>.
         <<pickup $backpack 'food' _food>>
         <<pickup $backpack 'bandage' 2>>
-        <<set $player.car.fuel = Math.min($player.car.fuel + 15, 100)>>
+        <<set $player.car.fuel = Math.min($player.car.fuel + _foundFuel, 100)>>
         <br /><br />
         <<set _labelFuel = 'Follow the fuel cache mark'>>
         <<set _labelFood = 'Follow the food supply mark'>>
@@ -49,14 +50,14 @@ Whoever left this had somewhere to go, and a vehicle to get there.
             <<run $('#cache_food').hide()>>
             <<run $('#cache_people').hide()>>
             <<addmins 40>>
-            <<if setup.percentageChance(65)>>
+            <<if setup.percentageChance(setup.perks.findChance(65))>>
                 <center>
                     <<image 'places/explore_car/cache3.jpg' 'sfw'>>
                 </center>
                 <br />
                 The marked location was a collapsed overpass, two fuel drums tucked under the concrete where they'd be invisible from the road.  Whoever left the map knew their routes.  The drums were half-full.
                 <br /><br />
-                <<set _extraFuel = randomInteger(10, 25)>>
+                <<set _extraFuel = setup.perks.fuel(randomInteger(10, 25))>> /* Siphon Expert perk */
                 You got <strong class="iitem">extra fuel (+<<=_extraFuel>>)</strong>.
                 <<set $player.car.fuel = Math.min($player.car.fuel + _extraFuel, 100)>>
             <<else>>
@@ -64,7 +65,7 @@ Whoever left this had somewhere to go, and a vehicle to get there.
                 <br /><br />
                 You drove away.  They didn't follow — the car was enough of a deterrent once it was moving.  But the ribs would remind you about this for a few days.
                 <<conditionAdd 'beaten'>>
-                <<set $player.car.health = Math.max($player.car.health - 5, 0)>>
+                <<set $player.car.health = Math.max($player.car.health - setup.perks.carDamage(5), 0)>>
             <</if>>
             <br /><br />
         <</linkreplace>>
@@ -74,7 +75,7 @@ Whoever left this had somewhere to go, and a vehicle to get there.
             <<run $('#cache_fuel').hide()>>
             <<run $('#cache_people').hide()>>
             <<addmins 40>>
-            <<if setup.percentageChance(60)>>
+            <<if setup.percentageChance(setup.perks.findChance(60))>>
                 The second circle led to a boarded-up rest stop off a highway connector.  Behind the counter, stacked neatly in plastic crates: canned goods, dried meat, sealed water bottles.  Someone had been stockpiling here — methodically, for a long time.  The dust on the shelves said they hadn't been back in months.
                 <br /><br />
                 <<set _extraFood = randomInteger(8, 15)>>
@@ -105,7 +106,7 @@ Whoever left this had somewhere to go, and a vehicle to get there.
                 <br /><br />
                 <<set _extraFood = randomInteger(3, 6)>>
                 <<pickup $backpack 'food' _extraFood>>
-                <<pickup $backpack 'fuel' 1>>
+                <<pickup $backpack 'fuel' 1>><<if setup.perks.extraCan()>> (Siphon Expert: <strong class="iitem">+1 fuel can</strong>)<</if>>
                 <<set $player.goodwill += 2>>
                 <strong class="iitem">+<<=_extraFood>> food, +1 fuel, +2 goodwill</strong>.
                 <<if setup.guestRoom.hasRoom()>>

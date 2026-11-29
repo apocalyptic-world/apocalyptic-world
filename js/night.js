@@ -101,6 +101,7 @@ setup.night = {
      */
     loot: function (table, rolls) {
         const pool = (this.lootTables[table] ?? []).slice();
+        if (setup.perks.val('keen_eye') && setup.percentageChance(setup.perks.val('keen_eye'))) rolls += 1; /* Keen Eye perk */
         const found = [];
         for (let r = 0; r < rolls && pool.length; r++) {
             const total = pool.reduce((sum, entry) => sum + entry[3], 0);

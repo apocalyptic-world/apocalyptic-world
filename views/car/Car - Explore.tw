@@ -2,8 +2,9 @@
 <<set _randomNumber to Math.floor(Math.random() * 100) + 1>>
 <<set _compEvent = (setup.companions.count() > 0 ? setup.companionEvents.pick('car') : null)>>
 <<energy -30>>
+<<xp 10 'car explore'>>
 
-<<set _breakdownRisk = (100 - $player.car.health)/4>>
+<<set _breakdownRisk = setup.perks.carDamage((100 - $player.car.health)/4)>> /* Grease Monkey lowers it */
 <<if setup.percentageChance(_breakdownRisk)>>
 	<<goto 'Car breakdown event - Engine Failure'>>
 <<elseif $characters?.elsa?.quests?.shower_day && !$characters?.elsa?.quests.well_day>>

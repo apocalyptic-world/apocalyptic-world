@@ -6,6 +6,11 @@
 <<if $player.hunger > $player.maxHunger>>
 	<<set $player.hunger = $player.maxHunger>>
 <</if>>
+<<if $player.levelWelcome>>
+	/* an old save just got its level (setup.perks.migrate) */
+	<<run delete $player.levelWelcome>>
+	<<run setup.notify('<strong>MC levels are here!</strong> Your progress makes you level ' + $player.level + ' with ' + $player.perkPoints + ' perk points. Tap your level in the sidebar.', 9000, 'level-up')>>
+<</if>>
 <<if $player.conditions?.starving !== undefined && $player.hunger > setup.conditions.STARVING_HUNGER>>
 	<<run delete $player.conditions.starving>>
 <</if>>

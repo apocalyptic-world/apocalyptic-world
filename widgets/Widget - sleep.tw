@@ -52,7 +52,7 @@
   		<<drop $backpack 'food' 1>>
 		<<set $player.hunger = 100>>
   <<else>>
-  	  <<set $player.hunger -= 30>>
+  	  <<set $player.hunger -= (setup.perks.val('light_eater') || 30)>> /* Light Eater perk: 20 / 10 */
 	  <<run setup.sleepMessages.addMain('<span class="starving">You are starving!</span>')>>
   <</if>>
   <<set $player.mast to false>>
@@ -293,7 +293,7 @@
 <<set $forestKidnapEvent = null>>
 <<set $forestTollEvent = null>>
 <<set _guestCount = setup.guestRoom.occupants().length>>
-<<set _guestBeds = setup.guestRoom.limit()>>
+<<set _guestBeds = setup.guestRoom.capacity()>>
 <<set _bedsFree = _guestBeds - _guestCount>>
 <<if _guestCount >= 25>>
 	<<set _isOvercrowded = (_bedsFree < 3)>>
@@ -618,7 +618,7 @@
 <<if !_sleepDead>>
 <<set $player.showered to false>>
 
-<<if $player.horny > 70>>
+<<if $player.horny > 70 && !setup.perks.rank('insatiable')>> /* Insatiable perk: no penalty */
 	<<set $player.energy -= 30>>
 <</if>>
 <<updatemeter '$energyBar' `$player.energy / $player.maxEnergy`>>

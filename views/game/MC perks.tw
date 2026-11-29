@@ -1,0 +1,65 @@
+:: MC perks
+/* Opened as a dialog from the level line in the sidebar (widget mcLevelBar). Data and rules: js/perks.js */
+<div id="perks-body"><<include "MC perks body">></div>
+
+:: MC perks body [include]
+<<set _pl = setup.perks.p()>>
+<<set setup.perks.uiTab = setup.perks.uiTab ?? 'survivor'>>
+<div class="perks-head">
+	<strong>Level <<= _pl.level>></strong>
+	<<if _pl.level < setup.perks.MAX_LEVEL>>
+		&nbsp;&middot;&nbsp; <<= _pl.xp>> / <<= setup.perks.xpToNext(_pl.level)>> XP
+	<<else>>
+		&nbsp;&middot;&nbsp; max level
+	<</if>>
+	&nbsp;&middot;&nbsp; <span @class="_pl.perkPoints > 0 ? 'perk-points-dot' : ''">Perk points: <<= _pl.perkPoints>></span>
+</div>
+<div class="perks-help">You get XP from fights, finds, building, crafting, jobs and new partners. Each level gives 1 perk point. A perk needs its tree's stat; ranks 2 and 3 also need level <<= setup.perks.RANK_LEVEL[1]>> and <<= setup.perks.RANK_LEVEL[2]>>.</div>
+<div class="perk-tabs">
+	<<for _tKey, _tDef range setup.perks.TREES>>
+		<<capture _tKey>>
+			<span @class="'perk-tab' + (setup.perks.uiTab === _tKey ? ' active' : '')"><<link `_tDef.title`>>
+				<<set setup.perks.uiTab = _tKey>>
+				<<replace "#perks-body">><<include "MC perks body">><</replace>>
+			<</link>></span>
+		<</capture>>
+	<</for>>
+</div>
+<div class="perk-trees">
+	<<for _tKey, _tDef range setup.perks.TREES>>
+		<div @class="'perk-tree' + (setup.perks.uiTab === _tKey ? ' active' : '')">
+			<h3><<= _tDef.title>> <span class="perk-tree-stat">(<<= _tDef.statName>> <<= setup.perks.statValue(_tKey)>>)</span></h3>
+			<<for _pId, _pDef range setup.perks.LIST>>
+				<<if _pDef.tree !== _tKey>><<continue>><</if>>
+				<<set _pRank = setup.perks.rank(_pId)>>
+				<<set _pBlock = setup.perks.blocker(_pId)>>
+				<div @class="'perk-card' + (_pRank ? ' owned' : '') + (!_pBlock ? ' can-take' : '')">
+					<div class="perk-card-top">
+						<img @src="setup.ImagePath + 'game/perks/' + _pId + '.png'" class="perk-icon" alt="">
+						<div>
+							<div class="perk-title"><<= _pDef.title>></div>
+							<div class="perk-dots"><<for _d = 1; _d <= _pDef.values.length; _d++>><<if _d <= _pRank>>&#9679;<<else>>&#9675;<</if>><</for>></div>
+						</div>
+					</div>
+					<div class="perk-text">
+						<<if _pRank>><<= _pDef.text(_pDef.values[_pRank - 1])>><<else>><<= _pDef.text(_pDef.values[0])>><</if>>
+					</div>
+					<<if _pRank && _pRank < _pDef.values.length>>
+						<div class="perk-next">Rank <<= _pRank + 1>>: <<= _pDef.text(_pDef.values[_pRank])>></div>
+					<</if>>
+					<<if !_pBlock>>
+						<<capture _pId>>
+							<<link `_pRank ? 'Take rank ' + (_pRank + 1) : 'Take'`>>
+								<<run setup.perks.take(_pId)>>
+								<<replace "#perks-body">><<include "MC perks body">><</replace>>
+								<<run UIBar.update()>>
+							<</link>>
+						<</capture>>
+					<<elseif _pBlock !== 'Max rank' || !_pRank>>
+						<div class="perk-block"><<= _pBlock>></div>
+					<</if>>
+				</div>
+			<</for>>
+		</div>
+	<</for>>
+</div>

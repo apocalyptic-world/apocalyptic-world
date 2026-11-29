@@ -1,8 +1,9 @@
 :: Car - Explore night roll [Place bg-garage]
 <<energy -30>>
+<<xp 10 'car explore'>>
 <<set _nightRoll = random(1, 100)>>
 <<set _nightGo = null>>
-<<set _breakdownRisk = (100 - $player.car.health) / 4>>
+<<set _breakdownRisk = setup.perks.carDamage((100 - $player.car.health) / 4)>> /* Grease Monkey lowers it */
 <<if setup.percentageChance(_breakdownRisk)>>
 	<<set _nightGo = 'Car breakdown event - Engine Failure'>>
 <<elseif setup.frozenCamp.roll()>>

@@ -14,46 +14,46 @@
 Church done: (<<=$locationData.settlement.church_level * 20>>%)
 <br /><br />
 <<if $locationData.settlement.church_level === 0>>
-	You need <strong class="iitem">50 wood</strong> and 80 energy to help with the building<br /><br />
-	<<if $backpack.count('wood') >= 50 && $player.energy >= 80>>
+	You need <strong class="iitem">50 wood</strong> and <<= setup.perks.buildEnergy(80)>> energy to help with the building<br /><br />
+	<<if $backpack.count('wood') >= 50 && $player.energy >= setup.perks.buildEnergy(80)>>
 		<<link 'Help build church'>>
 			<<set $characters.rodger.relationship += 5>>
 			<<drop $backpack 'wood' 50>>
 			<<set $locationData.settlement.church_level++>>
 			<<addhours 8>>
-			<<energy -80>>
+			<<energy `-setup.perks.buildEnergy(80)`>><<xp 25 'building'>>
 			<<goto 'Settlement - build church #1'>>
 		<</link>>
 	<</if>>
 <<elseif $locationData.settlement.church_level === 1>>
-	You need <strong class="iitem">50 wood</strong> and 80 energy to help with the building<br /><br />
-	<<if $backpack.count('wood') >= 50 && $player.energy >= 80>>
+	You need <strong class="iitem">50 wood</strong> and <<= setup.perks.buildEnergy(80)>> energy to help with the building<br /><br />
+	<<if $backpack.count('wood') >= 50 && $player.energy >= setup.perks.buildEnergy(80)>>
 		<<link 'Help build church'>>
 			<<drop $backpack 'wood' 50>>
 			<<addhours 8>>
-			<<energy -80>>
+			<<energy `-setup.perks.buildEnergy(80)`>><<xp 25 'building'>>
 			<<set $locationData.settlement.church_level++>>
 			<<set $characters.rodger.relationship += 5>>
 			<<goto 'Settlement - build church #2'>>
 		<</link>>
 	<</if>>
 <<elseif $locationData.settlement.church_level === 2 || $locationData.settlement.church_level === 3>>
-	<<if $player.energy >= 80>>
+	<<if $player.energy >= setup.perks.buildEnergy(80)>>
 	  <<link 'Help build church'>>
 		  <<addhours 8>>
-		  <<energy -80>>
+		  <<energy `-setup.perks.buildEnergy(80)`>><<xp 25 'building'>>
 		  <<set $characters.rodger.relationship += 5>>
 		  <<set $locationData.settlement.church_level++>>
 		  <<goto 'Settlement - build church #2'>>
 	  <</link>>
 	<</if>>
 <<else>>
-	You need <strong class="iitem">5 ropes</strong> and 80 energy to help finish the building<br /><br />
-	<<if $backpack.count('rope') >= 5 && $player.energy >= 80>>
+	You need <strong class="iitem">5 ropes</strong> and <<= setup.perks.buildEnergy(80)>> energy to help finish the building<br /><br />
+	<<if $backpack.count('rope') >= 5 && $player.energy >= setup.perks.buildEnergy(80)>>
 		<<link 'Finish church'>>
 			<<drop $backpack 'rope' 5>>
 			<<addhours 8>>
-			<<energy -80>>
+			<<energy `-setup.perks.buildEnergy(80)`>><<xp 25 'building'>>
 			<<set $game.location.settlement_church = true>>
 			<<set $characters.rodger.relationship += 5>>
 			<<goto 'Settlement - church finished'>>

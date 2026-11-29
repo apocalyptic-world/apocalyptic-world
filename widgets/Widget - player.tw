@@ -43,7 +43,7 @@
 		<<set $player.conditions = {}>>
 	<</if>>
 	<<if typeof $player.conditions[$args[0]] === 'undefined'>>
-		<<set $player.conditions[$args[0]] = $game.day + setup.conditionList[$args[0]].days>>
+		<<set $player.conditions[$args[0]] = $game.day + setup.conditionList[$args[0]].days + ($args[0] === 'bleeding' && setup.perks.rank('field_medic') ? 1 : 0)>> /* Field Medic: bleeding gives one more day */
 	<</if>>
 	<<notify 3s>>
 		<<=setup.conditionList[$args[0]].title>>
@@ -160,7 +160,7 @@
 	<</if>>	
 	<<set $player.reputation++>>
 	<<set $player.goodwill-=5>>
-	<<set $player.money += $slaves[_args[0]].value>>
+	<<set $player.money += setup.perks.sellPrice($slaves[_args[0]].value)>> /* Haggler perk */
 	<<statsAdd 'slaves_sold'>>
 	<<slaveLeft _args[0] 'sold'>>
 <</widget>>
@@ -469,4 +469,35 @@
 			<<goto 'Wood cabin'>>
 		<</if>>
 	<</if>>
+<</widget>>
+
+/* 0.93 MC levels (js/perks.js): <<xp amount>> adds XP (level-up popup inside) */
+<<widget xp>>
+	<<run setup.perks.addXp(_args[0], _args[1])>>
+<</widget>>
+
+/* sidebar: level + XP, a marker while perk points are unspent, and the perks with a daily/toggle action */
+<<widget mcLevelBar>>
+	<<set _mcLv = setup.perks.p()>>
+	<div id="mc-level">
+		<<set _mcLvText = '<span class="mc-level-label">Level ' + _mcLv.level + '</span>' + (_mcLv.level < setup.perks.MAX_LEVEL ? ' <span class="mc-level-xp">' + _mcLv.xp + '/' + setup.perks.xpToNext(_mcLv.level) + ' XP</span>' : '') + (_mcLv.perkPoints > 0 ? ' <span class="perk-points-dot">&#9679; ' + _mcLv.perkPoints + '</span>' : '')>>
+		<<link _mcLvText>>
+			<<script>>Dialog.setup("Perks", "perks-dialog"); Dialog.wiki(Story.get("MC perks").processText()); Dialog.open();<</script>>
+		<</link>>
+		<<if setup.perks.rank('second_wind') && !setup.perks.usedToday('second_wind')>>
+			<div class="mc-perk-action"><<link 'Second Wind (+30 energy)'>>
+				<<run setup.perks.useToday('second_wind')>>
+				<<set $player.energy = Math.min($player.energy + setup.perks.val('second_wind'), $player.maxEnergy)>>
+				<<notify 3s>>You catch your breath. +<<= setup.perks.val('second_wind')>> energy<</notify>>
+				<<run UIBar.update()>>
+			<</link>></div>
+		<</if>>
+		<<if setup.perks.rank('virile')>>
+			<<set _mcFert = $player.fertilityMode ?? 'normal'>>
+			<div class="mc-perk-action"><<link `'Fertility: ' + _mcFert`>>
+				<<set $player.fertilityMode = { normal: 'boosted', boosted: 'none', none: 'normal' }[$player.fertilityMode ?? 'normal']>>
+				<<run UIBar.update()>>
+			<</link>></div>
+		<</if>>
+	</div>
 <</widget>>

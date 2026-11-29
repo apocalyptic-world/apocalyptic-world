@@ -459,6 +459,8 @@
 		<<conditionAdd 'beaten'>>
 		<<goto $fight.passageLost>>
 	<<else>>
+		/* M1 XP: 15 for the win + 5 per defeated enemy */
+		<<xp `15 + 5 * ($fight.defeatedEnemies ?? []).length` 'fight'>>
 		<<goto $fight.passageWon>>
 	<</if>>
 	<<unset $fight, $fightStart>>

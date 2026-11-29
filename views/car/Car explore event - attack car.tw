@@ -15,7 +15,7 @@ The impact jolted you violently, threatening to throw you off course as the two 
 Cursing and shouting erupted from the other car as <strong>four</strong> figures emerged, their faces hidden behind makeshift masks and goggles. 
 They brandished makeshift weapons, their intentions clear as they yelled at you to stop.
 <br /><br />
-<<set $player.car.health -=20>>
+<<set $player.car.health = Math.max(0, $player.car.health - setup.perks.carDamage(20))>>
 <<newguy>>
 <<sayNpc $tmpGuy>>
     Stop the car now or die!
@@ -59,7 +59,7 @@ They brandished makeshift weapons, their intentions clear as they yelled at you 
             <<set _chanceOfDamage -= 30>>
         <</if>>
         <<if setup.percentageChance(_chanceOfDamage)>>
-            <<set $player.car.health -=20>>
+            <<set $player.car.health = Math.max(0, $player.car.health - setup.perks.carDamage(20))>>
             As the other scavenger car bears down on you, you grit your teeth and press down hard on the accelerator, determined to escape the looming threat. With a roar of engines, your car lurches forward, kicking up a cloud of sand in its wake as you veer off course, desperately trying to evade the incoming collision.
             <br /><br />
             <center>

@@ -25,6 +25,7 @@
 <<elseif $weather?.weather === 'storm'>>
 	<<set _moneyEarned = Math.max(1, Math.round(_moneyEarned * 0.8))>>
 <</if>>
+<<set _moneyEarned = setup.perks.foreman(_moneyEarned, _npc)>> /* Foreman perk */
 <<set _moneyEarned = setup.eveningSchool.output(_npc, _moneyEarned)>> /* hours lost to evening class */
 <<set $player.money += _moneyEarned>>
 <<set _totals.caps = (_totals.caps ?? 0) + _moneyEarned>>

@@ -102,6 +102,8 @@ setup.sleep.processNpc = function(npc, opts) {
         if (isGuest) {
             const crowd = setup.personality.crowdMood(npc);
             if (crowd) npc.happy = Math.max(-100, Math.min(100, (npc.happy ?? 0) + crowd));
+            /* Inspiring perk: the MC lifts the adults' mood every day */
+            if (setup.perks.val('inspiring') && setup.getAge(npc) >= 18) npc.happy = Math.min(100, (npc.happy ?? 0) + setup.perks.val('inspiring'));
         }
         setup.personality.tickJobStreak(npc);
     }
@@ -247,7 +249,7 @@ setup.sleep.processNpc = function(npc, opts) {
                 // it a young street worker conceives within about a week, and every street
                 // pregnancy queues its own "Pregnancy street client" morning event.
                 const streetsConceptionChance = 25;
-                if (setup.percentageChance(streetsConceptionChance) && setup.pregnancyChance(npc) && !setup.npcInventoryHas(npc, 'condom') && !npc.chastityBelt) {
+                if (setup.percentageChance(streetsConceptionChance) && setup.pregnancyChance(npc, setup.NOT_MC_FATHER) && !setup.npcInventoryHas(npc, 'condom') && !npc.chastityBelt) {
                     npc.pregnancy = 0;
                     npc.pregnancy_father = 'unknown';
                     npc.pregnancy_event = 'streets';
@@ -466,6 +468,7 @@ setup.sleep.processNpc = function(npc, opts) {
                 if ((npc.traits ?? []).includes('hoarder')) giveCount = Math.max(0, Math.floor(giveCount / 2));
                 const inventiveBonus = giveCount > 0 && setup.personality.has(npc, 'inventive');
                 if (inventiveBonus) giveCount++;
+                giveCount = setup.perks.foreman(giveCount, npc); /* Foreman perk */
                 if (giveCount > 0) {
                     if (tmp.totals) tmp.totals[randItem] = (tmp.totals[randItem] ?? 0) + giveCount;
                     setup.cabinInventory.pickup(randItem, giveCount);

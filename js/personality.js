@@ -102,7 +102,8 @@ setup.personality = {
         if (this.has(npc, 'cautious')) mult -= 0.1;
         if (this.has(npc, 'consistent') && (npc.jobStreak?.days ?? 0) >= 30) mult += 0.1;
         if (setup.sex.hasAfterglow(npc)) mult += setup.sex.AFTERGLOW_OUTPUT;
-        return mult === 1 ? amount : Math.max(1, this.round(amount * mult));
+        const out = mult === 1 ? amount : Math.max(1, this.round(amount * mult));
+        return setup.perks.foreman(out, npc); /* Foreman perk (guests only) */
     },
 
     /** Extra job-skill progress on top of the normal +1 a night. */
@@ -148,7 +149,7 @@ setup.personality = {
     /** Nightly happiness change from how full the guesthouse is. */
     crowdMood: function (npc) {
         const sv = variables();
-        const fill = setup.guestRoom.occupants().length / Math.max(1, sv.guesthouseLimit ?? 3);
+        const fill = setup.guestRoom.occupants().length / Math.max(1, setup.guestRoom.capacity());
         if (this.has(npc, 'outgoing') && fill >= 0.6) return 1;
         if (this.has(npc, 'solitary')) {
             if (fill >= 0.8) return -1;

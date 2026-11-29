@@ -21,13 +21,13 @@
 				</td>
 				<td style="text-align: center;">
 					<<if (_shopItem.sell ?? true)>>
-						$<<print _shopItem.price>>
+						$<<print setup.perks.sellPrice(_shopItem.price)>>
 					<</if>>
 				</td>
 				<td>
 					<<if $backpack.has(_shopItem.name) && (_shopItem.sell ?? true)>>
 						<<link 'Sell'>>
-							<<set _totalMoney = _shopItem.price * _shopItems[_i].qty>>
+							<<set _totalMoney = setup.perks.sellPrice(_shopItem.price) * _shopItems[_i].qty>> /* Haggler perk */
 							<<if $backpack.count(_shopItem.name) < _shopItems[_i].qty>>
 								<<replace `'#shop-error-'+_i`>>You don't have enough items.<</replace>>
 							<<elseif _shopItems[_i].qty < 1>>
@@ -47,17 +47,17 @@
 							<</if>>
 						<</link>>
 
-						<<set _sellMax = Math.min($backpack.count(_shopItem.name), Math.floor(($shopMerchants[$args[0]]?.money ?? 0) / _shopItem.price))>>
+						<<set _sellMax = Math.min($backpack.count(_shopItem.name), Math.floor(($shopMerchants[$args[0]]?.money ?? 0) / setup.perks.sellPrice(_shopItem.price)))>>
 						<<if _sellMax > 0>>
 							<<set _linkName = "Sell max (" + _sellMax + ")">>
 							<<capture _sellMax>>
 								<<link _linkName>>
 									<<if $args[0] === 'farm' && _shopItem.name === 'wood' && _sellMax >= 100 && $backpack.has('axe')>><<achievement 'paul_bunyon'>><</if>>
-									<<set $player.money += _shopItem.price * _sellMax>>
+									<<set $player.money += setup.perks.sellPrice(_shopItem.price) * _sellMax>>
 									<<drop $backpack _shopItem.name _sellMax>>
 									<<set $shopMerchants??={}>>
 									<<set $shopMerchants[$args[0]]??={ money: 0 }>>
-									<<set $shopMerchants[$args[0]].money -= _shopItem.price * _sellMax>>
+									<<set $shopMerchants[$args[0]].money -= setup.perks.sellPrice(_shopItem.price) * _sellMax>>
 									<<goto $args[2]>>
 								<</link>>
 							<</capture>>
@@ -70,7 +70,7 @@
 				</td>
 				<td style="text-align: center;">
 					<<if (_shopItem.buy ?? true)>>
-						<<set _buyprice = (_shopItem.buyprice ??_shopItem.price) * (_shopItem.ratio ?? 1) >>
+						<<set _buyprice = setup.perks.buyPrice((_shopItem.buyprice ??_shopItem.price) * (_shopItem.ratio ?? 1))>> /* Haggler perk */
 						$<<=_buyprice>>
 					<</if>>
 				</td>

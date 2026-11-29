@@ -20,7 +20,7 @@
 	  <<elseif $player.int > 20>>
 	  		<<run _workEnergy -= 10>>
 	  <</if>>
-	  <<set _workEnergy = Math.abs(Math.min(10, _workEnergy))>>
+	  <<set _workEnergy = setup.perks.buildEnergy(Math.abs(Math.min(10, _workEnergy)))>> /* Handyman perk */
 
 	  <<set _required to Object.keys(_item.required)>>
 	  <<set _itemHasResources to true>>
@@ -79,6 +79,7 @@
 							  <<for _mi to 0; _mi lt _wbMult; _mi++>>
 								  <<run _workbenchItems[_items[_i]].after()>>
 							  <</for>>
+							  <<run setup.perks.afterCraft(_item.required, _wbMult)>> /* Scrapper perk + crafting XP */
 							  <<run delete window.wbMultipliers[_items[_i]]>>
 							  <<goto _workbenchItems[_items[_i]].goto>>
 						  <</link>>

@@ -592,6 +592,7 @@ setup.noticeBoard = {
         }
         st.counts[req.cat] = (st.counts[req.cat] ?? 0) + 1;
         st.counts.total = (st.counts.total ?? 0) + 1;
+        setup.perks.addXp(req.gold ? 40 : 20, 'notice board'); /* M1 XP */
         if (req.gold) st.counts.gold = (st.counts.gold ?? 0) + 1;
         if (st.lastDoneDay !== day) {
             st.streak = st.lastDoneDay === day - 1 ? st.streak + 1 : 1;

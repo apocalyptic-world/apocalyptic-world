@@ -7,9 +7,9 @@
     <<set $tmpGirl.quests ??= {}>>
     <<set $tmpGirl.quests.lastInteractionDay = $game.day>>
     <<addmins 5>>
-    <<energy -5>>
+    <<energy `-setup.perks.sexEnergy(5)`>>
     <<if setup.conditionHas('drunk')>>
-        <<energy -5>>
+        <<energy `-setup.perks.sexEnergy(5)`>>
     <</if>>
 
     <<set _hornyGained = (_sexActions[$sexAction]?.horny ?? 0)>>
@@ -78,9 +78,9 @@
 
         /* relationship + happy for all 3 */
         <<set
-            $tmpGirl.relationship  = Math.min($tmpGirl.relationship  + 1, 100),
-            $tmpGirl2.relationship = Math.min($tmpGirl2.relationship + 1, 100),
-            $tmpGirl3.relationship = Math.min($tmpGirl3.relationship + 1, 100),
+            $tmpGirl.relationship  = Math.min($tmpGirl.relationship  + setup.perks.loverRel(1), 100),
+            $tmpGirl2.relationship = Math.min($tmpGirl2.relationship + setup.perks.loverRel(1), 100),
+            $tmpGirl3.relationship = Math.min($tmpGirl3.relationship + setup.perks.loverRel(1), 100),
             $tmpGirl.happy  = Math.min($tmpGirl.happy  + 1, 100),
             $tmpGirl2.happy = Math.min($tmpGirl2.happy + 1, 100),
             $tmpGirl3.happy = Math.min($tmpGirl3.happy + 1, 100)
@@ -107,7 +107,7 @@
                 <<include 'Mc fuck orgasm'>>
                 <<=setup.displayName($tmpGirl, true)>> has an orgasm! <strong>(Happy / Relationship +5<<if _groupClimaxBond>>, with <<=setup.displayName($tmpGirl2, true)>> and <<=setup.displayName($tmpGirl3, true)>> +<<=_groupClimaxBond>><</if>>)</strong>
                 <br />
-                <<set $tmpGirl.relationship = Math.min($tmpGirl.relationship + 5, 100)>>
+                <<set $tmpGirl.relationship = Math.min($tmpGirl.relationship + setup.perks.loverRel(5), 100)>>
                 <<set $tmpGirl.happy        = Math.min($tmpGirl.happy        + 5, 100)>>
                 <<set $tmpGirl.orgasms ??= 0>>
                 <<set $tmpGirl.orgasms++>>

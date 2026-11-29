@@ -5,12 +5,12 @@
 You need <strong class="iitem">5 ropes</strong> and <strong class="iitem">20 wood</strong> to build the shop
 <br />
 <br />
-<<if $backpack.count('rope') >= 5 && $player.energy >= 80>>
+<<if $backpack.count('rope') >= 5 && $player.energy >= setup.perks.buildEnergy(80)>>
 	<<link 'Build shop'>>
 		<<drop $backpack 'rope' 5>>
 		<<drop $backpack 'wood' 20>>
 		<<addhours 8>>
-		<<energy -80>>
+		<<energy `-setup.perks.buildEnergy(80)`>><<xp 25 'building'>>
 		<<set $game.location.settlement_shop = true>>
 		<<set $characters.rodger.relationship += 5>>
 		<<goto 'Settlement - shop'>>

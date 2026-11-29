@@ -3,6 +3,7 @@
 <<set _hasCompanions = setup.companions.count() > 0>>
 <<set _compEvent = (_hasCompanions ? setup.companionEvents.pick('foot') : null)>>
 <<energy -30>>
+<<xp 5 'explore'>>
 <<if (!$game.location.forest)>>
 	<<goto "Explore forest first time">>
 <<elseif (!$game.location.farm)>>
@@ -101,7 +102,12 @@
 	[img[setup.ImagePath+'places/explore/forest_walk.jpg']]
 	</center>
 	<br /><br />
-	You found nothing wondering around
+	<<set _keenFind = setup.perks.keenEyeFind()>>
+	<<if _keenFind>>
+		You almost gave up. <<= _keenFind>>
+	<<else>>
+		You found nothing wondering around
+	<</if>>
 <</if>>
 
 <br /><br />

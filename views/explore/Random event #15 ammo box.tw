@@ -20,7 +20,7 @@ You decide to investigate what's happening in one of the corners of the destroye
 	While <<=setup.displayName(_mechanic)>> ducks under the hood with a quiet hum of approval, you begin checking the interior.
 	<<addmins 15>>
 	<br /><br />
-	<<if setup.percentageChance(50)>>
+	<<if setup.percentageChance(setup.perks.findChance(50))>>
 		A few minutes later, <<=setup.displayName(_mechanic)>> straightens up, holding a grimy but intact <strong class="iitem">one car part</strong>.
 		<<pickup $backpack 'car_part' 1>>
 		<br /><br />
@@ -47,7 +47,7 @@ You decide to investigate what's happening in one of the corners of the destroye
 	You try a few more times, and actually manage to successfully open the back of the trunk, seeing a <strong>gas can</strong> within.
 	<br /><br />
 	<strong>You picked up a gas can.</strong>
-	<<pickup $backpack 'fuel' 1>>
+	<<pickup $backpack 'fuel' 1>><<if setup.perks.extraCan()>> (Siphon Expert: <strong class="iitem">+1 fuel can</strong>)<</if>>
 <<elseif setup.percentageChance(30)>>
 	The car is partially destroyed. You try to open the trunk of the vehicle but are met with no initial success. 
 	<br />

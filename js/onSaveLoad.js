@@ -696,6 +696,11 @@ Save.onLoad.add(function (save) {
         delete v.player.perks;
     });
 
+    /* 0.93: MC levels. A save from before them gets a level from its progress, with the points to spend. */
+    save.state.history.forEach(function (moment) {
+        setup.perks.migrate(moment.variables);
+    });
+
     save.state.history.forEach(function (moment) {
         const v = moment.variables;
         if (!v.player) {
