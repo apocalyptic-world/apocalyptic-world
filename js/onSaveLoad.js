@@ -678,6 +678,24 @@ Save.onLoad.add(function (save) {
     /* companions: { 'guest:3': true } (positions) → Set of NPC ids, in every history moment. Runs after the
        missing NPC ids above are filled in (that only happens for the current moment; in older moments an NPC
        without an id is dropped from the companions). */
+    /* 0.93: the MC's timed status effects were called perks ($player.perks); now conditions ($player.conditions),
+       so "perk" is free for the level-up perks. Values are the day they run out; the old addPerk widget saved
+       true / {day}, those end at the next sleep. */
+    save.state.history.forEach(function (moment) {
+        const v = moment.variables;
+        if (!v.player || typeof v.player.perks === 'undefined') {
+            return;
+        }
+        v.player.conditions ??= {};
+        for (const [name, until] of Object.entries(v.player.perks ?? {})) {
+            if (!setup.conditionList[name] || typeof v.player.conditions[name] !== 'undefined') {
+                continue;
+            }
+            v.player.conditions[name] = typeof until === 'number' ? until : (v.game?.day ?? 0);
+        }
+        delete v.player.perks;
+    });
+
     save.state.history.forEach(function (moment) {
         const v = moment.variables;
         if (!v.player) {

@@ -1,40 +1,64 @@
-:: sleepPerks [include]
+:: sleepConditions [include]
 
-<<for _playerPerk, _playerPerkDay range ($player.perks ?? {})>>
-    <<capture _playerPerkDay, _playerPerk>>
-        <<if _playerPerk === 'bleeding'>>
+<<for _playerCondition, _playerConditionDay range ($player.conditions ?? {})>>
+    <<capture _playerConditionDay, _playerCondition>>
+        <<if _playerCondition === 'bleeding'>>
             <<set _item = 'bandage'>>
             <<set _totals[_item] ??= 0>>
             <<if _hasDoctor>>
                 <<run setup.sleepMessages.addMain(either(setup.getDoctors()).name + ' stops your bleeding and saves your bacon.')>>
-                <<run delete $player.perks[_playerPerk]>>
+                <<run delete $player.conditions[_playerCondition]>>
                 <<continue>>
             <<elseif $storage.has(_item, 1)>>
                 <<set _totals[_item]-->>
                 <<drop $storage _item 1>>
                 <<run setup.sleepMessages.addMain('A bandage in the nick of time has stopped you from bleeding out.')>>
-                <<run delete $player.perks[_playerPerk]>>
+                <<run delete $player.conditions[_playerCondition]>>
                 <<continue>>
             <<elseif $backpack.has(_item, 1)>>
                 <<set _totals[_item]-->>
                 <<drop $backpack _item 1>>
                 <<run setup.sleepMessages.addMain('A bandage in the nick of time has stopped you from bleeding out.')>>
-                <<run delete $player.perks[_playerPerk]>>
+                <<run delete $player.conditions[_playerCondition]>>
                 <<continue>>
             <</if>>
         <</if>>
-        <<if _playerPerkDay < $game.day>>
-            <<if _playerPerk === 'bleeding'>>
+        /* sick: cured from the night after it started (a fresh case runs until day + 2) by a doctor or antibiotics */
+        <<if _playerCondition === 'sick' && _playerConditionDay <= $game.day + 1>>
+            <<if _hasDoctor>>
+                <<run setup.sleepMessages.addMain(either(setup.getDoctors()).name + ' made you rest and drink a lot. You\'re no longer sick.')>>
+                <<run delete $player.conditions[_playerCondition]>>
+                <<continue>>
+            <<elseif $storage.has('antibiotics', 1)>>
+                <<drop $storage 'antibiotics' 1>>
+                <<run setup.sleepMessages.addMain('You took antibiotics before bed. You\'re no longer sick.')>>
+                <<run delete $player.conditions[_playerCondition]>>
+                <<continue>>
+            <<elseif $backpack.has('antibiotics', 1)>>
+                <<drop $backpack 'antibiotics' 1>>
+                <<run setup.sleepMessages.addMain('You took antibiotics before bed. You\'re no longer sick.')>>
+                <<run delete $player.conditions[_playerCondition]>>
+                <<continue>>
+            <</if>>
+        <</if>>
+        <<if _playerConditionDay < $game.day>>
+            <<if _playerCondition === 'bleeding'>>
                 <<set _sleepDead = 'bleed out'>>
             <</if>>
-            <<run delete $player.perks[_playerPerk]>>
+            <<run delete $player.conditions[_playerCondition]>>
             <<continue>>
         <</if>>
-        <<if _playerPerk === 'bleeding'>>
+        <<if _playerCondition === 'bleeding'>>
         <<run setup.sleepMessages.addMain('<span class="starving">You are bleeding!</span>')>>
         <</if>>
-        <<if _playerPerk === 'beaten'>>
+        <<if _playerCondition === 'beaten'>>
             <<set $player.energy -= 50>>
+            <<updatemeter '$energyBar' `$player.energy / $player.maxEnergy`>>
+        <</if>>
+        <<set _conditionEnergy = { hangover: setup.conditions.HANGOVER_ENERGY, sick: setup.conditions.SICK_ENERGY, starving: setup.conditions.STARVING_ENERGY }[_playerCondition]>>
+        <<if _conditionEnergy>>
+            <<set $player.energy = Math.max($player.energy - _conditionEnergy, 10)>>
+            <<run setup.sleepMessages.addMain({ hangover: "Your head is pounding from last night's drinking.", sick: "You're sick and everything aches.", starving: "You're weak from hunger." }[_playerCondition] + ' <strong>(Energy -' + _conditionEnergy + ')</strong>')>>
             <<updatemeter '$energyBar' `$player.energy / $player.maxEnergy`>>
         <</if>>
     <</capture>>

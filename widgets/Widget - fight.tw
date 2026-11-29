@@ -75,7 +75,10 @@
 	<<if setup.night.isDark()>>
 		<<set _effectiveStrength = Math.round(_effectiveStrength * setup.night.DARK_DAMAGE)>>
 	<</if>>
-	<<if setup.perkHas('drunk') && setup.percentageChance(50)>>
+	<<if setup.conditions.active('starving')>>
+		<<set _effectiveStrength = Math.round(_effectiveStrength * setup.conditions.STARVING_DAMAGE)>>
+	<</if>>
+	<<if setup.conditionHas('drunk') && setup.percentageChance(50)>>
 		<<set $fight.messages.push('You missed your shot because you are drunk')>>
 	<<elseif (typeof $args[1] === 'undefined')>>
 		<<set _hitDmg = setup.fight.soak($fight.enemies[$args[0]], Math.round(_effectiveStrength / 3, 0))>>
@@ -303,7 +306,7 @@
 					<<set _enemyStrength = Math.round(_enemyStrength / 2, 0)>>
 				<</if>>
 				<<if setup.percentageChance(_bleedingChance)>>
-					<<perkAdd 'bleeding'>>
+					<<conditionAdd 'bleeding'>>
 				<</if>>
 			<<else>>
 				<<if setup.npcInventoryHas($fight.allies[_randomEnemyTarget], 'body_armor')>>
@@ -325,7 +328,7 @@
 					<<set _enemyStrength = Math.round(_enemyStrength / 2, 0)>>
 				<</if>>
 				<<if setup.percentageChance(_bleedingChance)>>
-					<<perkAdd 'bleeding'>>
+					<<conditionAdd 'bleeding'>>
 				<</if>>
 			<<else>>
 				<<if setup.npcInventoryHas($fight.allies[_randomEnemyTarget], 'body_armor')>>
@@ -351,7 +354,7 @@
 					<<set _enemyStrength = Math.round(_enemyStrength / 2, 0)>>
 				<</if>>
 				<<if setup.percentageChance(_bleedingChance)>>
-					<<perkAdd 'bleeding'>>
+					<<conditionAdd 'bleeding'>>
 				<</if>>
 			<<else>>
 				<<if setup.npcInventoryHas($fight.allies[_randomEnemyTarget], 'body_armor')>>
@@ -453,7 +456,7 @@
 	<<set $fight.won = ($args[0] ?? false)>>
 	<<set $prevFight = $fight>>
 	<<if (!$fight.won)>>
-		<<perkAdd 'beaten'>>
+		<<conditionAdd 'beaten'>>
 		<<goto $fight.passageLost>>
 	<<else>>
 		<<goto $fight.passageWon>>

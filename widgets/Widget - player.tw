@@ -1,6 +1,7 @@
 :: Widget - player [widget]
 <<widget energy>>
-  <<set $player.energy += $args[0]>>
+  /* costs (negative amounts) shrink while well rested and grow while sick */
+  <<set $player.energy += setup.conditions.cost($args[0])>>
   <<if $player.energy > $player.maxEnergy >>
 	  <<set $player.energy = $player.maxEnergy>>
   <</if>>
@@ -19,7 +20,7 @@
 
 <<widget horny>>
 	<<set _addHorny = $args[0]>>
-	<<if setup.perkHas('drunk')>>
+	<<if setup.conditionHas('drunk')>>
 		<<set _addHorny = Math.round(_addHorny / 2, 0)>>
 	<</if>>
 	<<set $player.horny += _addHorny>>
@@ -37,45 +38,29 @@
 	<<updatemeter '$hornyBar' `$player.horny / 100`>>
 <</widget>>
 
-<<widget addPerk>>
-	<<if typeof $player.perks === 'undefined'>>
-		<<set $player.perks = {}>>
+<<widget conditionAdd>>
+	<<if typeof $player.conditions === 'undefined'>>
+		<<set $player.conditions = {}>>
 	<</if>>
-	
-	<<if $args[0] === 'drunk'>>
-		<<set $player.perks['drunk'] = true>>
-	<<elseif $args[0] === 'bleeding'>>
-		<<set $player.perks['bleeding'] = {
-			day: $game.day
-		}>>
-	<</if>>
-	
-	
-<</widget>>
-
-<<widget perkAdd>>
-	<<if typeof $player.perks === 'undefined'>>
-		<<set $player.perks = {}>>
-	<</if>>
-	<<if typeof $player.perks[$args[0]] === 'undefined'>>
-		<<set $player.perks[$args[0]] = $game.day + setup.perkList[$args[0]].days>>
+	<<if typeof $player.conditions[$args[0]] === 'undefined'>>
+		<<set $player.conditions[$args[0]] = $game.day + setup.conditionList[$args[0]].days>>
 	<</if>>
 	<<notify 3s>>
-		<<=setup.perkList[$args[0]].title>>
+		<<=setup.conditionList[$args[0]].title>>
 	<</notify>>
 <</widget>>
 
-<<widget perkList>>
-	<<if Object.keys(($player.perks ?? {})).length > 0>>
+<<widget conditionList>>
+	<<if Object.keys(($player.conditions ?? {})).length > 0>>
 		<br /><br />
 	<</if>>
-	<<for _perkItem, _perkI range ($player.perks ?? {})>>
-		<<capture _perkItem>>
-			<div class="perk-item tooltip">
-				<div class='perk-img'>
-					[img[setup.ImagePath+'game/perks/' + _perkItem + '.png']]
+	<<for _conditionItem, _conditionI range ($player.conditions ?? {})>>
+		<<capture _conditionItem>>
+			<div class="condition-item tooltip">
+				<div class='condition-img'>
+					[img[setup.ImagePath+'game/conditions/' + _conditionItem + '.png']]
 		    	</div>
-				<span class="tooltiptext"><<=setup.perkList[_perkItem].title>></span>
+				<span class="tooltiptext"><<=setup.conditionList[_conditionItem].title>></span>
 			</div>
 		<</capture>>
 	<</for>>

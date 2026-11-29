@@ -435,6 +435,6 @@ setup.player = {
 
     hasFlaccidDick: function()
     {
-        return setup.perkHas('temp_impotence');
+        return setup.conditionHas('temp_impotence');
     }
 };

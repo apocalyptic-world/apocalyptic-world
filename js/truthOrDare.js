@@ -532,7 +532,7 @@ setup.tod = {
 Object.assign(setup.tod, {
     addMcHorny: function (n) {
         const p = variables().player;
-        const add = setup.perkHas('drunk') ? Math.round(n / 2) : n;
+        const add = setup.conditionHas('drunk') ? Math.round(n / 2) : n;
         p.horny = Math.min(100, Math.max(0, (p.horny ?? 0) + add));
     },
 

@@ -59,6 +59,7 @@
   <<set $player.showered to false>>
   <<set $player.drinkMilk = false>>
   <<set $player.fight_today to false>>
+  <<set _sleepDrunk = ($player.drunk ?? 0) > 75>>
   <<set $player.drunk = 0>>
   <<set $player.nap = false>>
   <<set $player.metTransGirl = false>>
@@ -561,7 +562,8 @@
 
 <<set _sleepDead = null>>
 
-<<include 'sleepPerks'>>
+<<run setup.conditions.nightly({ drunk: _sleepDrunk, beforeMidnight: _addDay === 1, isColdSnap: _isColdSnap })>>
+<<include 'sleepConditions'>>
 <<include 'sleepRottenFood'>>
 <<include 'sleepFoodSabotage'>>
 <<include 'sleepPregnantStrangers'>>

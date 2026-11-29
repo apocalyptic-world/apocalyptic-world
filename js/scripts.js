@@ -114,11 +114,11 @@ setup.fightIsKilled = function (attacks) {
     return false;
 };
 
-setup.perkHas = function (perk) {
-    return typeof variables().player.perks !== 'undefined' && typeof variables().player.perks[perk] !== 'undefined';
+setup.conditionHas = function (condition) {
+    return typeof variables().player.conditions !== 'undefined' && typeof variables().player.conditions[condition] !== 'undefined';
 };
 
-setup.perkList = {
+setup.conditionList = {
     drunk: {
         title: "You're drunk",
         desc: "You're drunk. Your strength is decreased and it's harder to get your dick hard",
@@ -143,6 +143,105 @@ setup.perkList = {
         title: "Flaccid dick",
         desc: "You can't get your dick hard",
         days: 5
+    },
+    well_rested: {
+        title: "Well rested",
+        desc: "You slept well. Everything costs less energy today",
+        days: 1
+    },
+    hangover: {
+        title: "Hangover",
+        desc: "Too much to drink last night. You woke up with less energy",
+        days: 1
+    },
+    sick: {
+        title: "You're sick",
+        desc: "Everything costs more energy. Antibiotics or a doctor will cure it",
+        days: 3
+    },
+    starving: {
+        title: "You're starving",
+        desc: "You hit weaker and wake up tired. Eat something",
+        days: 1
+    }
+};
+
+setup.conditions = {
+    WELL_RESTED_COST: 0.8,  /* energy costs while well rested */
+    SICK_COST: 1.25,        /* energy costs while sick */
+    STARVING_HUNGER: 40,    /* starving at or below this hunger */
+    STARVING_DAMAGE: 0.8,   /* fight damage while starving */
+    HANGOVER_ENERGY: 25,
+    SICK_ENERGY: 20,
+    STARVING_ENERGY: 20,
+
+    /** Still active today? Values are the last day; the old addPerk widget saved true / {day}. */
+    active(name) {
+        const v = variables(), until = v.player.conditions?.[name];
+        if (typeof until === 'undefined') return false;
+        return typeof until === 'number' ? until >= v.game.day : true;
+    },
+
+    /** Set during the night (after the day changed): lasts `days` days including today, never shortens one. */
+    set(name, days) {
+        const v = variables();
+        v.player.conditions ??= {};
+        const until = v.game.day + (days ?? setup.conditionList[name].days) - 1;
+        v.player.conditions[name] = Math.max(typeof v.player.conditions[name] === 'number' ? v.player.conditions[name] : 0, until);
+    },
+
+    /** Energy cost (a negative <<energy>> amount) after well rested / sick. */
+    cost(amount) {
+        if (amount >= 0) return amount;
+        if (setup.conditions.active('sick')) return Math.round(amount * setup.conditions.SICK_COST);
+        if (setup.conditions.active('well_rested')) return Math.round(amount * setup.conditions.WELL_RESTED_COST);
+        return amount;
+    },
+
+    /** Starving follows hunger: on at STARVING_HUNGER or less, off as soon as the MC has eaten. */
+    syncStarving() {
+        const p = variables().player;
+        if ((p.hunger ?? 100) > setup.conditions.STARVING_HUNGER) {
+            if (p.conditions?.starving !== undefined) delete p.conditions.starving;
+            return;
+        }
+        setup.conditions.set('starving', 1);
+    },
+
+    /**
+     * New conditions at night, called from the sleep widget right before sleepConditions (the day has already
+     * changed). opts: { drunk: was over 75 at bedtime, beforeMidnight: went to bed before midnight, isColdSnap }
+     */
+    nightly(opts) {
+        const v = variables(), C = setup.conditions, msg = (t) => setup.sleepMessages.addMain(t);
+        v.player.conditions ??= {};
+
+        C.syncStarving();
+
+        if (opts.drunk) {
+            C.set('hangover', 1); /* its morning message comes with the energy loss in sleepConditions */
+        }
+
+        if (!C.active('sick')) {
+            let chance = 0;
+            if (v.game.outbreak && setup.fever.patients().length) chance += v.game.outbreak.quarantine ? 3 : 8;
+            if (opts.isColdSnap) chance += 3;
+            const rotten = v.game.foodRotten && setup.percentageChance(30); /* the guests' rotten food (sleepRottenFood) */
+            if (rotten || (chance && setup.percentageChance(chance))) {
+                C.set('sick', setup.conditionList.sick.days);
+                msg(rotten
+                    ? '<span class="starving">Something you ate last night was off. You spent half the night throwing up. You\'re sick.</span>'
+                    : '<span class="starving">You woke up feverish and aching. You\'re sick.</span>');
+            }
+        }
+
+        const bad = ['beaten', 'bleeding', 'sick', 'hangover', 'starving', 'drunk'];
+        if (opts.beforeMidnight && (v.player.hunger ?? 0) >= 100 && !bad.some((c) => C.active(c))) {
+            C.set('well_rested', 1);
+            msg('You slept like a log. <strong>(Well rested)</strong>');
+        } else if (v.player.conditions.well_rested !== undefined) {
+            delete v.player.conditions.well_rested;
+        }
     }
 };
 
@@ -836,7 +935,7 @@ setup.suicideChance = function (person) {
         chance = Math.min(100, chance*2);
     }
 
-    if(setup.perkHas('fertility')) {
+    if(setup.conditionHas('fertility')) {
         chance = Math.min(100, chance*2);
     }
 

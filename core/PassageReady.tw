@@ -6,6 +6,9 @@
 <<if $player.hunger > $player.maxHunger>>
 	<<set $player.hunger = $player.maxHunger>>
 <</if>>
+<<if $player.conditions?.starving !== undefined && $player.hunger > setup.conditions.STARVING_HUNGER>>
+	<<run delete $player.conditions.starving>>
+<</if>>
 <<updatemeter '$energyBar' `$player.energy / $player.maxEnergy`>>
 <<updatemeter '$hungerBar' `$player.hunger / $player.maxHunger`>>
 <<updatemeter '$hornyBar' `$player.horny / 100`>>  
