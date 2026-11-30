@@ -1,0 +1,122 @@
+:: Magazine stash [Place]
+/* 0.93 M2: the magazine collection (js/magazines.js). Opened from the Bedroom once the MC owns one. Tap a cover = Magazine view dialog. */
+<h1 class="ptitle">
+	<<backButton 'Bedroom'>>
+	MAGAZINE STASH
+</h1>
+<br />
+Under the mattress, wrapped in a plastic bag, you kept every magazine you had found out there.
+<br /><br />
+<div class="mag-counter">
+	Collection: <strong><<= setup.magazines.ownedCount(false)>> / <<= setup.magazines.list(false).length>></strong>
+	&nbsp;&middot;&nbsp;
+	<span class="mag-gold-text">Gold Editions: <strong><<= setup.magazines.ownedCount(true)>> / <<= setup.magazines.list(true).length>></strong></span>
+</div>
+
+<<for _msSeries, _msDef range setup.magazines.SERIES>>
+	<<set _msIssues = setup.magazines.list(false).filter(id => setup.magazines.get(id).series === _msSeries)>>
+	<<set _msOwned = _msIssues.filter(id => setup.magazines.count(id) > 0).length>>
+	<h3 class="mag-shelf-title"><<= _msDef.title>> <span>(<<= _msDef.era>>, <<= _msOwned>>/<<= _msIssues.length>>)</span></h3>
+	<div class="mag-shelf">
+		<<for _msId range _msIssues>>
+			<<include 'Magazine stash slot'>>
+		<</for>>
+	</div>
+<</for>>
+
+<h3 class="mag-shelf-title mag-gold-text">Gold Editions <span>(sealed collector copies, <<= setup.magazines.ownedCount(true)>>/<<= setup.magazines.list(true).length>>)</span></h3>
+<div class="mag-shelf mag-shelf-gold">
+	<<for _msId range setup.magazines.list(true)>>
+		<<include 'Magazine stash slot'>>
+	<</for>>
+</div>
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Magazine stash slot [include]
+/* one cover on a shelf: owned = cover (tap to open), missing = dark placeholder with the issue number */
+<<set _msI = setup.magazines.get(_msId)>>
+<<set _msCount = setup.magazines.count(_msId)>>
+<<if _msCount > 0>>
+	<<capture _msId>>
+		<<set _msThumb = (settings.SFWmode ? '<div class="mag-sfw">' + setup.magazines.SERIES[_msI.series].title + '<br>#' + _msI.no + '</div>' : '<img src="' + setup.magazines.cover(_msId) + '" alt="">') + (_msCount > 1 ? '<span class="mag-badge">&times;' + _msCount + '</span>' : '')>>
+		<span @class="'mag-slot owned' + (_msI.gold ? ' gold' : '')"><<link _msThumb>>
+			<<set setup.magazines.uiId = _msId>>
+			<<script>>Dialog.setup(setup.magazines.SERIES[setup.magazines.get(setup.magazines.uiId).series].title, "mag-dialog"); Dialog.wiki(Story.get("Magazine view").processText()); Dialog.open();<</script>>
+		<</link>></span>
+	<</capture>>
+<<else>>
+	<span @class="'mag-slot missing' + (_msI.gold ? ' gold' : '')"><span class="mag-missing-no"><<= _msI.gold ? 'GOLD' : ''>> #<<= _msI.no>></span></span>
+<</if>>
+
+:: Magazine view [include]
+/* dialog for one owned issue (setup.magazines.uiId): big cover, cover lines, copies, Read, Sell a spare */
+<<set _mvId = setup.magazines.uiId>>
+<<set _mvI = setup.magazines.get(_mvId)>>
+<<set _mvCount = setup.magazines.count(_mvId)>>
+<div class="mag-view">
+	<<if settings.SFWmode>>
+		<div class="safe-placeholder">SAFE MODE ON</div>
+	<<else>>
+		<img class="mag-big" @src="setup.magazines.cover(_mvId)" alt="">
+	<</if>>
+	<div class="mag-info">
+		<<= setup.magazines.name(_mvId)>>
+		<div class="mag-issue"><<= _mvI.issue>></div>
+		<div class="mag-title">“<<= _mvI.title>>”</div>
+		<<for _mvLine range _mvI.lines>><div class="mag-line"><<= _mvLine>></div><</for>>
+		<br />
+		You have <strong><<= _mvCount>></strong> <<= _mvCount === 1 ? 'copy' : 'copies'>>.
+		<<if !($player.magazineRead?.[_mvId])>> You haven't read this one yet.<</if>>
+		<<if _mvCount > 1>>
+			<br />Spares can be sold here or given as gifts (NPC view, Gift).
+		<</if>>
+		<br /><br />
+		<<link 'Read it'>>
+			/* read here, not on the page: reloading a save on Magazine read must not read it again */
+			<<addmins 15>>
+			<<set setup.magazines.lastRead = setup.magazines.read(_mvId)>>
+			<<run Dialog.close()>>
+			<<goto 'Magazine read'>>
+		<</link>>
+		<<if _mvCount > 1>>
+			<br />
+			<<link `'Sell a spare (' + setup.magazines.sellPrice(_mvId) + ' caps)'`>>
+				<<set _mvSold = setup.magazines.sell(_mvId)>>
+				<<run Dialog.close()>>
+				<<notify 3s>>Sold a spare for <<= _mvSold>> caps.<</notify>>
+				<<goto 'Magazine stash'>>
+			<</link>>
+		<</if>>
+	</div>
+</div>
+
+:: Magazine read [Place]
+/* reading an issue from the stash (setup.magazines.read: first read +1 sex experience, then horny) */
+<<set _mrId = setup.magazines.uiId>>
+<<if !_mrId || setup.magazines.count(_mrId) < 1>><<goto 'Magazine stash'>><</if>>
+<h1 class="ptitle">
+	<<backButton 'Magazine stash'>>
+	MAGAZINE STASH
+</h1>
+<br />
+<<set _mrRead = setup.magazines.lastRead>>
+<<run delete setup.magazines.lastRead>>
+<<if settings.SFWmode>>
+	<div class="safe-placeholder">SAFE MODE ON</div>
+<<else>>
+	<center><img class="mag-big" @src="setup.magazines.cover(_mrId)" alt=""></center>
+<</if>>
+<br />
+You lay back on the mattress with <<= setup.magazines.name(_mrId)>>.
+<br /><br />
+<<if _mrRead>>
+	<<= _mrRead.text>>
+	<br /><br />
+	<<= _mrRead.effect>>
+	<br /><br />
+<</if>>
+<<link 'Put it back'>>
+	<<goto 'Magazine stash'>>
+<</link>>

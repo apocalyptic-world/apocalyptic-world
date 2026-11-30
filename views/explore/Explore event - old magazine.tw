@@ -1,0 +1,63 @@
+:: Explore event - old magazine
+/* 0.93 M2: ~3% on-foot explore find (Explore.tw), a regular issue for the Magazine stash (js/magazines.js) */
+<<set _omFind = setup.magazines.find(false)>>
+<<set _omPlace = either([
+	'You pushed through the door of a ruined house at the edge of the woods. The bedroom upstairs had lost half its roof, but the mattress was still there, and so was what somebody had hidden under it.',
+	'An overturned truck lay in the ditch, its cab rusted shut. You pried the door open. Behind the seat, folded into the sleeper bunk, was a stack of old paper, and one of them had survived the rain.',
+	'The gas station had been picked clean years ago. Behind the counter, though, a rack of magazines had fallen face down, and the ones at the bottom were still dry.'
+])>>
+<<set _omCompKeys = setup.companions.ids()>>
+<<set _omComp = _omCompKeys.length ? setup.companionGet(either(_omCompKeys)) : null>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+<<= _omPlace>>
+<br /><br />
+<<if settings.SFWmode>>
+	<div class="safe-placeholder">SAFE MODE ON</div>
+<<else>>
+	<center><img class="mag-found" @src="setup.magazines.cover(_omFind.id)" alt=""></center>
+<</if>>
+<br />
+You found <<= _omFind.text>>. You rolled it up and tucked it into your pack. It would go in the stash under your mattress.
+<br /><br />
+<<if _omComp>>
+	<<sayNpc _omComp>>
+		<<if _omComp.likesGirls>>Let me have a look at that one later.<<else>>Seriously? Out of everything here, that's what you take?<</if>>
+	<</sayNpc>>
+	<br />
+<</if>>
+<<link 'Back'>>
+	<<goto 'Outside'>>
+<</link>>
+
+:: Car explore event - old magazine
+/* 0.93 M2: ~4% car explore find (Car - Explore.tw) */
+<<set _omFind = setup.magazines.find(false)>>
+<<set _omPlace = either([
+	'A long-haul truck stood on the hard shoulder with its trailer doors open and empty. In the cab, taped to the back of the sun visor where the driver could reach it, was a magazine.',
+	'You stopped at a roadside diner with no glass left in its windows. Behind the counter, under a pile of menus, the cook had kept his reading material.',
+	'At a burned-out motel, one room still had its door. Inside, in the drawer of the bedside table where a bible should have been, there was something else.'
+])>>
+<<set _omCompKeys = setup.companions.ids()>>
+<<set _omComp = _omCompKeys.length ? setup.companionGet(either(_omCompKeys)) : null>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+<<= _omPlace>>
+<br /><br />
+<<if settings.SFWmode>>
+	<div class="safe-placeholder">SAFE MODE ON</div>
+<<else>>
+	<center><img class="mag-found" @src="setup.magazines.cover(_omFind.id)" alt=""></center>
+<</if>>
+<br />
+You found <<= _omFind.text>>. It went under the passenger seat for the drive home, and then into the stash under your mattress.
+<br /><br />
+<<if _omComp>>
+	<<sayNpc _omComp>>
+		<<if _omComp.likesGirls>>Keep driving, I'll read you the good parts.<<else>>We came all this way for fuel, and you found porn.<</if>>
+	<</sayNpc>>
+	<br />
+<</if>>
+<<link 'Leave'>>
+	<<goto 'Garage'>>
+<</link>>

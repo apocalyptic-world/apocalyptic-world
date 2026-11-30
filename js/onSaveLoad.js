@@ -699,6 +699,7 @@ Save.onLoad.add(function (save) {
     /* 0.93: MC levels. A save from before them gets a level from its progress, with the points to spend. */
     save.state.history.forEach(function (moment) {
         setup.perks.migrate(moment.variables);
+        setup.magazines.migrate(moment.variables); /* 0.93: porn_magazine item -> Chrome & Curves #1 in the stash */
     });
 
     save.state.history.forEach(function (moment) {

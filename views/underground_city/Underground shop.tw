@@ -27,4 +27,26 @@
 <<set _shopItems = clone(setup.items.shop.underground)>>
 <<shop 'underground' _shopItems 'Underground shop'>>
 <br /><br />
+/* M2: one sealed Gold Edition at a time under the counter (js/magazines.js blackMarketOffer) */
+<<set _ugMag = setup.magazines.blackMarketOffer()>>
+<<if _ugMag>>
+	<div class="mag-under-counter">
+		The shopkeeper saw you looking at the racks and tapped the counter. Under it, still in its shrink-wrap, lay a <<= setup.magazines.name(_ugMag)>>.
+		<br />
+		<<say 'Shopkeeper' setup.ImagePath+'/people/anonguy.png'>>
+			Collector's copy. Sealed. Never been touched by human hands.
+		<</say>>
+		<br />
+		<<if $player.money >= setup.magazines.blackMarketPrice()>>
+			<<link `'Buy it (' + setup.magazines.blackMarketPrice() + ' caps)'`>>
+				<<run setup.magazines.buyBlackMarket()>>
+				<<notify 4s>>The Gold Edition went into your stash.<</notify>>
+				<<goto 'Underground shop'>>
+			<</link>>
+		<<else>>
+			<span class="perk-block">It costs <<= setup.magazines.blackMarketPrice()>> caps.</span>
+		<</if>>
+	</div>
+	<br />
+<</if>>
 [[Leave|Underground city]]

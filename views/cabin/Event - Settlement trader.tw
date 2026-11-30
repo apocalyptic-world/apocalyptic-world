@@ -56,6 +56,23 @@ Someone knocked on the gate mid-morning — a runner from <<= _stS.name>>, pack 
 	<p style="color: #888; font-size: 0.9em;">They don't have anything worth trading right now.</p>
 <</if>>
 
+/* M2: a third of the visits there's an old magazine in the pack (regular issue, 20 caps) */
+<<if setup.percentageChance(33)>>
+	<<set _stMagPrice = setup.perks.buyPrice(setup.magazines.TRADER_PRICE)>>
+	<div id="st_magazine">
+		<<linkreplace `'An old magazine — ' + _stMagPrice + ' caps'`>>
+			<<if $player.money >= _stMagPrice>>
+				<<set $player.money -= _stMagPrice>>
+				<<set _stMag = setup.magazines.find(false)>>
+				<span style="color: #55cc88;">Bought <<= _stMag.text>>. It went straight into your stash.</span>
+			<<else>>
+				<span style="color: #e05555;">Not enough caps.</span>
+			<</if>>
+		<</linkreplace>>
+	</div>
+	<br />
+<</if>>
+
 <<link 'Send them off'>>
 	<<set _stCloseS = setup.settlements.getById($tmpSettlement)>>
 	<<if _stCloseS>>

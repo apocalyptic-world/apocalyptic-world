@@ -53,6 +53,30 @@
 		<</capture>>
     <</for>>
 </div>
+/* M2: spare magazines from the stash (js/magazines.js gift: adults only, never the last copy) */
+<<if setup.magazines.spares().length && setup.getAge($tmpGirl) >= 18>>
+	<div class="mag-gift-title">Spare magazines from your stash</div>
+	<div class="mag-gift-grid">
+		<<for _gMag range setup.magazines.spares()>>
+			<<capture _gMag>>
+				<div class="inventory-item">
+					<div class="inventory-img mag-gift-img">
+						<<if !settings.SFWmode>><img @src="setup.magazines.cover(_gMag)" alt=""><</if>>
+					</div>
+					<div class="inventory-title"><<= setup.magazines.name(_gMag)>> <span class="inventory-amount">x<<= setup.magazines.count(_gMag) - 1>></span></div>
+					<<link 'Gift'>>
+						<<set _gRel = setup.magazines.gift(_gMag, $tmpGirl)>>
+						<<set $tmpGirl.quests ??= {}>>
+						<<set $tmpGirl.quests.lastInteractionDay = $game.day>>
+						<<script>>Dialog.close();<</script>>
+						<<notify 3s>><<= setup.displayName($tmpGirl)>> took the magazine. (Relationship +<<= _gRel>>)<</notify>>
+						<<goto `passage()`>>
+					<</link>>
+				</div>
+			<</capture>>
+		<</for>>
+	</div>
+<</if>>
 
 <style>
 #inventory {

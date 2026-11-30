@@ -144,7 +144,14 @@ You <strong><<=($fight.hp < 20 ? 'barely' : 'easily')>></strong> won the fight a
 			<</if>>
 		<</capture>>
 	<</for>>
-	
+	/* M2: a man's pockets now and then hold an old magazine (5% per defeated man, one per fight) */
+	<<set _fwMagFrom = $fight.defeatedEnemies.find(e => e.gender === 1 && setup.percentageChance(5))>>
+	<<if _fwMagFrom>>
+		<<set _fwMag = setup.magazines.find(false)>>
+		<div>Folded in <strong><<= _fwMagFrom.name>></strong>'s jacket was an old magazine: <<= _fwMag.text>>.</div>
+		<br />
+	<</if>>
+
 	<<if $fight.public>>
 	  	<<set $player.reputation++>>
 	  	<strong>Someone saw your fight. Your reputation increased by 1</strong>
