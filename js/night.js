@@ -95,7 +95,7 @@ setup.night = {
         ]
     },
 
-    /** % chance per loot() call to also find a regular magazine (0.93 M2); the moonlit cache has its own Gold Edition roll. */
+    /** % chance per loot() call to also find a regular magazine; the moonlit cache has its own Gold Edition roll. */
     magazineChance: { building: 6, camp: 8, wreck: 4 },
 
     /**
@@ -119,7 +119,7 @@ setup.night = {
             variables().backpack.pickup(item, count);
             found.push(count + ' ' + (Item.get(item)?.name ?? item.replace(/_/g, ' ')).trim());
         }
-        /* M2: now and then an old magazine for the stash (no inventory space) */
+        /* now and then an old magazine for the stash (no inventory space) */
         const mag = setup.magazines.maybeFind(this.magazineChance[table] ?? 0);
         if (mag) found.push('an old magazine, ' + mag.text);
         return found.join(', ');

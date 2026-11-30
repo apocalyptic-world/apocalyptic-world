@@ -97,7 +97,7 @@ setup.sexActs = (function () {
         if (!metric || isMc(person) || person?.anonymous) {
             return;
         }
-        /* M1 XP (js/perks.js), live acts only (save migrations write through add() and must not give XP):
+        /* XP (js/perks.js), live acts only (save migrations write through add() and must not give XP):
            15 for a new partner of the MC, 5 for each new act with someone, once per NPC */
         if (withMc && setup.perks) {
             const who = person.id ?? person.name;

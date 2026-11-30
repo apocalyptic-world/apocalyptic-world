@@ -473,7 +473,7 @@ setup.sleep.processNpc = function(npc, opts) {
                     if (tmp.totals) tmp.totals[randItem] = (tmp.totals[randItem] ?? 0) + giveCount;
                     setup.cabinInventory.pickup(randItem, giveCount);
                     setup.sleepMessages.addJob(npc.name + ' managed to collect <strong>' + giveCount + ' ' + Item.get(randItem).name + '</strong> while scavenging.' + (inventiveBonus ? ' <em>(inventive: +1)</em>' : ''), 'scavenging');
-                    /* M2: now and then an old magazine for the MC's stash */
+                    /* now and then an old magazine for the MC's stash */
                     if (setup.percentageChance(2)) {
                         const mag = setup.magazines.find(false);
                         setup.sleepMessages.addJob(npc.name + ' also brought you an old magazine: ' + mag.text + '.', 'scavenging');

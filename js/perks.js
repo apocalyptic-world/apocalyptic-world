@@ -1,5 +1,5 @@
 /**
- * MC levels and perks (0.93, M1).
+ * MC levels and perks.
  *
  *   $player.level      1..MAX_LEVEL
  *   $player.xp         XP inside the current level

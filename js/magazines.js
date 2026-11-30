@@ -1,5 +1,5 @@
 /**
- * Vintage porn magazines (0.93, M2): a collection of 30 regular issues (6 per series) and 20 sealed Gold Editions
+ * Vintage porn magazines: a collection of 30 regular issues (6 per series) and 20 sealed Gold Editions
  * (4 per series). They never go in the inventory: the collection is its own save data.
  *
  *   $player.magazines     { issueId: count }   count > 1 = spares (sell them or give them as gifts)

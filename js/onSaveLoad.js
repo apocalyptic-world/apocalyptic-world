@@ -678,7 +678,7 @@ Save.onLoad.add(function (save) {
     /* companions: { 'guest:3': true } (positions) → Set of NPC ids, in every history moment. Runs after the
        missing NPC ids above are filled in (that only happens for the current moment; in older moments an NPC
        without an id is dropped from the companions). */
-    /* 0.93: the MC's timed status effects were called perks ($player.perks); now conditions ($player.conditions),
+    /* the MC's timed status effects were called perks ($player.perks); now conditions ($player.conditions),
        so "perk" is free for the level-up perks. Values are the day they run out; the old addPerk widget saved
        true / {day}, those end at the next sleep. */
     save.state.history.forEach(function (moment) {
@@ -696,10 +696,10 @@ Save.onLoad.add(function (save) {
         delete v.player.perks;
     });
 
-    /* 0.93: MC levels. A save from before them gets a level from its progress, with the points to spend. */
+    /* MC levels. A save from before them gets a level from its progress, with the points to spend. */
     save.state.history.forEach(function (moment) {
         setup.perks.migrate(moment.variables);
-        setup.magazines.migrate(moment.variables); /* 0.93: porn_magazine item -> Chrome & Curves #1 in the stash */
+        setup.magazines.migrate(moment.variables); /* porn_magazine item -> Chrome & Curves #1 in the stash */
     });
 
     save.state.history.forEach(function (moment) {
@@ -747,7 +747,7 @@ Save.onLoad.add(function (save) {
                 if (!setup.humans.has(Number(value.gender), 'pussy')) {
                     delete value.pussy;
                 }
-                setup.humans.heightOf(value); /* 0.93: everyone gets a height (same roll every load, from id/name) */
+                setup.humans.heightOf(value); /* everyone gets a height (same roll every load, from id/name) */
             }
             for (const key of Object.keys(value)) {
                 walk(value[key], depth + 1);

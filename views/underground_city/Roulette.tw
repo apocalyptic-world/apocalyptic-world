@@ -1,0 +1,96 @@
+:: Roulette
+/* roulette next to blackjack (js/roulette.js). One bet per spin, 5-500 caps, European wheel. Tap a table cell = pick (no reload), Spin = take the bet + new moment. */
+<<if typeof $roulette === 'undefined'>>
+	<<set $roulette = { bet: 10, pick: null, history: [] }>>
+<</if>>
+<h1 class="ptitle">BAR</h1>
+<br />
+<<if timeBetween('17:00', '02:00')>>
+	/* the wheel (js/roulette.js showSpin): spins after each Spin and drops the ball into the rolled number, then the result shows */
+	<div class="rl-result">
+		<div id="rl-wheel-box"></div>
+		<div id="rl-result-text">
+			<<if $roulette.last>>
+				<<set _rlLast = $roulette.last>>
+				The ball rattled around the wheel and dropped into <span @class="'rl-dot rl-' + _rlLast.color"><<= _rlLast.n>></span> <strong><<= _rlLast.color>></strong>.
+				<br />
+				<<if _rlLast.won>>
+					<strong class="rl-won">You won <<= _rlLast.payout - _rlLast.bet>> caps!</strong>
+				<<else>>
+					<strong class="rl-lost">You lost <<= _rlLast.bet>> caps.</strong>
+				<</if>>
+			<<else>>
+				The roulette wheel stood at the back of the bar under a single bulb. The croupier, a thin man in a waistcoat with no shirt under it, spun it for anyone with caps to lose. The house kept the zero.
+			<</if>>
+		</div>
+	</div>
+	<<if $roulette.history.length>>
+		<div class="rl-history">Last spins: <<for _rlH range $roulette.history>><span @class="'rl-dot rl-' + setup.roulette.color(_rlH)"><<= _rlH>></span><</for>></div>
+	<</if>>
+	<div class="rl-table">
+		<div class="rl-zero">
+			<button type="button" class="rl-cell rl-green" data-pick="n0">0</button>
+		</div>
+		<div class="rl-numbers">
+			<<for _rlCol = 0; _rlCol < 12; _rlCol++>>
+				<<for _rlRow = 3; _rlRow >= 1; _rlRow-->>
+					<<set _rlN = _rlCol * 3 + _rlRow>>
+					<button type="button" @class="'rl-cell rl-' + setup.roulette.color(_rlN)" @data-pick="'n' + _rlN"><<= _rlN>></button>
+				<</for>>
+			<</for>>
+		</div>
+		<div class="rl-outside rl-dozens">
+			<<for _rlKey range ['dozen1', 'dozen2', 'dozen3']>>
+				<button type="button" class="rl-cell rl-out" @data-pick="_rlKey"><<= setup.roulette.BETS[_rlKey].label>></button>
+			<</for>>
+		</div>
+		<div class="rl-outside rl-even-money">
+			<<for _rlKey range ['low', 'even', 'red', 'black', 'odd', 'high']>>
+				<button type="button" @class="'rl-cell rl-out' + (['red', 'black'].includes(_rlKey) ? ' rl-' + _rlKey : '')" @data-pick="_rlKey"><<= setup.roulette.BETS[_rlKey].label>></button>
+			<</for>>
+		</div>
+	</div>
+	<div id="rl-pick"></div>
+	<div class="rl-bet-row">
+		Bet: <<textbox "$roulette.bet" `$roulette.bet`>>
+		<span class="rl-chips"><<for _rlChip range [5, 25, 100, 500]>><button type="button" class="rl-chip" @data-chip="_rlChip"><<= _rlChip>></button><</for>></span>
+	</div>
+	<div class="rl-limits">Table limits: <<= setup.roulette.MIN_BET>>-<<= setup.roulette.MAX_BET>> caps. Red/black, odd/even and 1-18/19-36 pay 1:1, dozens 2:1, a single number 35:1.</div>
+	<div id="rl-error"></div>
+	<br />
+	<<link 'Spin'>>
+		<<set _rlBet = parseInt($roulette.bet)>>
+		<<set _rlError = setup.roulette.betError(_rlBet, $roulette.pick, $player.money)>>
+		<<if _rlError>>
+			<<replace '#rl-error'>><<= _rlError>><</replace>>
+		<<else>>
+			<<set $roulette.bet = _rlBet>>
+			<<addmins 5>>
+			<<run setup.roulette.spin($roulette)>>
+			<<goto 'Roulette'>>
+		<</if>>
+	<</link>>
+	<<done>>
+		<<script>>
+			setup.roulette.markPick(State.variables.roulette.pick);
+			setup.roulette.showSpin(State.variables.roulette);
+			$('.rl-cell').on('click', function () {
+				State.variables.roulette.pick = this.dataset.pick;
+				setup.roulette.markPick(this.dataset.pick);
+				$('#rl-error').empty();
+			});
+			$('.rl-chip').on('click', function () {
+				State.variables.roulette.bet = Number(this.dataset.chip);
+				$('#textbox-roulettebet').val(this.dataset.chip);
+				$('#rl-error').empty();
+			});
+		<</script>>
+	<</done>>
+<<else>>
+	The croupier had already thrown a cloth over the wheel. Roulette was done for tonight.
+	<br /><br />
+<</if>>
+<<link 'Leave'>>
+	<<run delete $roulette>>
+	<<goto 'Bar'>>
+<</link>>
