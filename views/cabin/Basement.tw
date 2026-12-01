@@ -180,15 +180,15 @@
 		<<set $tmpGirl.location = 'mistress'>>
 	<</if>>
 
-	/* Collect attendants who are on duty (work hours 10:00-20:00, not sick) */
+	/* Collect attendants who are on duty (work hours 10:00-20:00, not sick, bathhouse built) */
 	<<set _attendantIds = []>>
 	<<for _attI range setup.getPersonsForLocation($guests, 'attendant')>>
-		<<if setup.isAtWork($guests[_attI], $weather) && _isSlaveInBasement>>
+		<<if setup.isAtWork($guests[_attI], $weather) && _isSlaveInBasement && ($game.location.bathhouse ?? false)>>
 			<<run _attendantIds.push({type: 'guest', id: _attI})>>
 		<</if>>
 	<</for>>
 	<<for _attI range setup.getPersonsForLocation($slaves, 'attendant')>>
-		<<if setup.isAtWork($slaves[_attI], $weather) && _isSlaveInBasement>>
+		<<if setup.isAtWork($slaves[_attI], $weather) && _isSlaveInBasement && ($game.location.bathhouse ?? false)>>
 			<<run _attendantIds.push({type: 'slave', id: _attI})>>
 		<</if>>
 	<</for>>

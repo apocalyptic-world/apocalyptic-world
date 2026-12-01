@@ -7,7 +7,8 @@ Where do you want to assign <<=setup.pronounceWho($tmpGirl)>>?
 <<else>>
 <<set _attendantTotal = setup.getPersonsForLocation($guests, 'attendant').length + setup.getPersonsForLocation($slaves, 'attendant').length>>
 <<set _autoAttendantOk = ($automatization.job ?? false) && setup.cabinInventory.has('towel', 1)>>
-<<if _attendantTotal < 2 && (setup.npcInventoryHas($tmpGirl, 'towel') || _autoAttendantOk)>>
+<<set _hasBathhouse = ($game.location.bathhouse ?? false)>>
+<<if _hasBathhouse && _attendantTotal < 2 && (setup.npcInventoryHas($tmpGirl, 'towel') || _autoAttendantOk)>>
 	<div>
 	  <<link 'Assign as attendant'>>
 		  <<if !setup.npcInventoryHas($tmpGirl, 'towel')>>
@@ -18,7 +19,7 @@ Where do you want to assign <<=setup.pronounceWho($tmpGirl)>>?
 		  <<goto `$tmpGirlViewBack`>>
 	  <</link>> (Tends to slaves in the bathhouse. Improves their beauty and mood)
 	</div>
-<<else>>
+<<elseif _hasBathhouse && _attendantTotal < 2>>
 	Assign as attendant [Need towel] (Tends to slaves in the bathhouse)
 <</if>>
 <<include 'Assign to - nursery caretaker'>>

@@ -310,8 +310,8 @@ setup.sleep.processNpc = function(npc, opts) {
         }
 
         // Attendant: beauty grooming + optional stimulation of all slaves
-        // Slave attendant skips itself; guest attendant applies to all slaves
-        if (job === 'attendant' && !isSick) {
+        // Slave attendant skips itself; guest attendant applies to all slaves; no bathhouse (never built or burned out) = no work
+        if (job === 'attendant' && !isSick && (sv.game.location?.bathhouse ?? false)) {
             const slaves = sv.slaves;
             for (let ai = 0; ai < slaves.length; ai++) {
                 if (isSlave && ai === npcIndex) continue;
