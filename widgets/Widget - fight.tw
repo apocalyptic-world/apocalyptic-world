@@ -66,7 +66,11 @@
 		<</for>>
 		<<set $fight.enemies = _enemies>>
 	<</if>>
-	
+
+	/* M7 archetypes: rolled enemies may get Brute/Archer/Medic/Leader by game day; archers shoot first */
+	<<run setup.fight.archetypes.assign($fight.enemies, $game.day ?? 0)>>
+	<<run setup.fight.archetypes.start($fight)>>
+
 	<<goto 'Fight'>>
 <</widget>>
 
@@ -182,7 +186,7 @@
 			<<set $fight.messages.push($fight.enemies[$args[0]].name + ' falls to the ground and is knocked out')>>
 		<</if>>
 		<<run $fight.defeatedEnemies.push($fight.enemies[$args[0]])>>
-		<<run $fight.enemies.splice(_i, 1)>>
+		<<run $fight.enemies.splice($args[0], 1)>>
 	<</if>>
 	
 	
@@ -278,7 +282,13 @@
 			<</if>>
 		<</for>>
 
+	<<run setup.fight.archetypes.checkLeader($fight)>>
+
 	<<for _i to 0; _i lt $fight.enemies.length; _i++>>
+		<<set _archMove = setup.fight.archetypes.turn($fight.enemies[_i], $fight)>>
+		<<if _archMove === 'skip'>>
+			<<continue>>
+		<</if>>
 		<<set _randomEnemyTargetArray = Object.keys($fight.allies)>>
 		<<if (_randomEnemyTargetArray.length > 0 && setup.percentageChance(40)) || !_randomEnemyTargetArray.length>>
 			<<run _randomEnemyTargetArray.push('you')>>
@@ -294,6 +304,7 @@
 		<<if ($fight.enemies[_i].skills ?? []).includes('fighter')>>
          		<<set _enemyStrength += (_enemyStrength / 2)>>
         	<</if>>
+		<<set _enemyStrength = setup.fight.archetypes.boost($fight.enemies[_i], $fight, _enemyStrength)>>
 		<<if _enemyHasCrossbow>>
 			<<set _enemyStrength += 30>>
 			<<if _isPlayerTarget>>
@@ -370,16 +381,27 @@
 			<</if>>
 		<<else>>
 			<<set _enemyStrength = Math.round(_enemyStrength / 3, 0) + randomInteger(0, 10)>>
+			<<if _archMove === 'smash'>>
+				/* Brute heavy swing: 2.5x a punch, body armor halves it */
+				<<set _enemyStrength = Math.round(_enemyStrength * setup.fight.archetypes.BRUTE_HIT)>>
+				<<if _isPlayerTarget ? $backpack.has('body_armor') : setup.npcInventoryHas($fight.allies[_randomEnemyTarget], 'body_armor')>>
+					<<set _enemyStrength = Math.round(_enemyStrength / 2, 0)>>
+				<</if>>
+			<</if>>
 			<<if _isPlayerTarget>>
 				<<if $player.endurance > 0>>
 					<<set _enemyStrength = Math.max(_enemyStrength - (Math.round($player.endurance / 10, 0)), 1)>>
 				<</if>>
 			<</if>>
-			<<run $fight.messages.push($fight.enemies[_i].name + ' ' + either(
-			  'punched ' + _targetName + ' in the head', 
-			  'kicked ' + _targetName + ' in the stomach', 
-			  'hit ' + _targetName + ' with an elbow'
-			) + ' (- ' + _enemyStrength + ')')>>
+			<<if _archMove === 'smash'>>
+				<<run $fight.messages.push(setup.fight.archetypes.smashText($fight.enemies[_i], _targetName) + ' (-' + _enemyStrength + ')')>>
+			<<else>>
+				<<run $fight.messages.push($fight.enemies[_i].name + ' ' + either(
+				  'punched ' + _targetName + ' in the head',
+				  'kicked ' + _targetName + ' in the stomach',
+				  'hit ' + _targetName + ' with an elbow'
+				) + ' (- ' + _enemyStrength + ')')>>
+			<</if>>
 		<</if>>
 		
 		<<if _isPlayerTarget>>
@@ -400,7 +422,7 @@
 		<</if>>
 	<</for>>
 	
-	<<unset _enemyStrength>>
+	<<unset _enemyStrength, _archMove>>
 	
 	<<if !$fight.enemies.length>>
 		<<if $fight.skipEnding>>
@@ -434,6 +456,7 @@
 			<<if $fight.defeatedEnemies[_i].captured>>
 				<<run delete $fight.defeatedEnemies[_i].captured>>
 				<<run delete $fight.defeatedEnemies[_i].hp>>
+				<<run delete $fight.defeatedEnemies[_i].windUp>>
 				<<set $fight.defeatedEnemies[_i].relationship = -100>>
 				<<if setup.percentageChance(5) && !$fight.defeatedEnemies[_i].traits.includes('sadistic')>>
 					<<run $fight.defeatedEnemies[_i].traits.push('sadistic')>>
@@ -459,8 +482,8 @@
 		<<conditionAdd 'beaten'>>
 		<<goto $fight.passageLost>>
 	<<else>>
-		/* XP: 15 for the win + 5 per defeated enemy */
-		<<xp `15 + 5 * ($fight.defeatedEnemies ?? []).length` 'fight'>>
+		/* XP: 15 for the win + 5 per defeated enemy + 5 more per defeated archetype */
+		<<xp `15 + 5 * ($fight.defeatedEnemies ?? []).length + 5 * ($fight.defeatedEnemies ?? []).filter(e => e.archetype).length` 'fight'>>
 		<<goto $fight.passageWon>>
 	<</if>>
 	<<unset $fight, $fightStart>>
@@ -516,6 +539,7 @@
 			<<set $tmpGuy.clothes ??= {}>>
 			<<set $tmpGuy.clothes.mask = 1>>
 		<</if>>
+		<<set $tmpGuy.rolledEnemy = true>>
 		<<run $enemies.push($tmpGuy)>>
 
 		<<if setup.percentageChance(5)>>
@@ -550,6 +574,7 @@
 			<<set $tmpGirl.inventory ??= {}>>
 			<<set $tmpGirl.inventory[_randomItem] = 1>>
 		<</if>>
+		<<set $tmpGirl.rolledEnemy = true>>
 		<<run $enemies.push($tmpGirl)>>
 	<</for>>
 <</widget>>
@@ -559,7 +584,7 @@
 	<<set _maxadd = Math.PI * _minadd>>
 	<<if _minadd>>
 		<<for _enemy range $enemies>>
-			<<set _enemy.strenth +=  randomInteger(_minadd, _maxadd)>>
+			<<set _enemy.strength = Math.min((_enemy.strength ?? 0) + randomInteger(_minadd, _maxadd), 300)>>
 		<</for>>
 	<</if>>
 <</widget>>

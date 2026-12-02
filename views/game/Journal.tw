@@ -31,6 +31,15 @@
 		<</if>>
 		<br />
 	<</if>>
+	<<if Object.keys($player.encounters ?? {}).length>>
+		<h2>Encounters</h2>
+		<<for _jnType, _jnDef range setup.fight.archetypes.LIST>>
+			<<if ($player.encounters ?? {})[_jnType] !== undefined>>
+				<div>&bull; <strong><<=_jnDef.name>></strong>: <<=_jnDef.tip>></div>
+			<</if>>
+		<</for>>
+		<br />
+	<</if>>
 	<<if Object.keys($characters.vincent).length > 0>>
 		<h2>Vincent</h2>
 		<div>Relationship: <<=$characters.vincent.relationship>></div>

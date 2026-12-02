@@ -21,6 +21,9 @@
 					</div>
 				</div>
 				<<=$fight.enemies[_i].name>>
+				<<if $fight.enemies[_i].archetype>>
+					<div class="enemy-archetype" @title="setup.fight.archetypes.LIST[$fight.enemies[_i].archetype].tip"><<=setup.fight.archetypes.label($fight.enemies[_i])>></div>
+				<</if>>
 				<div class="enemy-hp">
 				<div class="enemy-hp-border">
 					<div class="enemy-hp-bar" @style="'width:' + $fight.enemies[_i].hp + '%'"></div>
@@ -175,6 +178,12 @@
 	
 	.enemy-actions {
 		margin-top: 30px;
+	}
+	.enemy-archetype {
+		color: orange;
+		font-size: 9pt;
+		font-variant: small-caps;
+		letter-spacing: 1px;
 	}
 	.enemy-hp-border {
 		border: 1px solid #4CAF50!important;

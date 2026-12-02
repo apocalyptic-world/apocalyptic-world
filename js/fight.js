@@ -122,3 +122,192 @@ setup.fight = {
         return true;
       }
 };
+
+/**
+ * Enemy archetypes (0.93): random fight groups get a Brute, Archer, Medic or Leader, more often as the days pass.
+ * Only enemies rolled by <<generateEnemies>> (flag rolledEnemy) get one, and only when a real <<fight>> starts,
+ * so named story enemies and cage simulations stay as they are. Normal NPC portraits, a label under the name.
+ * The archetype stays on an enemy who is captured (later systems may read it).
+ */
+setup.fight.archetypes = {
+    LIST: {
+        brute:  { name: 'Brute',  minGroup: 1, tip: 'Hits very hard with bare fists, but needs a turn to wind up every swing. Shrugs off part of each hit.' },
+        archer: { name: 'Archer', minGroup: 1, tip: 'Carries a crossbow and shoots first, before you can close in. In the dark they cannot aim that first shot.' },
+        medic:  { name: 'Medic',  minGroup: 2, tip: 'Bandages hurt friends instead of attacking while the bandages last. Take them down first.' },
+        leader: { name: 'Leader', minGroup: 3, tip: 'The others hit harder while the leader stands, and most of them run when the leader falls.' }
+    },
+    BRUTE_STRENGTH: 20,
+    BRUTE_ENDURANCE: 30,
+    BRUTE_HIT: 2.5,
+    LEADER_STRENGTH: 10,
+    LEADER_BOOST: 1.15,
+    LEADER_FLEE: 60,
+    MEDIC_BANDAGES: 3,
+    MEDIC_HEAL: 30,
+    MEDIC_BELOW: 60,
+    WEAPONS: ['knife', 'sword', 'crossbow', 'revolver', 'shotgun'],
+
+    /** How many archetypes a group of this size gets on this game day: none early, 1-2 later. */
+    countFor: function(size, day) {
+        if (size < 1 || day < 8) return 0;
+        if (day < 20) return setup.percentageChance(35) ? 1 : 0;
+        if (day < 40) return setup.percentageChance(70) ? 1 : 0;
+        return 1 + ((size >= 3 && setup.percentageChance(50)) ? 1 : 0);
+    },
+
+    hasWeapon: function(npc) {
+        return this.WEAPONS.some(w => setup.npcInventoryHas(npc, w));
+    },
+
+    /** Archetypes this enemy can take: Brute only bare-handed, Archer only bare-handed or already holding a crossbow. */
+    fits: function(npc, type, groupSize) {
+        if (groupSize < this.LIST[type].minGroup) return false;
+        if (type === 'brute') return !this.hasWeapon(npc);
+        if (type === 'archer') return !this.hasWeapon(npc) || setup.npcInventoryHas(npc, 'crossbow');
+        return true;
+    },
+
+    apply: function(npc, type) {
+        npc.archetype = type;
+        npc.inventory ??= {};
+        if (type === 'brute') {
+            npc.strength = Math.min((npc.strength ?? 0) + this.BRUTE_STRENGTH, 300);
+            npc.endurance = Math.min((npc.endurance ?? 0) + this.BRUTE_ENDURANCE, 100);
+        } else if (type === 'archer') {
+            npc.inventory.crossbow = 1;
+        } else if (type === 'medic') {
+            npc.inventory.bandage = this.MEDIC_BANDAGES;
+        } else if (type === 'leader') {
+            npc.strength = Math.min((npc.strength ?? 0) + this.LEADER_STRENGTH, 300);
+        }
+    },
+
+    /** Give archetypes to the rolled enemies of a fight that is starting; each type at most once per group. */
+    assign: function(enemies, day) {
+        // someone already living with you (a captured enemy who kept the flag) never turns into an archetype
+        const rolled = enemies.filter(e => e.rolledEnemy && !e.archetype && !(e.id && setup.getNpcById(e.id)));
+        enemies.forEach(e => { delete e.rolledEnemy; });
+        let count = Math.min(this.countFor(rolled.length, day), rolled.length);
+        const used = [];
+        for (const npc of rolled.slice().shuffle()) {
+            if (count <= 0) break;
+            const types = Object.keys(this.LIST).filter(t => !used.includes(t) && this.fits(npc, t, rolled.length));
+            if (!types.length) continue;
+            const type = types.random();
+            this.apply(npc, type);
+            used.push(type);
+            count--;
+        }
+    },
+
+    label: function(npc) {
+        const def = this.LIST[npc?.archetype];
+        if (!def) return '';
+        return def.name + (npc.archetype === 'brute' && npc.windUp ? ' (winding up)' : '');
+    },
+
+    /** First meeting with each type: remember the day (Journal "Encounters") and return true. */
+    noteMet: function(type) {
+        const player = State.variables.player;
+        player.encounters ??= {};
+        if (player.encounters[type] !== undefined) return false;
+        player.encounters[type] = State.variables.game?.day ?? 0;
+        return true;
+    },
+
+    /**
+     * Fight start: archetype messages, first-meeting tips, and the archers' opening shot
+     * (half a crossbow hit, never below 1 HP, not in the dark).
+     */
+    start: function(fight) {
+        const dark = setup.night.isDark();
+        for (const enemy of fight.enemies) {
+            const def = this.LIST[enemy.archetype];
+            if (!def) continue;
+            if (this.noteMet(enemy.archetype)) {
+                fight.beforeMsgs.push('New enemy type: <strong>' + def.name + '</strong>. ' + def.tip + ' (Journal: Encounters)');
+            }
+            if (enemy.archetype !== 'archer' || dark) continue;
+            const targets = fight.allies.map((a, i) => i);
+            if (!targets.length || setup.percentageChance(40)) targets.push('you');
+            const target = targets.random();
+            let dmg = Math.round(((enemy.strength ?? 0) + 30) / 2);
+            if (target === 'you') {
+                const v = State.variables;
+                if ((v.player.endurance ?? 0) > 0) dmg = Math.max(dmg - Math.round(v.player.endurance / 10), 1);
+                if (v.backpack.has('body_armor')) dmg = Math.round(dmg / 2);
+                fight.hp = Math.max(1, fight.hp - dmg);
+                fight.beforeMsgs.push(enemy.name + ' loosed a crossbow bolt at you before you could close in (-' + dmg + ')');
+            } else {
+                const ally = fight.allies[target];
+                if (setup.npcInventoryHas(ally, 'body_armor')) dmg = Math.round(dmg / 2);
+                dmg = setup.fight.soak(ally, dmg);
+                ally.hp = Math.max(1, ally.hp - dmg);
+                fight.beforeMsgs.push(enemy.name + ' loosed a crossbow bolt at ' + ally.name + ' before you could close in (-' + dmg + ')');
+            }
+        }
+    },
+
+    /**
+     * An enemy's turn before the normal attack. Returns 'skip' (no attack this turn),
+     * 'smash' (Brute's heavy swing) or '' (normal attack).
+     */
+    turn: function(enemy, fight) {
+        if (enemy.archetype === 'brute') {
+            enemy.windUp = !enemy.windUp;
+            if (enemy.windUp) {
+                fight.messages.push(enemy.name + ' ' + ['pulled back for a heavy swing', 'squared up, shoulders rolling', 'raised both fists high'].random());
+                return 'skip';
+            }
+            return 'smash';
+        }
+        if (enemy.archetype === 'medic' && setup.npcInventoryHas(enemy, 'bandage')) {
+            const hurt = fight.enemies.filter(e => e !== enemy && (e.hp ?? 0) < this.MEDIC_BELOW)
+                .sort((a, b) => (a.hp ?? 0) - (b.hp ?? 0))[0];
+            if (hurt) {
+                setup.npcInventoryRemove(enemy, 'bandage', 1);
+                hurt.hp = Math.min((hurt.hp ?? 0) + this.MEDIC_HEAL, 100);
+                fight.messages.push(enemy.name + ' bandaged ' + hurt.name + ' (+' + this.MEDIC_HEAL + ' HP)');
+                return 'skip';
+            }
+        }
+        return '';
+    },
+
+    /** Brute heavy swing message. */
+    smashText: function(enemy, targetName) {
+        return enemy.name + ' ' + [
+            'brought both fists down on ' + targetName,
+            'slammed into ' + targetName + ' like a falling wall',
+            'swung a huge fist into ' + targetName + "'s ribs"
+        ].random();
+    },
+
+    /** The others hit harder while their leader is standing. */
+    boost: function(enemy, fight, strength) {
+        if (enemy.archetype === 'leader') return strength;
+        return fight.enemies.some(e => e.archetype === 'leader') ? Math.round(strength * this.LEADER_BOOST) : strength;
+    },
+
+    /** Once the leader is down, each other enemy (unless noFlee) runs with LEADER_FLEE % chance. */
+    checkLeader: function(fight) {
+        if (fight.leaderFell) return;
+        const leader = fight.defeatedEnemies.find(e => e.archetype === 'leader');
+        if (!leader) return;
+        fight.leaderFell = true;
+        if (!fight.enemies.length) return;
+        fight.fledEnemies ??= [];
+        const before = fight.enemies.length;
+        for (let i = fight.enemies.length - 1; i >= 0; i--) {
+            const e = fight.enemies[i];
+            if (!e.noFlee && setup.percentageChance(this.LEADER_FLEE)) {
+                fight.enemies.splice(i, 1);
+                fight.fledEnemies.push(e.name);
+                fight.messages.push(e.name + ' saw ' + leader.name + ' go down and ran');
+            }
+        }
+        if (fight.enemies.length === before) {
+            fight.messages.push(leader.name + ' went down, but the others kept fighting');
+        }
+    }
+};
