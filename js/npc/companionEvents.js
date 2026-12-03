@@ -116,6 +116,7 @@ setup.companionEvents = {
         mem.seen[event] = (mem.seen[event] ?? 0) + 1;
         mem.lastEvent = event;
         Object.assign(mem, extra);
+        setup.loyalty.fromEvent(npcId, event, extra);
         return mem;
     }
 };

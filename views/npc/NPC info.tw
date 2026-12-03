@@ -87,6 +87,9 @@
 				<span>Relationship: <<print $tmpGirl.relationship ?? 0>></span>
 			<</if>>
 			
+			<<if !$tmpGirlCapture && setup.perks.isGuest($tmpGirl)>>
+				<span class="loyal-stat">Loyalty: <<= setup.loyalty.value($tmpGirl)>>/<<= setup.loyalty.MAX>> (<<= setup.loyalty.rank($tmpGirl)>>)</span>
+			<</if>>
 			<<if typeof $slaveId !== 'undefined' || typeof $guestId !== 'undefined' || typeof $charId !== 'undefined' || _isSlaveMarket>>
 				<span>Strength: <<=$tmpGirl.strength ?? 0>></span>
 				<span>Endurance: <<=$tmpGirl.endurance ?? 0>></span>
@@ -127,6 +130,15 @@
 			none
 		<</if>>
 	  </div>
+  <</if>>
+  <<if setup.loyalty.isDevoted($tmpGirl) && setup.perks.isGuest($tmpGirl)>>
+	<div id="npc-devoted">
+		Devoted:
+		<div class="trait tooltip loyal-chip">
+			<img @src="setup.loyalty.icon($tmpGirl.companionBonus)" alt="" /><<= setup.loyalty.bonusOf($tmpGirl).title>>
+			<span class="tooltiptext"><<= setup.loyalty.bonusOf($tmpGirl).text>> (while in your party)</span>
+		</div>
+	</div>
   <</if>>
 
   <<if _isLegalAge && !_unknown>>

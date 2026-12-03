@@ -118,7 +118,7 @@ setup.perks = {
     /** Adds XP and levels up (popup + perk point per level). Returns the levels gained. */
     addXp(amount, reason) {
         const P = setup.perks, p = P.p();
-        amount = Math.round(Number(amount) || 0);
+        amount = Math.round((Number(amount) || 0) * (100 + setup.loyalty.xpPct()) / 100); /* Good Company companion */
         if (amount <= 0 || p.level >= P.MAX_LEVEL) return 0;
         p.xp += amount;
         let gained = 0;
@@ -164,14 +164,14 @@ setup.perks = {
 
     /* ---------- Engineer ---------- */
 
-    /** Car damage after Grease Monkey (rounded, never below 0). */
+    /** Car damage (and breakdown risk) after Grease Monkey and a Pit Crew companion (rounded, never below 0). */
     carDamage(n) {
-        return Math.max(0, Math.round(Number(n) * (100 - setup.perks.val('grease_monkey')) / 100));
+        return Math.max(0, Math.round(Number(n) * (100 - setup.perks.val('grease_monkey')) / 100 * setup.loyalty.carMult()));
     },
 
     /** Fuel found or siphoned after Siphon Expert (whole cans round up when the perk adds anything). */
     fuel(n, cans) {
-        const pct = setup.perks.val('siphon_expert');
+        const pct = setup.perks.val('siphon_expert') + setup.loyalty.fuelPct(); /* + Pit Crew companion */
         if (!pct) return Number(n);
         const x = Number(n) * (100 + pct) / 100;
         return cans ? Math.ceil(x) : Math.round(x);
@@ -216,7 +216,7 @@ setup.perks = {
 
     /** Haggler: what the MC pays / gets. */
     buyPrice(p) {
-        const pct = setup.perks.val('haggler');
+        const pct = setup.perks.val('haggler') + setup.loyalty.discount(); /* + Charmer companion */
         return pct ? Math.max(1, Math.ceil(Number(p) * (100 - pct) / 100)) : Number(p);
     },
     sellPrice(p) {

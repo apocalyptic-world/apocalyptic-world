@@ -465,7 +465,7 @@ setup.settlements = {
 	/** Price multiplier applied to all trades. Below 1 = discount, above 1 = markup. */
 	getTradeModifier: function (s) {
 		// a Renowned (or Legend) leader on the notice board trades 5% cheaper everywhere
-		const discount = (setup.noticeBoard ? setup.noticeBoard.tradeDiscount() : 1) * (100 - setup.perks.val('haggler')) / 100; /* + Haggler perk */
+		const discount = (setup.noticeBoard ? setup.noticeBoard.tradeDiscount() : 1) * (100 - setup.perks.val('haggler') - setup.loyalty.discount()) / 100; /* + Haggler perk, Charmer companion */
 		if (setup.settlements.isAllied(s))     return 0.70 * discount;
 		if (setup.settlements.isFriendly(s))   return 0.85 * discount;
 		if (setup.settlements.isNeutral(s))    return 1.00 * discount;

@@ -228,6 +228,11 @@ setup.fight.archetypes = {
                 fight.beforeMsgs.push('New enemy type: <strong>' + def.name + '</strong>. ' + def.tip + ' (Journal: Encounters)');
             }
             if (enemy.archetype !== 'archer' || dark) continue;
+            const scout = setup.loyalty.inParty('scout');
+            if (scout) {
+                fight.beforeMsgs.push(setup.displayName(scout) + ' spotted ' + enemy.name + ' and the crossbow in time. No opening shot.');
+                continue;
+            }
             const targets = fight.allies.map((a, i) => i);
             if (!targets.length || setup.percentageChance(40)) targets.push('you');
             const target = targets.random();

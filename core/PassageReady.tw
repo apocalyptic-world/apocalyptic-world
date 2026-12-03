@@ -17,6 +17,7 @@
 	<<run delete $player.levelWelcome>>
 	<<run setup.notify('<strong>MC levels are here!</strong> Your progress makes you level ' + $player.level + ' with ' + $player.perkPoints + ' perk points. Tap your level in the sidebar.' + (_achGot.length ? '<br />🏆 Your progress also unlocked ' + _achGot.length + (_achGot.length === 1 ? ' achievement.' : ' achievements.') : ''), 9000, 'level-up')>>
 <</if>>
+<<run setup.loyalty.announce()>> /* a guest who just became Devoted: popup on a hub screen */
 <<updatemeter '$energyBar' `$player.energy / $player.maxEnergy`>>
 <<updatemeter '$hungerBar' `$player.hunger / $player.maxHunger`>>
 <<updatemeter '$hornyBar' `$player.horny / 100`>>  

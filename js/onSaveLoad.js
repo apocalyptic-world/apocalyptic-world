@@ -705,6 +705,7 @@ Save.onLoad.add(function (save) {
     save.state.history.forEach(function (moment) {
         setup.perks.migrate(moment.variables);
         setup.magazines.migrate(moment.variables); /* porn_magazine item -> Chrome & Curves #1 in the stash */
+        setup.loyalty.migrate(moment.variables); /* guests start with loyalty from the trip events already had */
     });
 
     save.state.history.forEach(function (moment) {

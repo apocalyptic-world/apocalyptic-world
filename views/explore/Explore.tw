@@ -4,6 +4,7 @@
 <<set _compEvent = (_hasCompanions ? setup.companionEvents.pick('foot') : null)>>
 <<energy -30>>
 <<xp 5 'explore'>>
+<<run setup.loyalty.trip('foot')>>
 <<if (!$game.location.forest)>>
 	<<goto "Explore forest first time">>
 <<elseif (!$game.location.farm)>>
@@ -23,7 +24,7 @@
 	<<goto 'Explore event - old magazine'>>
 <<elseif ($game.day > 6 && _randomNumber <= 25)>>
     <<goto "Random event - meet girl #3">>
-<<elseif ($game.day > 4 && _randomNumber <= 35)>>
+<<elseif ($game.day > 4 && _randomNumber <= 35 && !setup.loyalty.scoutAvoids())>>
 	<<goto "Random event - ambush #2">>
 <<elseif ($game.day > 10 && !_randomNumber <= 40 && !$backpack.has('blueprint_hot_shower'))>>
 	<<goto "Random event - find hot shower blueprint #7">>

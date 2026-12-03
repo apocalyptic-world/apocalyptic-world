@@ -81,6 +81,16 @@
             <<numberbox "_relationship" $tmpGirl.relationship>>
         </td>
     </tr>
+    <<if setup.perks.isGuest($tmpGirl)>>
+        <tr>
+            <td>
+                Loyalty:
+            </td>
+            <td>
+                <<numberbox "_loyalty" setup.loyalty.value($tmpGirl)>> (100 = Devoted)
+            </td>
+        </tr>
+    <</if>>
     <<if setup.getAge($tmpGirl) >= 18>>
         <tr>
             <td>
@@ -341,6 +351,9 @@
             <<run $tmpGirl.skills.push(_skillKey)>>
         <</if>>
     <</for>>
+    <<if setup.perks.isGuest($tmpGirl) && Number(_loyalty) !== setup.loyalty.value($tmpGirl)>>
+        <<run setup.loyalty.cheatSet($tmpGirl, _loyalty)>>
+    <</if>>
     <<set $tmpGirl.birthDate = setup.formatDateToObject(_birthDate)>>
     <<if [0,2].includes($tmpGirl.gender) && setup.getAge($tmpGirl) >= 18>>
         <<set $tmpGirl.breasts = _breasts>>

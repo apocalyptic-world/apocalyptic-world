@@ -43,7 +43,7 @@
 		<<set $player.conditions = {}>>
 	<</if>>
 	<<if typeof $player.conditions[$args[0]] === 'undefined'>>
-		<<set $player.conditions[$args[0]] = $game.day + setup.conditionList[$args[0]].days + ($args[0] === 'bleeding' && setup.perks.rank('field_medic') ? 1 : 0)>> /* Field Medic: bleeding gives one more day */
+		<<set $player.conditions[$args[0]] = $game.day + setup.conditionList[$args[0]].days + ($args[0] === 'bleeding' && setup.perks.rank('field_medic') ? 1 : 0) + setup.loyalty.conditionDays($args[0])>> /* Field Medic: bleeding gives one more day; Combat Nurse companion: beaten one less */
 	<</if>>
 	<<notify 3s>>
 		<<=setup.conditionList[$args[0]].title>>
@@ -80,11 +80,15 @@
 	<<run setup.companions.prune()>>
 	<<for _girlVisual range setup.companions.list()>>
 		<<capture _girlVisual>>
-			<div class="companion tooltip" @data-id="_girlVisual.id" @title="'' + _girlVisual.name + ''">
+			<<set _girlDevoted = setup.loyalty.isDevoted(_girlVisual) && setup.companions.listOf(_girlVisual) === 'guest'>>
+			<div @class="'companion tooltip' + (_girlDevoted ? ' devoted' : '')" @data-id="_girlVisual.id" @title="_girlVisual.name + (_girlDevoted ? ' - Devoted: ' + setup.loyalty.bonusOf(_girlVisual).title : '')">
 				<div class="girl_info_picture">
 					<<include 'NPC visual'>>
 				</div>
 			</div>
+			<<if _girlDevoted>>
+				<img class="loyal-badge" @src="setup.loyalty.icon(_girlVisual.companionBonus)" @title="'Devoted: ' + setup.loyalty.bonusOf(_girlVisual).title + ' - ' + setup.loyalty.bonusOf(_girlVisual).text" alt="" />
+			<</if>>
 			/* not in events, nor in sex scenes: <<goto passage()>> would render the scene again and repeat its effects */
 			<<if !tags().includes('event') && !tags().includes('sex')>>
 				<<link 'x'>>

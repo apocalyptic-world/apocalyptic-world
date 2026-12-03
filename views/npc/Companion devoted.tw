@@ -1,0 +1,20 @@
+:: Companion devoted
+<<set _dvNpc = setup.getNpcById(setup.loyalty.showing)>>
+<<if _dvNpc && setup.loyalty.isDevoted(_dvNpc)>>
+	<<set _dvName = setup.displayName(_dvNpc)>>
+	<<set _dvBonus = setup.loyalty.bonusOf(_dvNpc)>>
+	On the way back, _dvName fell into step beside you and stayed there, even where the path was wide enough to drift apart. Somewhere along all those trips and fights, you had stopped being just the one in charge.
+	<br /><br />
+	<<sayNpc _dvNpc>>
+		<<= _dvBonus.line>>
+	<</sayNpc>>
+	<br />
+	<div class="loyal-card">
+		<img @src="setup.loyalty.icon(_dvNpc.companionBonus)" alt="" />
+		<div>
+			<strong><<= _dvName>> is Devoted: <<= _dvBonus.title>></strong><br />
+			<<= _dvBonus.text>> while <<= setup.pronounceWhat(_dvNpc)>> is in your party.<br />
+			<span class="loyal-xp">+<<= setup.loyalty.DEVOTED_XP>> XP</span>
+		</div>
+	</div>
+<</if>>
