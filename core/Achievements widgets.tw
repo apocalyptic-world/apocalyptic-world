@@ -1,10 +1,8 @@
 :: Achievements widgets [widget]
+/* event achievements; the ones with a check() in Achievements Init also come by themselves (setup.achievementsCheck) */
 <<widget 'achievement'>>
-	<<if !$player.achievements>><<set $player.achievements = {}>><</if>>
-	<<if !($player.achievements[$args[0]] ?? false)>>
-		<<set $player.achievements[$args[0]] = true>>
-		<<xp 15 'achievement'>>
-		<<set _achData = setup.achievements[$args[0]]>>
-		<<notify 5s>><<=(_achData?.icon ?? '🏆')>> Achievement: <<=(_achData?.name ?? $args[0])>><</notify>>
+	<<set _achLevelBefore = $player.level ?? 1>>
+	<<if setup.achievementGive(_args[0])>>
+		<<run setup.achievementsAnnounce([setup.achievements[_args[0]] ?? { name: _args[0] }], _achLevelBefore)>>
 	<</if>>
 <</widget>>

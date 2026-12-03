@@ -423,14 +423,23 @@
 	<</for>>
 	
 	<<unset _enemyStrength, _archMove>>
-	
+
 	<<if !$fight.enemies.length>>
+		/* lifetime stats + achievements (every won fight, also the ones that skip the Fight - won page) */
+		<<statsAdd 'fights_won'>>
+		<<for _defeatedArch range $fight.defeatedEnemies.filter(e => e.archetype)>>
+			<<statsAdd `'defeated_' + _defeatedArch.archetype`>>
+		<</for>>
+		<<if ($fight.fledEnemies ?? []).length>>
+			<<statsAdd 'leader_routs'>>
+		<</if>>
 		<<if $fight.skipEnding>>
 			<<goto $fight.passageWon>>
 		<<else>>
 			<<goto 'Fight - won'>>
 		<</if>>
 	<<elseif $fight.hp <= 0>>
+		<<statsAdd 'fights_lost'>>
 		<<if $fight.skipEnding || $fight.skipEndingLost>>
 			<<goto $fight.passageLost>>
 		<<else>>

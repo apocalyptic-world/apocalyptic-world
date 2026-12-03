@@ -72,6 +72,10 @@ setup.roulette = {
         const payout = won ? bet * (this.pays(pick) + 1) : 0;
         v.player.money += payout;
         v.player.gambler = (v.player.gambler ?? 0) + 1;
+        if (won && this.isNumberPick(pick)) {
+            v.player.stats ??= {};
+            v.player.stats.roulette_numbers = (v.player.stats.roulette_numbers ?? 0) + 1;
+        }
         state.history = [n].concat(state.history ?? []).slice(0, 12);
         state.last = { n, color: this.color(n), pick, bet, won, payout };
         state.animate = true; /* the page plays the wheel once, then shows the result */

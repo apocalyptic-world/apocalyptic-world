@@ -1,44 +1,256 @@
 :: Achievements Init [script]
-/* hint = spoiler-light nudge shown under "???" while the achievement is locked */
-setup.achievements = {
-	workbench_find:       { icon: '🔨', name: '4 Planks in a Square',              desc: 'Find a workbench while exploring.',
-	                        hint: 'Wandering the wasteland might turn up something to craft on.' },
-	strength_25:          { icon: '💪', name: 'Trials of Hercules',                 desc: 'Reach strength 25.',
-	                        hint: 'Every fight you win leaves you a little stronger. Keep brawling.' },
-	paul_bunyon:          { icon: '🪓', name: 'Paul Bunyon',                        desc: 'Buy an axe and sell 100 wood to the old man in a single transaction.',
-	                        hint: "A lumberjack's dream deal: the right tool and a mountain of timber, all at once." },
-	milk_slave:           { icon: '🥛', name: 'Local Creamery',                     desc: "Milk a slave using the old man's breast pump.",
-	                        hint: 'The old man sells a gadget meant for a very particular kind of dairy work.' },
-	shower_fuck:          { icon: '🚿', name: 'Rubba Dub Dub',                      desc: 'Build the hot shower and fuck someone in it.',
-	                        hint: 'A cabin upgrade and a bit of company make bath time a lot more fun.' },
-	merchant_venice:      { icon: '💅', name: 'Merchant of Venice',                  desc: 'Sell a slave after improving their appearance.',
-	                        hint: 'Presentation sells. Spruce up the merchandise before it goes on the block.' },
-	knife_fight_win:      { icon: '🔪', name: "That's Not a Knife",                 desc: 'Carry a knife and win a fight.',
-	                        hint: 'Be carrying something sharp the next time a fight goes your way.' },
-	gun_find:             { icon: '🔫', name: 'Pumped Up Kicks',                    desc: 'Find a gun while exploring.',
-	                        hint: "Solving other people's problems can pay off in firepower." },
-	feast_of_kings:       { icon: '🍖', name: 'The Feast of Kings',                 desc: 'Buy 100 food from the old man in a single transaction.',
-	                        hint: 'Order enough food to feed an army, and do it in one go.' },
-	slave_release_50rel:  { icon: '❤️', name: 'If You Love Them Set Them Free',    desc: 'Release a slave with 50 or more relationship.',
-	                        hint: 'Freedom may be the kindest thing to give someone who has grown fond of you.' },
-	slave_to_guest:       { icon: '🏠', name: "I Can't Quit You",                   desc: 'Move a slave to the guest house.',
-	                        hint: 'Someone from the basement might deserve a better place to stay.' },
-	slave_companion:      { icon: '🤝', name: 'Buddy System',                       desc: 'Make a former slave a companion.',
-	                        hint: 'Someone from the basement might make a decent travel partner.' },
-	companion_fight_win:  { icon: '⚔️', name: 'Back to Back',                      desc: 'Win a fight with a companion at your side.',
-	                        hint: 'Do not fight alone. Bring backup.' },
-	tod_first:            { icon: '🍾', name: 'Spin the Bottle',                    desc: 'Play Truth or Dare with your guests.',
-	                        hint: 'A bottle, a fire and a few bored girls. Somebody always knows a game.' },
-	tod_wild:             { icon: '🔥', name: 'It Got Out of Hand',                 desc: 'Let a game of Truth or Dare reach Wild.',
-	                        hint: 'Keep the bottle spinning and the drinks flowing.' },
-	tod_finale:           { icon: '🛏️', name: 'Nobody Is Playing Anymore',          desc: 'End a game of Truth or Dare in your bedroom.',
-	                        hint: 'When the dares run out, the girls might have a better idea.' },
-	nb_first:             { icon: '📌', name: 'Open Door Policy',                   desc: 'Finish your first request from the notice board.',
-	                        hint: 'Once enough settlers live with you, they will start asking for things.' },
-	nb_judge:             { icon: '⚖️', name: 'Judge, Jury and Landlord',           desc: 'Settle 10 disputes from the notice board.',
-	                        hint: 'People who live together fight. Somebody has to decide who is right.' },
-	nb_fifty:             { icon: '🗂️', name: 'Man of the People',                  desc: 'Finish 50 requests from the notice board.',
-	                        hint: 'Keep taking notes off the board.' },
-	nb_legend:            { icon: '👑', name: 'Living Legend',                      desc: 'Reach Legend reputation on the notice board.',
-	                        hint: 'Word travels. Keep your promises long enough and everybody will know your name.' }
+/*
+ * hint = spoiler-light nudge shown under "???" while the achievement is locked.
+ * group = section on the Achievements page (setup.achievementGroups).
+ * hidden = no name/hint until earned (the page shows "Hidden achievement").
+ * check(v) = optional: true when the save already shows it was earned. setup.achievementsCheck() runs these on
+ *   every passage (PassageReady), so old saves get everything their progress proves on the first passage after
+ *   loading, and new counters fill from now on. Every achievement must stay reachable for an old save:
+ *   a one-time event needs a check() that reads its quest flag.
+ */
+setup.achievementGroups = {
+	survival:   'Survival',
+	fights:     'Fights',
+	home:       'Home & people',
+	lover:      'Lover',
+	collector:  'Collector',
+	levels:     'Levels & perks',
+	board:      'Notice board',
+	luck:       'Trade & luck'
+};
+
+setup.achievementHelpers = {
+	stat: (v, key) => v.player?.stats?.[key] ?? 0,
+	/** People the MC has slept with: everyone around with an MC sex counter, plus every partner XP was given for (people who left). */
+	partners(v) {
+		const ids = new Set();
+		const people = [].concat(v.guests ?? [], v.slaves ?? [], Object.values(v.characters ?? {}));
+		for (const p of people) {
+			const c = p?.mainCharSexStats;
+			if (c && Object.values(c).some(n => Number(n) > 0)) ids.add(String(p.id ?? p.name));
+		}
+		for (const key of Object.keys(v.player?.xpOnce ?? {})) {
+			if (key.startsWith('partner:')) ids.add(key.slice(8));
+		}
+		return ids.size;
+	},
+	perkMaxed(v) {
+		const ranks = v.player?.perkRanks ?? {};
+		return Object.entries(setup.perks?.LIST ?? {}).some(([id, p]) => p.values.length > 1 && (ranks[id] ?? 0) >= p.values.length);
+	},
+	hasItem(v, item) {
+		return [v.backpack, v.storage].some(inv => inv && typeof inv.has === 'function' && inv.has(item));
+	},
+	discovered: v => (v.game?.worldSettlements ?? []).filter(s => s.discovered).length,
+	magsOwned(v, gold) {
+		const mags = v.player?.magazines ?? {};
+		return Object.entries(setup.magazines?.ISSUES ?? {}).filter(([id, i]) => !!i.gold === gold && (mags[id] ?? 0) > 0).length;
+	},
+	seriesDone(v) {
+		const mags = v.player?.magazines ?? {};
+		return Object.keys(setup.magazines?.SERIES ?? {}).some(series =>
+			Object.entries(setup.magazines.ISSUES).filter(([, i]) => i.series === series && !i.gold).every(([id]) => (mags[id] ?? 0) > 0));
+	}
+};
+
+(function () {
+	const H = setup.achievementHelpers, stat = H.stat;
+	setup.achievements = {
+		/* ---------- Survival ---------- */
+		workbench_find:       { group: 'survival', icon: '🔨', name: '4 Planks in a Square',              desc: 'Find a workbench while exploring.',
+		                        hint: 'Wandering the wasteland might turn up something to craft on.',
+		                        check: v => !!v.game?.location?.workbench },
+		gun_find:             { group: 'survival', icon: '🔫', name: 'Pumped Up Kicks',                    desc: 'Get your hands on a gun.',
+		                        hint: "Solving other people's problems can pay off in firepower.",
+		                        check: v => H.hasItem(v, 'revolver') || H.hasItem(v, 'shotgun')
+		                            || (!!v.characters?.blair?.quests?.missing_friend_found_finished && !v.characters.blair.quests.missing_friend_found_dead) },
+		day_100:              { group: 'survival', icon: '📅', name: 'Still Standing',                     desc: 'Survive 100 days.',
+		                        hint: 'Just keep waking up.',
+		                        check: v => (v.game?.day ?? 0) >= 100 },
+		day_365:              { group: 'survival', icon: '🎂', name: 'One Year Later',                     desc: 'Survive a whole year.', hidden: true,
+		                        check: v => (v.game?.day ?? 0) >= 365 },
+		cond_rested:          { group: 'survival', icon: '😴', name: 'Beauty Sleep',                       desc: 'Wake up well rested.',
+		                        hint: 'A full belly and an early night do wonders.',
+		                        check: v => v.player?.conditions?.well_rested !== undefined },
+		cond_sick:            { group: 'survival', icon: '💊', name: 'Back on Your Feet',                  desc: 'Get over a sickness with a doctor or antibiotics.',
+		                        hint: 'Sooner or later something nasty goes around. Be ready for it.',
+		                        check: v => stat(v, 'sick_cured') >= 1 },
+		cond_hangover:        { group: 'survival', icon: '🍺', name: 'Never Again',                        desc: 'Wake up with a hangover.', hidden: true,
+		                        check: v => v.player?.conditions?.hangover !== undefined },
+		cond_starving:        { group: 'survival', icon: '🦴', name: 'Skin and Bones',                     desc: 'Let your hunger drop until you are starving.', hidden: true,
+		                        check: v => v.player?.conditions?.starving !== undefined },
+		cartographer:         { group: 'survival', icon: '🗺️', name: 'Cartographer',                       desc: 'Discover 5 settlements on the world map.',
+		                        hint: 'Drive far enough and you will find out you are not alone out there.',
+		                        check: v => H.discovered(v) >= 5 },
+
+		/* ---------- Fights ---------- */
+		strength_25:          { group: 'fights', icon: '💪', name: 'Trials of Hercules',                 desc: 'Reach strength 25.',
+		                        hint: 'Every fight you win leaves you a little stronger. Keep brawling.',
+		                        check: v => (v.player?.strength ?? 0) >= 25 },
+		knife_fight_win:      { group: 'fights', icon: '🔪', name: "That's Not a Knife",                 desc: 'Carry a knife and win a fight.',
+		                        hint: 'Be carrying something sharp the next time a fight goes your way.' },
+		companion_fight_win:  { group: 'fights', icon: '⚔️', name: 'Back to Back',                      desc: 'Win a fight with a companion at your side.',
+		                        hint: 'Do not fight alone. Bring backup.' },
+		fights_won_50:        { group: 'fights', icon: '🥊', name: 'Street Brawler',                     desc: 'Win 50 fights.',
+		                        hint: 'Count every fight you walk away from.',
+		                        check: v => stat(v, 'fights_won') >= 50 },
+		fight_brute:          { group: 'fights', icon: '🦍', name: 'The Bigger They Are',                desc: 'Win a fight against a Brute.',
+		                        hint: 'Some raiders are built like a wall. Walls fall too.',
+		                        check: v => stat(v, 'defeated_brute') >= 1 },
+		fight_archer:         { group: 'fights', icon: '🏹', name: 'Close the Distance',                 desc: 'Win a fight against an Archer.',
+		                        hint: 'The ones who shoot first still have to reload.',
+		                        check: v => stat(v, 'defeated_archer') >= 1 },
+		fight_medic:          { group: 'fights', icon: '🩹', name: 'Triage',                             desc: 'Win a fight against a Medic.',
+		                        hint: 'Someone keeps patching your enemies up. Deal with them first.',
+		                        check: v => stat(v, 'defeated_medic') >= 1 },
+		fight_leader:         { group: 'fights', icon: '🐍', name: 'Cut Off the Head',                   desc: 'Take down a Leader and watch the rest run.',
+		                        hint: 'Every gang has someone giving the orders.',
+		                        check: v => stat(v, 'leader_routs') >= 1 },
+		kills_50:             { group: 'fights', icon: '💀', name: 'Body Count',                         desc: 'Kill 50 people.', hidden: true,
+		                        check: v => stat(v, 'people_killed') >= 50 },
+		captured_25:          { group: 'fights', icon: '⛓️', name: 'Catch and Keep',                     desc: 'Capture 25 people.',
+		                        hint: 'Not everyone you beat has to be left behind.',
+		                        check: v => stat(v, 'people_captured') >= 25 },
+
+		/* ---------- Home & people ---------- */
+		milk_slave:           { group: 'home', icon: '🥛', name: 'Local Creamery',                     desc: "Milk a slave using the old man's breast pump.",
+		                        hint: 'The old man sells a gadget meant for a very particular kind of dairy work.' },
+		merchant_venice:      { group: 'home', icon: '💅', name: 'Merchant of Venice',                  desc: 'Sell a slave after improving their appearance.',
+		                        hint: 'Presentation sells. Spruce up the merchandise before it goes on the block.' },
+		slave_release_50rel:  { group: 'home', icon: '❤️', name: 'If You Love Them Set Them Free',    desc: 'Release a slave with 50 or more relationship.',
+		                        hint: 'Freedom may be the kindest thing to give someone who has grown fond of you.' },
+		slave_to_guest:       { group: 'home', icon: '🏠', name: "I Can't Quit You",                   desc: 'Move a slave to the guest house.',
+		                        hint: 'Someone from the basement might deserve a better place to stay.' },
+		slave_companion:      { group: 'home', icon: '🤝', name: 'Buddy System',                       desc: 'Make a former slave a companion.',
+		                        hint: 'Someone from the basement might make a decent travel partner.' },
+		guests_10:            { group: 'home', icon: '🏘️', name: 'Full House',                         desc: 'Have 10 guests living with you at once.',
+		                        hint: 'More beds, more people, more noise.',
+		                        check: v => (v.guests ?? []).length >= 10 },
+		impregnate_1:         { group: 'home', icon: '🍼', name: 'Bun in the Oven',                    desc: 'Get someone pregnant.',
+		                        hint: 'Nature finds a way.',
+		                        check: v => stat(v, 'girls_impregnated') >= 1 },
+		impregnate_10:        { group: 'home', icon: '👶', name: 'Repopulating the Earth',             desc: 'Get 10 girls pregnant.',
+		                        hint: 'Somebody has to rebuild humanity.',
+		                        check: v => stat(v, 'girls_impregnated') >= 10 },
+
+		/* ---------- Lover ---------- */
+		shower_fuck:          { group: 'lover', icon: '🚿', name: 'Rubba Dub Dub',                      desc: 'Build the hot shower and fuck someone in it.',
+		                        hint: 'A cabin upgrade and a bit of company make bath time a lot more fun.' },
+		tod_first:            { group: 'lover', icon: '🍾', name: 'Spin the Bottle',                    desc: 'Play Truth or Dare with your guests.',
+		                        hint: 'A bottle, a fire and a few bored girls. Somebody always knows a game.' },
+		tod_wild:             { group: 'lover', icon: '🔥', name: 'It Got Out of Hand',                 desc: 'Let a game of Truth or Dare reach Wild.',
+		                        hint: 'Keep the bottle spinning and the drinks flowing.' },
+		tod_finale:           { group: 'lover', icon: '🛏️', name: 'Nobody Is Playing Anymore',          desc: 'End a game of Truth or Dare in your bedroom.',
+		                        hint: 'When the dares run out, the girls might have a better idea.' },
+		partners_10:          { group: 'lover', icon: '💋', name: 'Social Butterfly',                   desc: 'Sleep with 10 different people.',
+		                        hint: 'The end of the world is lonely. It does not have to be.',
+		                        check: v => H.partners(v) >= 10 },
+		partners_50:          { group: 'lover', icon: '💘', name: 'Wasteland Casanova',                 desc: 'Sleep with 50 different people.',
+		                        hint: 'Your reputation walks into the room before you do.',
+		                        check: v => H.partners(v) >= 50 },
+
+		/* ---------- Collector (magazines) ---------- */
+		mag_first:            { group: 'collector', icon: '📰', name: 'Under the Mattress',             desc: 'Own a vintage magazine.',
+		                        hint: 'Old paper turns up in the strangest places.',
+		                        check: v => H.magsOwned(v, false) + H.magsOwned(v, true) >= 1 },
+		mag_read10:           { group: 'collector', icon: '📖', name: 'I Read It for the Articles',     desc: 'Read 10 different magazine issues.',
+		                        hint: 'Your stash is under the mattress in the bedroom.',
+		                        check: v => Object.keys(v.player?.magazineRead ?? {}).length >= 10 },
+		mag_series:           { group: 'collector', icon: '📚', name: 'Complete Set',                   desc: 'Own all 6 regular issues of one magazine series.',
+		                        hint: 'Spares are good for trading. Missing ones are good for hunting.',
+		                        check: v => H.seriesDone(v) },
+		mag_all:              { group: 'collector', icon: '🗃️', name: 'Pre-War Archive',                desc: 'Own all 30 regular magazine issues.',
+		                        hint: 'Every series, every issue.',
+		                        check: v => H.magsOwned(v, false) >= 30 },
+		mag_gold:             { group: 'collector', icon: '🥇', name: 'Sealed With a Kiss',             desc: 'Get a Gold Edition magazine.',
+		                        hint: 'The rarest copies never lie around in the open. Someone hoards them, or sells them under the counter.',
+		                        check: v => H.magsOwned(v, true) >= 1 },
+		mag_gold_all:         { group: 'collector', icon: '👑', name: 'Gold Standard',                  desc: 'Own all 20 Gold Edition magazines.', hidden: true,
+		                        check: v => H.magsOwned(v, true) >= 20 },
+
+		/* ---------- Levels & perks ---------- */
+		lv_5:                 { group: 'levels', icon: '⭐', name: 'Getting the Hang of It',          desc: 'Reach level 5.',
+		                        hint: 'Fights, finds, building and new faces all teach you something.',
+		                        check: v => (v.player?.level ?? 1) >= 5 },
+		lv_15:                { group: 'levels', icon: '🌟', name: 'Seasoned Survivor',               desc: 'Reach level 15.',
+		                        hint: 'Halfway to the top.',
+		                        check: v => (v.player?.level ?? 1) >= 15 },
+		lv_30:                { group: 'levels', icon: '🏅', name: 'Peak Wastelander',                desc: 'Reach the top level, 30.',
+		                        hint: 'There is always one more thing to learn. Until there is not.',
+		                        check: v => (v.player?.level ?? 1) >= 30 },
+		perk_first:           { group: 'levels', icon: '🎯', name: 'Specialist',                      desc: 'Spend your first perk point.',
+		                        hint: 'Tap your level in the sidebar.',
+		                        check: v => Object.values(v.player?.perkRanks ?? {}).some(r => r > 0) },
+		perk_max:             { group: 'levels', icon: '🧠', name: 'Mastery',                         desc: 'Take a perk to its top rank.',
+		                        hint: 'Higher ranks need a higher level.',
+		                        check: v => H.perkMaxed(v) },
+
+		/* ---------- Notice board ---------- */
+		nb_first:             { group: 'board', icon: '📌', name: 'Open Door Policy',                   desc: 'Finish your first request from the notice board.',
+		                        hint: 'Once enough settlers live with you, they will start asking for things.',
+		                        check: v => (v.noticeBoard?.counts?.total ?? 0) >= 1 },
+		nb_judge:             { group: 'board', icon: '⚖️', name: 'Judge, Jury and Landlord',           desc: 'Settle 10 disputes from the notice board.',
+		                        hint: 'People who live together fight. Somebody has to decide who is right.',
+		                        check: v => stat(v, 'nb_disputes') >= 10 },
+		nb_fifty:             { group: 'board', icon: '🗂️', name: 'Man of the People',                  desc: 'Finish 50 requests from the notice board.',
+		                        hint: 'Keep taking notes off the board.',
+		                        check: v => (v.noticeBoard?.counts?.total ?? 0) >= 50 },
+		nb_legend:            { group: 'board', icon: '🎖️', name: 'Living Legend',                      desc: 'Reach Legend reputation on the notice board.',
+		                        hint: 'Word travels. Keep your promises long enough and everybody will know your name.',
+		                        check: v => !!v.noticeBoard && setup.noticeBoard.tierIndex() >= 4 },
+
+		/* ---------- Trade & luck ---------- */
+		paul_bunyon:          { group: 'luck', icon: '🪓', name: 'Paul Bunyon',                        desc: 'Buy an axe and sell 100 wood to the old man in a single transaction.',
+		                        hint: "A lumberjack's dream deal: the right tool and a mountain of timber, all at once." },
+		feast_of_kings:       { group: 'luck', icon: '🍖', name: 'The Feast of Kings',                 desc: 'Buy 100 food from the old man in a single transaction.',
+		                        hint: 'Order enough food to feed an army, and do it in one go.' },
+		caps_5000:            { group: 'luck', icon: '💰', name: 'Fat Wallet',                         desc: 'Carry 5,000 caps at once.',
+		                        hint: 'Spend less than you make. Easier said than done.',
+		                        check: v => (v.player?.money ?? 0) >= 5000 },
+		roulette_number:      { group: 'luck', icon: '🎰', name: 'Straight Up',                        desc: 'Win a single-number bet at roulette.', hidden: true,
+		                        check: v => stat(v, 'roulette_numbers') >= 1 }
+	};
+})();
+
+/** Gives an achievement once: 15 XP and a note. */
+setup.achievementGive = function (id) {
+	const p = variables().player;
+	if (!p) return false;
+	p.achievements ??= {};
+	if (p.achievements[id]) return false;
+	p.achievements[id] = true;
+	if (setup.perks) setup.perks.addXp(15, 'achievement');
+	return true;
+};
+
+/**
+ * Every passage (PassageReady): gives each not-yet-earned achievement whose check() passes. One note per
+ * achievement, or one summary note when several arrive at once (the first passage of an old save).
+ * quiet: no note (the caller shows its own). Returns what was given.
+ */
+setup.achievementsCheck = function (quiet) {
+	const v = variables();
+	if (!v.player || !v.game) return [];
+	const earned = v.player.achievements ?? {};
+	const got = [], levelBefore = v.player.level ?? 1;
+	for (const [id, a] of Object.entries(setup.achievements)) {
+		if (earned[id] || typeof a.check !== 'function') continue;
+		let ok = false;
+		try { ok = a.check(v); } catch (e) { ok = false; }
+		if (ok && setup.achievementGive(id)) got.push(a);
+	}
+	if (!quiet) setup.achievementsAnnounce(got, levelBefore);
+	return got;
+};
+
+/** One note for what was just earned; a level-up from their XP goes in the same note (one note shows at a time). */
+setup.achievementsAnnounce = function (list, levelBefore) {
+	if (!list.length || typeof setup.notify !== 'function') return;
+	const level = variables().player?.level ?? 1;
+	const up = level > levelBefore ? ' <strong>Level ' + level + '!</strong> Open your level in the sidebar.' : '';
+	if (list.length === 1) {
+		setup.notify((list[0].icon ?? '🏆') + ' Achievement: ' + list[0].name + up, up ? 7000 : 5000);
+	} else {
+		setup.notify('🏆 ' + list.length + ' achievements unlocked: ' + list.map(a => a.name).join(', ') + up, 9000);
+	}
 };

@@ -119,6 +119,11 @@ Save.onLoad.add(function (save) {
         variables.workersLimitGarden = 10;
         variables.workersLimitHunter = 10;
     }
+    /* greenhouse upgrade tiers (setup.greenhouse): the limit is at least what the built tier gives */
+    const greenhouseTier = Math.min(Number(variables.game?.greenhouseTier) || 0, setup.greenhouse.TIERS.length);
+    if (greenhouseTier > 0) {
+        variables.workersLimitGarden = Math.max(variables.workersLimitGarden ?? 10, setup.greenhouse.TIERS[greenhouseTier - 1].workers);
+    }
 
     // An NPC saved back under an unset $charId lands in $characters["undefined"]. If it's a stale copy of a guest or slave
     // who still lives here, drop it: the nightly character loop would otherwise keep running birthdays and pregnancy on the copy
@@ -773,13 +778,8 @@ Save.onLoad.add(function (save) {
         } 
     }
 
-    /* achievements only fire when the event happens: silently give what was earned before they existed or can't happen again */
-    if (variables.player) {
-        variables.player.achievements ??= {};
-        if (variables.game?.location?.workbench) variables.player.achievements.workbench_find = true;
-        if ((variables.player.strength ?? 0) >= 25) variables.player.achievements.strength_25 = true;
-        if (variables.backpack?.has('revolver') || variables.storage?.has('revolver')) variables.player.achievements.gun_find = true;
-    }
+    /* achievements earned before they existed: each one's check() in Achievements Init reads the save, and
+       setup.achievementsCheck() gives them (with XP and one note) on the first passage after loading */
     if ((variables.locationEvents.bathhouse ?? false) && !variables.backpack.has('blueprint_hot_tub')) {
         /* fix for older saves $locationEvents.bathhouse is true but blueprint not in backpack. */
         variables.backpack.pickup('blueprint_hot_tub', 1);

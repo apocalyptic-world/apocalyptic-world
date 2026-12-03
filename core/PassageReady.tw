@@ -6,13 +6,16 @@
 <<if $player.hunger > $player.maxHunger>>
 	<<set $player.hunger = $player.maxHunger>>
 <</if>>
+<<if $player.conditions?.starving !== undefined && $player.hunger > setup.conditions.STARVING_HUNGER>>
+	<<run delete $player.conditions.starving>>
+<</if>>
+/* achievements the save already proves (old saves get theirs on the first passage after loading);
+   quiet while the level welcome is due: it goes into that note (one note shows at a time) */
+<<set _achGot = setup.achievementsCheck($player.levelWelcome)>>
 <<if $player.levelWelcome>>
 	/* an old save just got its level (setup.perks.migrate) */
 	<<run delete $player.levelWelcome>>
-	<<run setup.notify('<strong>MC levels are here!</strong> Your progress makes you level ' + $player.level + ' with ' + $player.perkPoints + ' perk points. Tap your level in the sidebar.', 9000, 'level-up')>>
-<</if>>
-<<if $player.conditions?.starving !== undefined && $player.hunger > setup.conditions.STARVING_HUNGER>>
-	<<run delete $player.conditions.starving>>
+	<<run setup.notify('<strong>MC levels are here!</strong> Your progress makes you level ' + $player.level + ' with ' + $player.perkPoints + ' perk points. Tap your level in the sidebar.' + (_achGot.length ? '<br />🏆 Your progress also unlocked ' + _achGot.length + (_achGot.length === 1 ? ' achievement.' : ' achievements.') : ''), 9000, 'level-up')>>
 <</if>>
 <<updatemeter '$energyBar' `$player.energy / $player.maxEnergy`>>
 <<updatemeter '$hungerBar' `$player.hunger / $player.maxHunger`>>

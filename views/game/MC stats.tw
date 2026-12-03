@@ -36,6 +36,22 @@
 	<tr><td>Slaves killed:</td><td><<=$player.stats.slaves_killed ?? 0>></td></tr>
 	<tr><td>Slaves released:</td><td><<=$player.stats.slaves_released ?? 0>></td></tr>
 </table>
+<h4>Lifetime</h4>
+<<set _ls = $player.stats, _lsH = setup.achievementHelpers>>
+<<set _lsArch = ['brute', 'archer', 'medic', 'leader'].map(t => setup.fight.archetypes.LIST[t].name + 's ' + (_ls['defeated_' + t] ?? 0)).join(', ')>>
+<table class="mc-stats-table">
+	<tr><td>Days survived:</td><td><<=$game.day>></td></tr>
+	<tr><td>Level:</td><td><<=$player.level ?? 1>></td></tr>
+	<tr><td>Achievements:</td><td><<=Object.keys(setup.achievements).filter(k => ($player.achievements ?? {})[k]).length>>/<<=Object.keys(setup.achievements).length>></td></tr>
+	<tr><td>Fights won / lost:</td><td><<=_ls.fights_won ?? 0>> / <<=_ls.fights_lost ?? 0>></td></tr>
+	<tr><td>Enemy types beaten:</td><td><<=_lsArch>></td></tr>
+	<tr><td>Partners:</td><td><<=_lsH.partners(State.variables)>></td></tr>
+	<tr><td>Magazines:</td><td><<=_lsH.magsOwned(State.variables, false)>>/30, Gold <<=_lsH.magsOwned(State.variables, true)>>/20</td></tr>
+	<tr><td>Notice board requests:</td><td><<=$noticeBoard?.counts?.total ?? 0>></td></tr>
+	<tr><td>Settlements discovered:</td><td><<=_lsH.discovered(State.variables)>></td></tr>
+	<tr><td>Sicknesses cured:</td><td><<=_ls.sick_cured ?? 0>></td></tr>
+	<tr><td>Gambling games played:</td><td><<=$player.gambler ?? 0>></td></tr>
+</table>
 <br /><br />
 <h4>Goodwill (<<=$player.goodwill>>)</h4>
 <br /><br />

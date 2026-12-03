@@ -7,6 +7,12 @@
 	<<image 'places/cabin/greenhouse_head.jpg' sfw>>
 </div>
 <h3>Workers</h3>
+<<set _ghTier = setup.greenhouse.tier()>>
+<div class="greenhouse-tier">
+	Room for <strong><<=$workersLimitGarden>></strong> workers.
+	<<if _ghTier>>Upgrades <<=_ghTier>>/<<=setup.greenhouse.TIERS.length>>: +<<=setup.greenhouse.foodBonus()>> food per harvest.<</if>>
+	<<if setup.greenhouse.next()>>Next upgrade at the workbench: <<=setup.greenhouse.next().title>>.<</if>>
+</div>
 <<set _assignedToGreenhouse = false>>
 <<set _girlsCompetition = []>>
 <<set _guestGirlsInGreenhouse = []>>

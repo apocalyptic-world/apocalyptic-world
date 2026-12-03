@@ -145,7 +145,8 @@
 
   <<run for (const k in $locationEvents) $locationEvents[k] = false;>>
   
-<<set _giveFood = (($game.location.greenhouse ?? false) ? 2 : 1)>>
+/* per harvest: 1 without a greenhouse, 2 with it, + its upgrade tier (setup.greenhouse) */
+<<set _giveFood = (($game.location.greenhouse ?? false) ? 2 + setup.greenhouse.foodBonus() : 1)>>
 
 <<set _isHeatWave = $weather?.heatWave ?? false>>
 <<set _isSandStorm = $weather?.sandStorm ?? false>>

@@ -5,20 +5,41 @@
 <<set _achUnlocked = _achKeys.filter(k => $player.achievements[k] ?? false).length>>
 
 <div class="ach-header">
-	🏆 Achievements &nbsp;<span class="ach-count"><<=_achUnlocked>>/<<=_achTotal>></span>
+	🏆 Achievements &nbsp;<span class="ach-count"><<=_achUnlocked>>/<<=_achTotal>> (<<=Math.floor(_achUnlocked * 100 / Math.max(_achTotal, 1))>>%)</span>
 </div>
+<div class="ach-progress"><div class="ach-progress-bar" @style="'width:' + (_achUnlocked * 100 / Math.max(_achTotal, 1)) + '%'"></div></div>
 
-<div class="ach-grid">
-<<for _achId range _achKeys>><<capture _achId>>
-	<<set _ach = setup.achievements[_achId]>>
-	<<set _done = ($player.achievements[_achId] ?? false)>>
-	<div @class="'ach-card' + (_done ? ' ach-done' : ' ach-locked')">
-		<div class="ach-icon"><<=_ach.icon>></div>
-		<div class="ach-name"><<=_ach.name>></div>
-		<div class="ach-desc"><<if _done>><<=_ach.desc>><<else>>???<</if>></div><<if !_done && _ach.hint>><div class="ach-hint"><<=_ach.hint>></div><</if>>
-	</div>
-<</capture>><</for>>
-</div>
+<<for _achGroup, _achGroupName range setup.achievementGroups>>
+	<<set _achInGroup = _achKeys.filter(k => (setup.achievements[k].group ?? 'survival') === _achGroup)>>
+	<<if _achInGroup.length>>
+		<div class="ach-group"><<=_achGroupName>> <span class="ach-count"><<=_achInGroup.filter(k => $player.achievements[k] ?? false).length>>/<<=_achInGroup.length>></span></div>
+		<div class="ach-grid">
+		<<for _achId range _achInGroup>>
+			<<set _ach = setup.achievements[_achId]>>
+			<<set _done = ($player.achievements[_achId] ?? false)>>
+			<<if _done>>
+				<div class="ach-card ach-done">
+					<div class="ach-icon"><<=_ach.icon>></div>
+					<div class="ach-name"><<=_ach.name>></div>
+					<div class="ach-desc"><<=_ach.desc>></div>
+				</div>
+			<<elseif _ach.hidden>>
+				<div class="ach-card ach-locked">
+					<div class="ach-icon">❔</div>
+					<div class="ach-name">Hidden achievement</div>
+					<div class="ach-desc">???</div>
+				</div>
+			<<else>>
+				<div class="ach-card ach-locked">
+					<div class="ach-icon"><<=_ach.icon>></div>
+					<div class="ach-name"><<=_ach.name>></div>
+					<div class="ach-desc">???</div><<if _ach.hint>><div class="ach-hint"><<=_ach.hint>></div><</if>>
+				</div>
+			<</if>>
+		<</for>>
+		</div>
+	<</if>>
+<</for>>
 
 <style>
 .ach-header {
@@ -29,6 +50,22 @@
 .ach-count {
 	font-size: 0.85em;
 	opacity: 0.6;
+}
+.ach-progress {
+	height: 6px;
+	background: #2a2a2a;
+	border-radius: 3px;
+	overflow: hidden;
+}
+.ach-progress-bar {
+	height: 100%;
+	background: #c9a227;
+}
+.ach-group {
+	font-weight: bold;
+	margin: 18px 0 8px;
+	border-bottom: 1px solid #333;
+	padding-bottom: 3px;
 }
 .ach-grid {
 	display: grid;

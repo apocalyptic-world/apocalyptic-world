@@ -66,6 +66,18 @@
 			},
 			goto: 'Greenhouse'
 		},
+		/* one tier at a time (setup.greenhouse.TIERS); the key stays the same, the recipe is the next tier */
+		greenhouse_upgrade: {
+			show: !!setup.greenhouse.next(),
+			title: setup.greenhouse.next()?.title ?? '',
+			description: setup.greenhouse.next()?.description ?? '',
+			required: setup.greenhouse.next()?.required ?? {},
+			energy: setup.greenhouse.next()?.energy ?? 60,
+			after: function() {
+				setup.greenhouse.upgrade();
+			},
+			goto: 'Greenhouse'
+		},
 		hot_shower: {
 			show: $backpack.has('blueprint_hot_shower') && !$game.hotShower,
 			title: 'Hot shower',

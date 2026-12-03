@@ -28,16 +28,19 @@
             <<if _hasDoctor>>
                 <<run setup.sleepMessages.addMain(either(setup.getDoctors()).name + ' made you rest and drink a lot. You\'re no longer sick.')>>
                 <<run delete $player.conditions[_playerCondition]>>
+                <<statsAdd 'sick_cured'>>
                 <<continue>>
             <<elseif $storage.has('antibiotics', 1)>>
                 <<drop $storage 'antibiotics' 1>>
                 <<run setup.sleepMessages.addMain('You took antibiotics before bed. You\'re no longer sick.')>>
                 <<run delete $player.conditions[_playerCondition]>>
+                <<statsAdd 'sick_cured'>>
                 <<continue>>
             <<elseif $backpack.has('antibiotics', 1)>>
                 <<drop $backpack 'antibiotics' 1>>
                 <<run setup.sleepMessages.addMain('You took antibiotics before bed. You\'re no longer sick.')>>
                 <<run delete $player.conditions[_playerCondition]>>
+                <<statsAdd 'sick_cured'>>
                 <<continue>>
             <</if>>
         <</if>>
