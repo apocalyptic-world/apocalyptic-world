@@ -185,6 +185,15 @@ Where do you want to assign <<=setup.pronounceWho($tmpGirl)>>?
 		<</if>>
 	<</if>>
 </div>
+<<if ($game.location.quarry ?? false) && ($game.location.basement ?? false) && !_isFeral && !setup.quarry.overseer()>>
+	<div>
+		<<link 'Assign as quarry overseer'>>
+			<<assignedTo $tmpGirl 'overseer'>>
+			<<dialogclose>>
+			<<goto `$tmpGirlViewBack`>>
+		<</link>> (Lets basement NPCs work the quarry. With <<=setup.quarry.STRONG>>+ strength nobody runs and they dig more)
+	</div>
+<</if>>
 <<if ($game.location.garage ?? false) && setup.assignedToCount('garage') < 1>>
 	<div>
 		<<if ($tmpGirl.skills ?? []).includes('mechanic')>>

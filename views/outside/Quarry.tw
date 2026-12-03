@@ -43,6 +43,18 @@ The mine and quarry could become a cornerstone for your settlement's growth, pro
 	<</capture>>
 <</for>>
 </table>
+/* overseer + basement workers (setup.quarry) */
+<<set _qOverseer = setup.quarry.overseer()>>
+<<if _qOverseer>>
+	<<set _qWorkers = $slaves.filter(s => s.assignedTo === 'quarry' && setup.isAtWork(s, $weather)).map(s => s.name)>>
+	<div class="quarry-overseer">
+		<strong><<=_qOverseer.name>></strong> oversees the quarry<<=setup.isAtWork(_qOverseer, $weather) ? '' : ' (not on duty now)'>>.
+		<<=setup.quarry.isStrong(_qOverseer) ? 'Nobody dares to run.' : 'Not strong enough to scare a runaway.'>>
+		<<if _qWorkers.length>>
+			<br />Basement workers: <<=_qWorkers.join(', ')>>.
+		<</if>>
+	</div>
+<</if>>
 <br /><br />
 <center>
 <<if $player.energy >= 40 && hasTime(2) && $backpack.has('pickaxe')>>

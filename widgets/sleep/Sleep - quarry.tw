@@ -15,6 +15,10 @@
 <<if (_npc.stats['quarry'] ?? 0) >= 20 && setup.percentageChance(35)>>
     <<set _itemCount++>>
 <</if>>
+/* basement workers (sleepQuarrySlave) dig harder under a strong overseer */
+<<if !_isGuest && setup.quarry.isStrong()>>
+    <<set _itemCount += setup.quarry.STRONG_BONUS>>
+<</if>>
 
 <<set _itemCount = setup.eveningSchool.output(_npc, setup.personality.output(_npc, _itemCount))>>
 <<set _totals[_randomItem] ??= 0>>
@@ -30,4 +34,8 @@
 	<<set _npc.strength = Math.min((_npc.strength ?? 0) + 1, 100)>>
 	<<run setup.sleepMessages.addJob(_npc.name + ' is getting stronger from the hard labour. <strong>+1 strength</strong>', 'quarry')>>
 <</if>>
-<<setNpcStats 'guest' _guestI 'happy' -10>>
+<<if _isGuest>>
+	<<setNpcStats 'guest' _guestI 'happy' -10>>
+<<else>>
+	<<setNpcStats 'slave' _i 'happy' -10>>
+<</if>>

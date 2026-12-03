@@ -1,0 +1,13 @@
+:: sleepQuarrySlave [include]
+/* a basement NPC on the quarry (setup.quarry): needs an overseer, may run from a weak one, then mines like a guest */
+<<set _quarryOverseer = setup.quarry.overseer()>>
+<<if !_quarryOverseer>>
+	<<assignedTo _npc 'none'>>
+	<<run setup.sleepMessages.addJob(_npc.name + ' was taken off the quarry: nobody oversees it any more. Back to the basement.', 'quarry')>>
+<<elseif setup.quarry.triesToRun(_npc)>>
+	<<run setup.sleepMessages.addMain('<span class="starving">' + _npc.name + ' slipped away from the quarry while ' + _quarryOverseer.name + ' was not looking. The basement cell stays empty tonight.</span>')>>
+	<<run _sleepNpcOpts.pendingRemovals.push({ index: _i, departure: 'freed' })>>
+<<else>>
+	<<include 'sleepQuarry'>>
+<</if>>
+<<unset _quarryOverseer>>

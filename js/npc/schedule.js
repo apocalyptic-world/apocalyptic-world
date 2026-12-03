@@ -36,6 +36,7 @@ setup.outsideWorkHours = {
     hospital:  { from: '08:00', to: '22:00', blockedBy: [] },
     church:    { from: '08:00', to: '18:00', blockedBy: ['sick'] },
     quarry:    { from: '08:00', to: '18:00', blockedBy: ['dayOff', 'sick', 'sandStorm'] },
+    overseer:  { from: '08:00', to: '18:00', blockedBy: ['dayOff', 'sick', 'sandStorm'] },
     maid:      { from: '10:00', to: '15:00', blockedBy: [] },
     garage:    { from: '10:00', to: '18:00', blockedBy: [] },
     school:    { from: '09:00', to: '15:00', blockedBy: [] },
@@ -111,7 +112,7 @@ setup.intercessionChance = function (npc, weather) {
     if (job === 'milkwarden' || job === 'shop') return 75;
 
     // Jobs outside the settlement
-    var outsideJobs = ['forest', 'scavenging', 'streets', 'nightclub', 'strip_club', 'quarry'];
+    var outsideJobs = ['forest', 'scavenging', 'streets', 'nightclub', 'strip_club', 'quarry', 'overseer'];
 
     var schedule = setup.outsideWorkHours[job];
     if (schedule) {

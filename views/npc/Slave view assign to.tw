@@ -52,6 +52,24 @@ Where do you want to assign <<=setup.pronounceWho($tmpGirl)>>?
   <</link>> (Provides you with wood)
 </div>
 
+/* the quarry only while a guest oversees it (setup.quarry) */
+<<if setup.quarry.slavesAllowed()>>
+	<<set _quarrySlaveTool = setup.automatization.job_tools.mc.includes('pickaxe') ? 2 : 1>>
+	<<if setup.npcInventoryHas($tmpGirl, 'pickaxe') || (($automatization.job ?? false) && setup.cabinInventory.has('pickaxe', _quarrySlaveTool))>>
+		<div>
+			<<link 'Assign to quarry'>>
+				<<assignedTo $tmpGirl 'quarry'>>
+				<<dialogclose>>
+				<<goto `$tmpGirlViewBack`>>
+			<</link>> (Mines coal and stone under <<=setup.quarry.overseer().name>>'s eye<<=setup.quarry.isStrong() ? '' : '. A weak overseer may let someone run'>>)
+		</div>
+	<<else>>
+		<div>Assign to quarry [Need pickaxe] (Mines coal and stone under <<=setup.quarry.overseer().name>>'s eye)</div>
+	<</if>>
+<<elseif ($game.location.quarry ?? false)>>
+	<div>Assign to quarry [Needs a guest as quarry overseer]</div>
+<</if>>
+
 <<if [0,2].includes($tmpGirl.gender) && !setup.assignedToCount('maid')>>
 	<div>
 	  <<link 'Assign as maid'>>
