@@ -40,6 +40,14 @@
 		<</for>>
 		<br />
 	<</if>>
+	<<set _jnLeads = setup.interrogation.leads()>>
+	<<if _jnLeads.length>>
+		<h2>Leads</h2>
+		<<for _jnLead range _jnLeads>>
+			<div>&bull; <strong><<=setup.interrogation.label(_jnLead)>></strong> from <<=_jnLead.from>>: follow it from Outside (<<=setup.interrogation.daysLeft(_jnLead)>> days left)</div>
+		<</for>>
+		<br />
+	<</if>>
 	<<if Object.keys($characters.vincent).length > 0>>
 		<h2>Vincent</h2>
 		<div>Relationship: <<=$characters.vincent.relationship>></div>

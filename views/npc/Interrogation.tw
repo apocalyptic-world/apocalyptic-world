@@ -1,0 +1,364 @@
+:: Widget - interrogation [widget]
+/* one interrogation attempt on $tmpGirl (a slave): _args[0] = threaten | beat | bribe | seduce, _args[1] = caps | food for a bribe */
+<<widget interrogateDo>>
+	<<set _irApproach = _args[0]>>
+	<<if _irApproach === 'bribe'>>
+		<<if _args[1] === 'food'>>
+			<<drop $backpack 'food' `setup.interrogation.BRIBE_FOOD`>>
+		<<else>>
+			<<set $player.money -= setup.interrogation.BRIBE_CAPS>>
+		<</if>>
+	<<elseif _irApproach === 'beat'>>
+		<<energy -20>>
+		<<set $tmpGirl.relationship = Math.max(($tmpGirl.relationship ?? 0) - 10, -100)>>
+		<<set $tmpGirl.sub = Math.min(($tmpGirl.sub ?? 0) + 5, 100)>>
+	<<elseif _irApproach === 'seduce'>>
+		<<energy -15>>
+	<<else>>
+		<<energy -10>>
+		<<set $tmpGirl.sub = Math.min(($tmpGirl.sub ?? 0) + 3, 100)>>
+	<</if>>
+	<<addmins 30>>
+	<<set $interrogation = setup.interrogation.attempt(_irApproach, $tmpGirl)>>
+	<<set $interrogation.approach = _irApproach>>
+	<<set $interrogation.paid = _args[1]>>
+	<<set $interrogation.name = $tmpGirl.name>>
+	<<statsAdd 'interrogations'>>
+	<<if $interrogation.result === 'truth'>>
+		<<statsAdd 'interrogations_truth'>>
+		<<xp 10 'interrogation'>>
+		<<if _irApproach === 'seduce'>>
+			<<set $tmpGirl.horny = Math.min(($tmpGirl.horny ?? 0) + 20, 100)>>
+		<</if>>
+	<</if>>
+	<<if $interrogation.result === 'dead'>>
+		<<interrogateKill>>
+	<<else>>
+		<<set $slaves[$slaveId] = $tmpGirl>>
+	<</if>>
+	<<goto 'Interrogation'>>
+<</widget>>
+
+/* kill the questioned slave $slaves[$slaveId]: same as killing from the basement list */
+<<widget interrogateKill>>
+	<<assignedTo $slaves[$slaveId] 'none'>>
+	<<for _irInvItem, _irInvCount range ($slaves[$slaveId].inventory ?? {})>>
+		<<run setup.npcInventoryRemove($slaves[$slaveId], _irInvItem, _irInvCount)>>
+		<<pickup $backpack _irInvItem _irInvCount>>
+	<</for>>
+	<<if $slaves[$slaveId].buttplug>>
+		<<pickup $backpack 'buttplug' 1>>
+	<</if>>
+	<<slaveLeft $slaveId 'killed'>>
+	<<set $player.reputation++>>
+	<<set $player.goodwill-->>
+	<<statsAdd 'slaves_killed'>>
+	<<statsAdd 'people_killed'>>
+	<<unset $slaveId>>
+<</widget>>
+
+
+:: Interrogation
+<h1 class="ptitle">BASEMENT</h1>
+<br />
+<<set _ir = $interrogation>>
+<<if !_ir && (typeof $slaveId === 'undefined' || !$slaves[$slaveId])>>
+	<<goto 'Basement'>>
+<</if>>
+<<set _irWho = $tmpGirl>>
+<<set _him = setup.pronounceWho(_irWho)>>
+<<set _he = setup.pronounceWhat(_irWho)>>
+<<set _He = ucfirst(_he)>>
+<<set _his = setup.pronounceWhos(_irWho)>>
+<<set _irImg = 'places/cabin/raider_prisoner' + ([0, 2].includes(_irWho.gender) ? '_female' : '') + '.jpg'>>
+<<image _irImg>>
+<br />
+<<if !_ir>>
+	You pulled a chair up to <strong><<=$tmpGirl.name>></strong>'s cell and sat down. Back at the fight <<=_he>> had known something. Now it was time to find out what.
+	<br /><br />
+	<<if !$tmpGirl.knowsIntel>>
+		<<=_He>> had already told you everything <<=_he>> knew.
+		<br /><br />
+	<<elseif setup.interrogation.askedToday($tmpGirl)>>
+		<<=_He>> had had enough for one day. You could try again tomorrow.
+		<br /><br />
+	<<elseif !hasTime(1)>>
+		It was too late for this. You could try again tomorrow.
+		<br /><br />
+	<<else>>
+		<<set _irOdds = (a) => setup.interrogation.odds(a, $tmpGirl) + '%'>>
+		<div>
+			<<if $player.energy >= 10>>
+				<<link 'Threaten'>><<interrogateDo 'threaten'>><</link>> (about <<=_irOdds('threaten')>> to talk, better with strength, reputation and submission)
+			<<else>>
+				Threaten [Need 10 energy]
+			<</if>>
+		</div>
+		<div>
+			<<if $player.energy >= 20>>
+				<<set _irBeat = 'Beat ' + _him>>
+				<<link _irBeat>><<interrogateDo 'beat'>><</link>> (about <<=_irOdds('beat')>>. <<=_He>> may pass out, or worse)
+			<<else>>
+				Beat <<=_him>> [Need 20 energy]
+			<</if>>
+		</div>
+		<div>
+			<<if $player.money >= setup.interrogation.BRIBE_CAPS>>
+				<<set _irBribeCaps = 'Bribe (' + setup.interrogation.BRIBE_CAPS + ' caps)'>>
+				<<link _irBribeCaps>><<interrogateDo 'bribe' 'caps'>><</link>>
+			<<else>>
+				Bribe [Need <<=setup.interrogation.BRIBE_CAPS>> caps]
+			<</if>>
+			(about <<=_irOdds('bribe')>>, the safest way)
+		</div>
+		<<if $backpack.count('food') >= setup.interrogation.BRIBE_FOOD>>
+			<div>
+				<<set _irBribeFood = 'Bribe (' + setup.interrogation.BRIBE_FOOD + ' food)'>>
+				<<link _irBribeFood>><<interrogateDo 'bribe' 'food'>><</link>>
+			</div>
+		<</if>>
+		<<if setup.interrogation.canSeduce($tmpGirl)>>
+			<div>
+				<<if $player.energy >= 15>>
+					<<link 'Seduce her'>><<interrogateDo 'seduce'>><</link>> (about <<=_irOdds('seduce')>>, better with sex experience)
+				<<else>>
+					Seduce her [Need 15 energy]
+				<</if>>
+			</div>
+		<</if>>
+		<br />
+	<</if>>
+	<div>
+		<<link 'Back'>>
+			<<goto 'NPC view'>>
+		<</link>>
+	</div>
+<<else>>
+	<<if _ir.approach === 'threaten'>>
+		You leaned in close and told <<=_him>> exactly what would happen if <<=_he>> kept quiet.
+	<<elseif _ir.approach === 'beat'>>
+		You tied <<=_him>> to the chair and hit <<=_him>> until <<=_his>> lip split.
+	<<elseif _ir.approach === 'bribe'>>
+		You put <<=_ir.paid === 'food' ? setup.interrogation.BRIBE_FOOD + ' cans of food' : setup.interrogation.BRIBE_CAPS + ' caps'>> on the floor where <<=_he>> could see them.
+	<<else>>
+		You sat down next to <<=_him>> and let your hand rest on <<=_his>> knee. You talked softly, and slowly <<=_he>> stopped watching the door.
+	<</if>>
+	<br /><br />
+	<<if _ir.result === 'dead'>>
+		<strong><<=_ir.name>></strong> slumped forward and did not move again. You had hit <<=_him>> too hard, and whatever <<=_he>> knew died with <<=_him>>.
+	<<elseif _ir.result === 'out'>>
+		<<=_He>> passed out before saying a word. Tomorrow, then.
+	<<elseif _ir.result === 'silent'>>
+		<<sayNpc $tmpGirl>>
+			<<=either("I'm not telling you anything.", "Go to hell.", "You'll get nothing from me.")>>
+		<</sayNpc>>
+		<<=_He>> turned away and said nothing more. Maybe tomorrow.
+	<<elseif _ir.outcome === 'caps'>>
+		<<sayNpc $tmpGirl>>
+			Fine! My boot. The left one. That's all I've got.
+		<</sayNpc>>
+		Inside the lining you found <strong><<=_ir.caps>> caps</strong>.
+	<<elseif _ir.outcome === 'nothing'>>
+		<<sayNpc $tmpGirl>>
+			I don't know anything, I swear. They never told me where they were going.
+		<</sayNpc>>
+		It sounded like the truth. <<=_He>> had nothing worth having.
+	<<elseif _ir.outcome === 'stash'>>
+		<<sayNpc $tmpGirl>>
+			We buried a stash near the old water tower, under the concrete slab. Nobody's touched it.
+		<</sayNpc>>
+		<span class="intel-lead">New lead: hidden stash. Follow it from Outside within <<=setup.interrogation.LEAD_DAYS>> days.</span>
+	<<elseif _ir.outcome === 'camp'>>
+		<<sayNpc $tmpGirl>>
+			There's a camp, two hours out past the overpass. A handful of us. They keep everything they take there.
+		<</sayNpc>>
+		<span class="intel-lead">New lead: bandit camp. Follow it from Outside within <<=setup.interrogation.LEAD_DAYS>> days.</span>
+	<<elseif _ir.outcome === 'settlement'>>
+		<<sayNpc $tmpGirl>>
+			I came from <<=_ir.settlement.name>>. They'll come looking for me, and they won't be friendly.
+		<</sayNpc>>
+		<span class="intel-lead"><strong><<=_ir.settlement.name>></strong> is now marked on your world map. They are hostile.</span>
+		<<if _ir.settlement.unlockedMap>>
+			<br />You started a world map. Trips to other settlements are open now.
+		<</if>>
+	<</if>>
+	<<if _ir.result === 'truth'>>
+		<br />(+10 XP)
+	<</if>>
+	<br /><br />
+	<<if _ir.result === 'truth' && _ir.approach === 'seduce' && $player.energy >= 30 && typeof $slaveId !== 'undefined'>>
+		<<sayNpc $tmpGirl>>
+			That's everything. You don't have to leave yet...
+		<</sayNpc>>
+		<br />
+		<div>
+			<<link 'Take her up on it'>>
+				<<unset $interrogation>>
+				<<set $tmpGirlViewBack = 'NPC view'>>
+				<<set $tmpGirl.rape = false>>
+				<<set $sexForced = false>>
+				<<fuck $tmpGirl>>
+			<</link>>
+		</div>
+	<</if>>
+	<<if _ir.result === 'dead'>>
+		<div>
+			<<link 'Back'>>
+				<<unset $interrogation>>
+				<<goto 'Basement'>>
+			<</link>>
+		</div>
+	<<elseif _ir.result === 'truth' || _ir.result === 'lie'>>
+		<<set _irKeep = 'Keep ' + _him + ' in the cell'>>
+		<<set _irFree = 'Let ' + _him + ' go'>>
+		<<set _irKill = 'Kill ' + _him>>
+		<div>
+			<<link _irKeep>>
+				<<unset $interrogation>>
+				<<goto 'NPC view'>>
+			<</link>>
+		</div>
+		<div>
+			<<link _irFree>>
+				<<unset $interrogation>>
+				<<assignedTo $slaves[$slaveId] 'none'>>
+				<<set $player.goodwill += 2>>
+				<<set $player.reputation += 1>>
+				<<statsAdd 'slaves_released'>>
+				<<slaveLeft $slaveId 'freed'>>
+				<<unset $slaveId>>
+				<<goto 'Basement'>>
+			<</link>> (+2 goodwill, +1 reputation)
+		</div>
+		<div>
+			<<link _irKill>>
+				<<unset $interrogation>>
+				<<interrogateKill>>
+				<<goto 'Basement'>>
+			<</link>>
+		</div>
+	<<else>>
+		<div>
+			<<link 'Back'>>
+				<<unset $interrogation>>
+				<<goto 'NPC view'>>
+			<</link>>
+		</div>
+	<</if>>
+<</if>>
+
+
+:: Leads - list
+<<set _leads = setup.interrogation.leads()>>
+<<if _leads.length>>
+	<div class="leads-list">
+		<strong>Leads from captives</strong>
+		<<for _lead range _leads>>
+			<<capture _lead>>
+				<div>
+					<<=setup.interrogation.label(_lead)>> (from <<=_lead.from>>, <<=setup.interrogation.daysLeft(_lead)>> days left):
+					<br />
+					<<if $player.energy >= setup.interrogation.LEAD_ENERGY && hasTime(setup.interrogation.LEAD_HOURS) && timeBetween('07:00', '19:00')>>
+						<<link 'Follow the lead'>>
+							<<energy `-setup.interrogation.LEAD_ENERGY`>>
+							<<addmins `setup.interrogation.LEAD_HOURS * 60`>>
+							<<set $leadFollow = clone(_lead)>>
+							<<run setup.interrogation.remove(_lead.id)>>
+							<<goto 'Lead - follow'>>
+						<</link>>
+					<<else>>
+						Follow the lead [Need <<=setup.interrogation.LEAD_ENERGY>> energy, <<=setup.interrogation.LEAD_HOURS>> hours, daytime]
+					<</if>>
+				</div>
+			<</capture>>
+		<</for>>
+	</div>
+<</if>>
+
+
+:: Lead - follow
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+<<if !$leadFollow>>
+	<<goto 'Outside'>>
+<</if>>
+<<set _lf = $leadFollow>>
+<<if _lf.type === 'stash'>>
+	<<image 'places/explore/abondend_warehouse.jpg'>>
+	<br />
+	You followed <<=_lf.from>>'s directions for two hours, past the old water tower to a slab of broken concrete.
+	<br /><br />
+	<<if _lf.fake>>
+		You dug and dug. Nothing but dirt and roots. <<=_lf.from>> had lied to you.
+	<<else>>
+		<<if !_lf.looted>>
+			<<set $leadFollow.looted = true>>
+			<<set $leadFollow.lines = setup.interrogation.stashLoot()>>
+		<</if>>
+		Under the slab sat a plastic crate wrapped in a tarp. You found: <strong><<=$leadFollow.lines.join(', ')>></strong>.
+	<</if>>
+	<br /><br />
+	<div>
+		<<link 'Back'>>
+			<<unset $leadFollow>>
+			<<goto 'Outside'>>
+		<</link>>
+	</div>
+<<else>>
+	<<image 'places/world/raider_camp.jpg'>>
+	<br />
+	You followed <<=_lf.from>>'s directions for two hours, out past the overpass.
+	<br /><br />
+	<<if _lf.fake>>
+		You found the place. Cold ashes and torn tarps: nobody had camped here for weeks. <<=_lf.from>> had lied to you.
+		<br /><br />
+		<div>
+			<<link 'Back'>>
+				<<unset $leadFollow>>
+				<<goto 'Outside'>>
+			<</link>>
+		</div>
+	<<else>>
+		<<set $leadFollow.size ??= randomInteger(3, 5)>>
+		Smoke rose from behind a wall of scrap. You crept closer and counted <strong><<=$leadFollow.size>></strong> of them around the fire, one giving the orders.
+		<br /><br />
+		<div>
+			<<link 'Attack the camp'>>
+				<<generateEnemies $leadFollow.size>>
+				<<run setup.fight.archetypes.apply($enemies[0], 'leader')>>
+				<<fight $enemies 'Lead - camp won' 'Outside'>>
+			<</link>>
+		</div>
+		<div>
+			<<link 'Leave them be'>>
+				<<unset $leadFollow>>
+				<<goto 'Outside'>>
+			<</link>>
+		</div>
+	<</if>>
+<</if>>
+
+
+:: Lead - camp won
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+<<image 'places/world/raider_camp.jpg'>>
+<br />
+<<if $leadFollow && !$leadFollow.looted>>
+	<<set $leadFollow.looted = true>>
+	<<set $leadFollow.lines = setup.interrogation.campLoot()>>
+	<<statsAdd 'camps_raided'>>
+	<<xp `setup.interrogation.CAMP_XP` 'camp_raid'>>
+<</if>>
+With the camp cleared you went through their tents and crates.
+<<if $leadFollow>>
+	You found: <strong><<=$leadFollow.lines.join(', ')>></strong>.
+	<br />(+<<=setup.interrogation.CAMP_XP>> XP)
+<</if>>
+<br /><br />
+<div>
+	<<link 'Back'>>
+		<<unset $leadFollow>>
+		<<goto 'Outside'>>
+	<</link>>
+</div>

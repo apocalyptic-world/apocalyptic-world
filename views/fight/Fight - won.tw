@@ -11,6 +11,25 @@ You <strong><<=($fight.hp < 20 ? 'barely' : 'easily')>></strong> won the fight a
 	With their leader down, <<=$fight.fledEnemies.join(' and ')>> ran off.
 	<br /><br />
 <</if>>
+/* interrogation: now and then one of them knows something (setup.interrogation) */
+<<if !$fight.intelRolled>>
+	<<set $fight.intelRolled = true>>
+	<<run setup.interrogation.rollIntel($fight.defeatedEnemies, $game.day)>>
+<</if>>
+<<set _intelNpc = $fight.defeatedEnemies.find(e => e.knowsIntel && !e.killed)>>
+<<if _intelNpc>>
+	<div class="intel-hint">
+		<strong><<=_intelNpc.name>></strong> keeps glancing back the way they came and mutters something about the others. <<=ucfirst(setup.pronounceWhat(_intelNpc))>> knows something.
+		<<if _intelNpc.captured>>
+			You will make <<=setup.pronounceWho(_intelNpc)>> talk in the basement.
+		<<elseif ($game.location.basement ?? false)>>
+			Tie <<=setup.pronounceWho(_intelNpc)>> up and question <<=setup.pronounceWho(_intelNpc)>> in the basement.
+		<<else>>
+			Without a basement there is nowhere to keep <<=setup.pronounceWho(_intelNpc)>> for questioning.
+		<</if>>
+	</div>
+	<br />
+<</if>>
 
 <<if $fight.hp > 20>>
 	<<if $fight.allies.length > 0>>
@@ -197,7 +216,7 @@ You <strong><<=($fight.hp < 20 ? 'barely' : 'easily')>></strong> won the fight a
 		  <<capture _i>>
 		  	<tr>
 				<td @style="'color:' + (!$fight.defeatedEnemies[_i].gender ? 'pink' : 'blue') + ''">
-					<<=$fight.defeatedEnemies[_i].name>>
+					<<=$fight.defeatedEnemies[_i].name>><<if $fight.defeatedEnemies[_i].knowsIntel && !$fight.defeatedEnemies[_i].killed>> <span class="intel-tag">(knows something)</span><</if>>
 				</td>
 				<td>
 					<<if $fight.defeatedEnemies[_i].killed>>
@@ -218,7 +237,8 @@ You <strong><<=($fight.hp < 20 ? 'barely' : 'easily')>></strong> won the fight a
 							<span style="color: green">captured</span>
 						<<else>>
 							<<if ($game.location.basement?? false) && ($slaves.length + $fight.enemiesCaptured) < $basementLimit && ($fight.canCapture ?? true)>>
-							  <<link 'capture'>>
+							  <<set _captureLabel = $fight.defeatedEnemies[_i].knowsIntel ? 'tie up' : 'capture'>>
+							  <<link _captureLabel>>
 								<<set $fight.defeatedEnemies[_i].captured = true>>
 								<<goto 'Fight - won'>>
 		 					  <</link>>

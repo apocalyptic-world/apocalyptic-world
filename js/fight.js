@@ -186,9 +186,9 @@ setup.fight.archetypes = {
     assign: function(enemies, day) {
         // someone already living with you (a captured enemy who kept the flag) never turns into an archetype
         const rolled = enemies.filter(e => e.rolledEnemy && !e.archetype && !(e.id && setup.getNpcById(e.id)));
-        enemies.forEach(e => { delete e.rolledEnemy; });
+        enemies.forEach(e => { if (e.rolledEnemy) e.wasRolled = true; delete e.rolledEnemy; }); /* wasRolled: Fight - won may pick a captive who knows something */
         let count = Math.min(this.countFor(rolled.length, day), rolled.length);
-        const used = [];
+        const used = enemies.map(e => e.archetype).filter(Boolean); /* a type set before the fight (camp leader) is not handed out twice */
         for (const npc of rolled.slice().shuffle()) {
             if (count <= 0) break;
             const types = Object.keys(this.LIST).filter(t => !used.includes(t) && this.fits(npc, t, rolled.length));

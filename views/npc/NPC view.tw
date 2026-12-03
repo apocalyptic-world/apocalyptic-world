@@ -144,6 +144,15 @@
 	<</link>>
 <</if>>
 
+/* a captive who knows something (setup.interrogation) */
+<<if typeof $slaveId !== 'undefined' && $tmpGirl.knowsIntel>>
+	<<set _linkName = 'Interrogate ' + _himOrHer>>
+	<<link _linkName>>
+		<<set $slaves[$slaveId] = $tmpGirl>>
+		<<unset $interrogation>>
+		<<goto 'Interrogation'>>
+	<</link>>
+<</if>>
 <<if $tmpGirl.location === 'basement'>>
 	<<set _girlGuest = setup.getPersonsForLocation($guests, 'mistress')>>
 	<<if !$tmpGirl.gender && !$tmpGirl.milked && $player.energy >= 10 && $backpack.has('breast_pump') && ($tmpGirl.pregnancy >= 60 || ($tmpGirl.traits ?? []).includes('milker'))>>
