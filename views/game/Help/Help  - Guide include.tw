@@ -666,7 +666,7 @@ Most importantly, it's a sexual game. (-; So gather your harem and shag everyone
 
     negan_bad: {
         show: ($player.stats?.slaves_sold ?? 0) || $characters?.dom?.quests?.quest5,
-        done: $characters.negan?.quests?.quest5 || (_closed.dom && $characters?.negan?.quests?.fuel_slaves),
+        done: $characters.negan?.quests?.quest5 ?? false,
         category: 'Story',
         title: 'Negan - the bad guy that likes blondes',
         description: '<ul>' +
@@ -679,7 +679,7 @@ Most importantly, it's a sexual game. (-; So gather your harem and shag everyone
                     (($player.stats.slaves_sold ?? 0) <= 20 ? 'Slave sell path: Sell ' + (21 - ($player.stats.slaves_sold ?? 0)) + ' slaves in the Underground slave market' : 'Visit sanctuary!' ) + '</li>' : '') +
             ( $characters?.negan?.quests?.fuel_slaves ? '<li><span style="color: yellow">Repetable trade</span>: Fuel deal for slaves - In his office trade a pair of blonde women with high beauty (80+) for 5x fuel</li>' : '') + '<li>' +
 
-            ($characters?.negan?.quests?.quest2 && !$characters.negan.quests?.quest3 ? 
+            (($characters?.negan?.quests?.quest2 || ($characters?.dom?.quests?.accepted_deal === false && $characters?.negan?.quests?.fuel_slaves)) && !$characters.negan.quests?.quest3 ? 
                 (($characters.negan.quests?.fuel_slaves_count ?? 0) < 2) ? 
                     'Trade ' + (2-($characters.negan.quests?.fuel_slaves_count ?? 0))  + ' pair of blonde women in his office' : 'Visit office.' : '' ) +
             ($characters?.negan?.quests?.quest3 && !$characters.negan.quests?.quest4 ? 
