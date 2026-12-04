@@ -1,0 +1,95 @@
+:: Event - Expedition returns [Place]
+<h1 class="ptitle"><<=$game.cabinName ?? ''>></h1>
+<br />
+<<set _erS = $game.expeditionReturn>>
+<<run delete $game.expeditionReturn>>
+<<if !_erS>>
+	<<goto 'Wood cabin'>>
+<</if>>
+<<set _erHome = _erS.home.map(function (id) { return setup.getNpcById(id); }).filter(Boolean)>>
+<<set _erLead = setup.getNpcById(_erS.leaderId) ?? _erHome[0]>>
+<<set _erRecruits = setup.expedition.takeRecruits(_erS)>>
+<<set _erLost = _erS.dead.length + _erS.missing.length + _erS.captured.length>>
+<<set _erLoot = setup.expedition.lootText(_erS.loot, _erS.caps)>>
+<<set _erHurt = _erS.injured.map(function (id) { return setup.getNpcById(id); }).filter(Boolean)>>
+<<addmins 30>>
+<<if _erHome.length>>
+	Somebody shouted from the gate before you had finished your first cup. The expedition was back from <strong><<=_erS.name>></strong><<if _erS.hungry>>, early, thin and hungry<<else>>, dusty and footsore after <<=_erS.day>> days on the road<</if>>.
+	<br /><br />
+	<center>
+		<<image _erS.img>>
+	</center>
+	<br />
+	<<=setup.expedition.names(_erHome)>> dropped their packs by the door<<if _erLoot>> and started pulling things out of them<</if>>.
+	<br /><br />
+	<<sayNpc _erLead>>
+		<<if _erLost>>
+			We didn't all make it back. I'm sorry. We did what we could out there.
+		<<elseif _erS.hungry>>
+			The food ran out, so we turned around. Next time, pack more and we'll go the whole way.
+		<<elseif _erLoot>>
+			You should have seen it out there. We got everything we could carry.
+		<<else>>
+			Nothing out there worth having. At least we all came back.
+		<</if>>
+	<</sayNpc>>
+	<br />
+	<<if _erLoot>>
+		They brought back: <strong class="iitem"><<=_erLoot>></strong>.
+	<<else>>
+		They came back empty-handed.
+	<</if>>
+	<<if _erHurt.length>>
+		<br /><br />
+		<<=setup.expedition.names(_erHurt)>> <<=_erHurt.length === 1 ? 'was' : 'were'>> hurt on the way and needed a few days in bed.
+	<</if>>
+	<<if _erS.dead.length>>
+		<br /><br />
+		<span class="dead"><<=_erS.dead.join(', ')>> did not come back. The others buried <<=_erS.dead.length === 1 ? 'the body' : 'them'>> out there.</span>
+	<</if>>
+	<<if _erS.missing.length>>
+		<br /><br />
+		Nobody knew what had happened to <strong><<=_erS.missing.join(', ')>></strong>. They had searched until dark and found nothing.
+	<</if>>
+	<<if _erS.captured.length>>
+		<br /><br />
+		<span class="left"><<=_erS.captured.join(', ')>> had been taken by the people they raided. Check your world map.</span>
+	<</if>>
+	<<if _erS.discoveries.length>>
+		<br /><br />
+		They also found <<=_erS.discoveries.join('; ')>>.
+	<</if>>
+	<<if _erRecruits.length>>
+		<br /><br />
+		A stranger came with them: <strong><<=setup.expedition.names(_erRecruits)>></strong>, freed from a camp on the way. <<=_erRecruits.length > 1 ? 'They' : _erRecruits[0].gender === 1 ? 'He' : 'She'>> moved into the guest house.
+		<br /><br />
+		<<sayNpc _erRecruits[0]>>
+			Your people found me when nobody else was looking. Whatever you need, I'll pull my weight.
+		<</sayNpc>>
+	<<elseif (_erS.recruits ?? []).length>>
+		<br /><br />
+		They had freed a captive on the way, but there was no bed left in the guest house, so the stranger moved on.
+	<</if>>
+<<else>>
+	You stood at the gate on the day they were due, and the day after that. The road stayed empty.
+	<br /><br />
+	<center>
+		<<image _erS.img>>
+	</center>
+	<br />
+	<span class="dead">Nobody came back from <strong><<=_erS.name>></strong>.</span> Whatever happened out there, you would never know the whole of it.
+<</if>>
+<<if _erRecruits.length>>
+	<br />
+<<else>>
+	<br /><br />
+<</if>>
+<<if _erS.xp>>
+	(+<<=_erS.xp>> XP)
+	<br /><br />
+<</if>>
+The whole trip, day by day, is in your Journal.
+<br /><br />
+<<link 'Continue'>>
+	<<goto 'Wood cabin'>>
+<</link>>

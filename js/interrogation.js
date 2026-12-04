@@ -98,6 +98,10 @@ setup.interrogation = {
             const s = this.revealHostile();
             return s ? { outcome, settlement: { name: s.name, unlockedMap: wasLocked } } : { outcome: 'camp', lead: this.addLead('camp', npc, false) };
         }
+        if (setup.percentageChance(50)) {
+            const zone = setup.expedition.revealZone();
+            if (zone) return { outcome: 'zone', zone: setup.expedition.ZONES[zone].name };
+        }
         return { outcome: 'nothing' };
     },
 

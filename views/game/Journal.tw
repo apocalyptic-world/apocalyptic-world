@@ -40,6 +40,21 @@
 		<</for>>
 		<br />
 	<</if>>
+	<<if $game.expedition || $game.expeditionLog>>
+		<h2>Expedition</h2>
+		<<if $game.expedition>>
+			<div>&bull; <strong><<=setup.expedition.names($game.expedition.members)>></strong> left for <strong><<=$game.expedition.name>></strong> on day <<=$game.expedition.start>>. They should be back around day <<=$game.expedition.start + $game.expedition.days>>. No word until then.</div>
+		<</if>>
+		<<if $game.expeditionLog>>
+			<div class="exp-journal">
+				Last trip: <strong><<=$game.expeditionLog.name>></strong>, day <<=$game.expeditionLog.start>> to <<=$game.expeditionLog.end>>
+				<<for _jnExpDay range $game.expeditionLog.log>>
+					<div>&bull; Day <<=_jnExpDay.day>>: <<=_jnExpDay.text>></div>
+				<</for>>
+			</div>
+		<</if>>
+		<br />
+	<</if>>
 	<<set _jnLeads = setup.interrogation.leads()>>
 	<<if _jnLeads.length>>
 		<h2>Leads</h2>

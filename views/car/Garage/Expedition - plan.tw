@@ -1,0 +1,124 @@
+:: Expedition - plan [Place bg-garage settlement]
+<h1 class="ptitle">EXPEDITION</h1>
+<br />
+<<set _epD = setup.expedition.destination($expeditionPlan)>>
+<<if !_epD || $game.expedition>>
+	There is nothing to plan right now.
+	<br /><br />
+	<<link 'Back'>>
+		<<goto 'Garage - World'>>
+	<</link>>
+<<else>>
+	<<set $expeditionPick ??= {}>>
+	<<set $expeditionBandages ??= true>>
+	<<set _epCands = setup.expedition.candidates()>>
+	<<set _epFood = setup.cabinInventory.count('food')>>
+	<<set _epBand = setup.cabinInventory.count('bandage')>>
+	<center>
+		<<image _epD.img>>
+	</center>
+	<br />
+	<strong><<=_epD.name>></strong>: <<=_epD.desc>>
+	<br /><br />
+	<div class="exp-facts">
+		<span>Trip: <strong><<=_epD.days>> days</strong></span>
+		<span>Danger: <strong><<=setup.expedition.dangerLabel(_epD.danger)>></strong></span>
+		<span>Food in storage: <strong><<=_epFood>></strong></span>
+	</div>
+	<br />
+	Pick <<=setup.expedition.MIN_TEAM>> to <<=setup.expedition.MAX_TEAM>> guests. Each one eats 1 food a day on the road, packed from your storage before they leave. If the food runs out, they turn back early.
+	<br /><br />
+	<<if _epCands.length>>
+		<table class="npc-list exp-pick">
+		<<for _epI = 0; _epI < _epCands.length; _epI++>>
+			<<set _epN = _epCands[_epI]>>
+			<<set _epId = _epN.id>>
+			<<set _epBlock = setup.expedition.blocker(_epN)>>
+			<<set _epPow = setup.fight.scavengerCapability(_epN)>>
+			<<capture _epN _epId _epBlock _epPow>>
+				<tr @class="'item exp-row' + (_epBlock ? ' exp-blocked' : '')">
+					<td class="exp-cb-cell">
+						<<if !_epBlock>>
+							<<checkbox `"$expeditionPick[_epId]"` false true autocheck>>
+						<</if>>
+					</td>
+					<td>
+						<<=setup.displayName(_epN)>> <<=setup.npcListInfo(_epN)>>
+						<div class="exp-sub">
+							<<if _epBlock>>
+								<span class="exp-no"><<=_epBlock>></span>
+							<<else>>
+								Fighting <<=_epPow>>, loyalty <<=setup.loyalty.value(_epN)>><<if setup.companions.has(_epN)>>, with you now<</if>><<if _epN.assignedTo>>, leaves the <<=_epN.assignedTo.replace(/_/g, ' ')>> job<</if>>
+							<</if>>
+						</div>
+					</td>
+				</tr>
+			<</capture>>
+		<</for>>
+		</table>
+	<<else>>
+		You have no guests who could go.
+	<</if>>
+	<br />
+	<<if _epBand>>
+		<div class="exp-row exp-band"><<checkbox "$expeditionBandages" false true autocheck>> Pack bandages (one per person, you have <<=_epBand>>). A bandage turns an injury into a scratch.</div>
+		<br />
+	<</if>>
+	<div id="exp-summary"></div>
+	<div id="exp-error" class="exp-no"></div>
+	<br />
+	<<link 'Send them'>>
+		<<set _epIds = Object.keys($expeditionPick).filter(function (k) { return $expeditionPick[k]; })>>
+		<<set _epErr = setup.expedition.send($expeditionPlan, _epIds, $expeditionBandages)>>
+		<<if _epErr>>
+			<<replace '#exp-error'>><<=_epErr>><</replace>>
+		<<else>>
+			<<unset $expeditionPick, $expeditionPlan, $expeditionBandages>>
+			<<addmins 30>>
+			<<goto 'Expedition - sent'>>
+		<</if>>
+	<</link>>
+	<<link 'Back'>>
+		<<unset $expeditionPick, $expeditionPlan>>
+		<<goto 'Garage - World'>>
+	<</link>>
+	<<done>>
+		<<script>>
+			var days = State.temporary.epD.days, food = State.temporary.epFood;
+			function update() {
+				var n = $('.exp-pick input[type=checkbox]:checked').length;
+				var need = setup.expedition.foodNeeded(n, days);
+				var text = n ? n + ' going. Food needed: ' + need + (need > food ? ' (you only have ' + food + ': they will turn back after ' + Math.floor(food / n) + ' days)' : '') + '.' : 'Nobody picked yet.';
+				$('#exp-summary').text(text);
+			}
+			$('.exp-row').on('click', function (e) {
+				if ($(e.target).is('input')) return;
+				var cb = $(this).find('input[type=checkbox]:enabled').first();
+				if (cb.length) cb.trigger('click');
+			});
+			$('.exp-pick input[type=checkbox]').on('change', update);
+			update();
+		<</script>>
+	<</done>>
+<</if>>
+
+
+:: Expedition - sent [Place bg-garage settlement]
+<h1 class="ptitle">EXPEDITION</h1>
+<br />
+<<set _esExp = $game.expedition>>
+<<if !_esExp>>
+	<<goto 'Garage - World'>>
+<</if>>
+<<set _esLead = _esExp.members[0]>>
+They packed in the morning light: <<=_esExp.food>> food<<if _esExp.bandages>>, <<=_esExp.bandages>> bandages<</if>> and whatever weapons they owned. <<=setup.expedition.names(_esExp.members)>> checked each other's straps one last time at the gate.
+<br /><br />
+<<sayNpc _esLead>>
+	<<=either("Don't wait up. We'll be back before you miss us.", "Keep the fire going. We'll bring something back worth the walk.", "If we're not back in " + _esExp.days + " days... no. We'll be back.")>>
+<</sayNpc>>
+<br />
+You watched them until the road bent out of sight. Whatever happened out there at <strong><<=_esExp.name>></strong>, you would hear about it when they came home, around day <<=_esExp.start + _esExp.days>>.
+<br /><br />
+<<link 'Back'>>
+	<<goto 'Garage - World'>>
+<</link>>

@@ -2,6 +2,34 @@
 <h1 class="ptitle">WORLD</h1>
 <br />
 
+<<if setup.expedition.zonesKnown().length>>
+	<div class="exp-head">Expeditions</div>
+	<<if $game.expedition>>
+		<div class="exp-card exp-away">
+			<strong><<=setup.expedition.names($game.expedition.members)>></strong> <<=$game.expedition.members.length === 1 ? 'is' : 'are'>> out at <strong><<=$game.expedition.name>></strong>. They should be back around day <<=$game.expedition.start + $game.expedition.days>>. There is no way to reach them until then.
+		</div>
+	<<else>>
+		<div class="exp-note">Send 2 to 4 guests on a trip of several days. They go without you, and once they leave there is no calling them back.</div>
+		<<for _ez range setup.expedition.zonesKnown()>>
+			<<set _ezD = setup.expedition.destination('zone:' + _ez)>>
+			<<capture _ezD>>
+				<div class="exp-card">
+					<<set _ezLabel = _ezD.name>>
+					<<link _ezLabel>>
+						<<set $expeditionPlan = _ezD.key>>
+						<<goto 'Expedition - plan'>>
+					<</link>>
+					<span class="exp-meta"><<=_ezD.days>> days, danger: <<=setup.expedition.dangerLabel(_ezD.danger)>></span>
+					<div class="exp-desc"><<=_ezD.desc>></div>
+				</div>
+			<</capture>>
+		<</for>>
+		<<if setup.expedition.zonesHidden().length>>
+			<div class="exp-note"><<=setup.expedition.zonesHidden().length>> more <<=setup.expedition.zonesHidden().length === 1 ? 'place is' : 'places are'>> out there. Expeditions, captives and long drives turn them up.</div>
+		<</if>>
+	<</if>>
+<</if>>
+
 <<set _discovered = setup.settlements.getAll().filter(function(s) { return s.discovered && !s.destroyed; })>>
 
 <<if _discovered.length === 0>>
@@ -74,6 +102,14 @@
 							<</link>>
 						</span>
 					<</if>>
+				<</if>>
+				<<if !$game.expedition && setup.expedition.zonesKnown().length>>
+					<br />
+					<<link 'Send expedition'>>
+						<<set $expeditionPlan = 'settlement:' + _s.id>>
+						<<goto 'Expedition - plan'>>
+					<</link>>
+					<span style="color: #777; font-size: 0.82em; margin-left: 6px;">(<<=setup.expedition.destination('settlement:' + _s.id).days>> days, <<=setup.settlements.isHostile(_s) ? 'raid' : 'trade'>>)</span>
 				<</if>>
 				<<if $game.capturedGuest && $game.capturedGuest.settlementId === _s.id>>
 					<br />

@@ -48,9 +48,10 @@ setup.guestRoom = {
         return Math.max(0, this.MAX - this.limit());
     },
 
-    /** Guests who sleep in the guest house - wives living in the player's room (setup.spouseRoom) don't take a bed */
+    /** Guests who sleep in the guest house - wives living in the player's room (setup.spouseRoom) don't take a bed.
+        Guests away on an expedition keep theirs. */
     occupants: function () {
-        return (variables().guests ?? []).filter(g => !setup.spouseRoom.livesHere(g));
+        return (variables().guests ?? []).filter(g => !setup.spouseRoom.livesHere(g)).concat(setup.expedition.away());
     },
 
     freeBeds: function () {

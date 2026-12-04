@@ -49,6 +49,7 @@ Object.assign(setup.npc ??= {}, {
 			case 'returned':         return day + 'Left, then came back';
 			case 'escaped_home':     return day + 'Escaped' + (entry.place ? ' from ' + entry.place : '') + ' and came home';
 			case 'found_words':      return day + 'Found words again';
+			case 'expedition':       return day + 'Came back from an expedition' + (entry.place ? ' to ' + entry.place : '');
 			default:                 return day + entry.event;
 		}
 	},
