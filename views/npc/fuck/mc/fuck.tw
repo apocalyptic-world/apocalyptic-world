@@ -99,6 +99,15 @@
 		<<=setup.pronounceWhos($tmpGirl, true)>> body reacts positively to you. <strong>(Horny + <<=_npcHornyGained>>)</strong>
 		<br />
     <</if>>
+    /* her favourite / disliked acts (js/turnOns.js) */
+    <<if _showSex>>
+        <<set _turnOnLine = setup.turnOns.onAction($tmpGirl, $sexAction)>>
+        <<if _turnOnLine>>
+            <<=_turnOnLine>>
+            <br />
+            <<updatemeter '$npcHornyBar' `$tmpGirl.horny / 100`>>
+        <</if>>
+    <</if>>
     <<if $tmpGirl.horny >= 100>>
 		<<include 'Mc fuck orgasm'>>
 		<<=setup.displayName($tmpGirl, true)>> has an orgasm!<strong> (Happy / Relationship + 5)</strong>
@@ -109,6 +118,7 @@
         <<set $tmpGirl.orgasms ??= 0>>
         <<set $tmpGirl.orgasms++>>
         <<run setup.sex.giveAfterglow($tmpGirl)>>
+        <<run setup.turnOns.onClimax()>>
 	<</if>>	
 
 	<<if (SugarCube?.settings?.sexReactions ?? true) && !$sexForced &&  ($tmpGirl.relationship >= 40 || $tmpGirl.location === 'nightclub') && setup.percentageChance(30) && _showSex>>

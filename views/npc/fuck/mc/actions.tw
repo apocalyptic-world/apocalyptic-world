@@ -245,3 +245,7 @@
 <<else>>
     <<set _actionMax = Math.floor(Math.max($tmpGirl.sub, $tmpGirl.drunk ?? 0)/2)>>
 <</if>>
+/* how she rated the last time (js/turnOns.js): a great night opens up more, a bad one less */
+<<if !($sexForced ?? false)>>
+    <<set _actionMax = Math.clamp(_actionMax + setup.turnOns.willing($tmpGirl), 0, 100)>>
+<</if>>

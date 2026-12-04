@@ -170,6 +170,20 @@
 				<<if !$tmpGirl.gender || $tmpGirl.anal > 0>>
 					<div>Anal: <<=$tmpGirl.anal>></div>
 				<</if>>
+				<<set _tOn = setup.turnOns.known($tmpGirl)>>
+				<<if _tOn && (_tOn.likes.length || _tOn.dislike || $tmpGirl.sexRating)>>
+					<div>
+						Turn-ons: <<=_tOn.likes.concat(Array(_tOn.likesLeft).fill('???')).join(', ')>>
+					</div>
+					<div>
+						Turn-off: <<=_tOn.dislike ?? '???'>>
+					</div>
+					<<if $tmpGirl.sexRating>>
+						<div>
+							Last time with you: <<=setup.turnOns.stars($tmpGirl.sexRating.stars)>>
+						</div>
+					<</if>>
+				<</if>>
 
 				<<if !_unknown && !$charId && $tmpGirl.relationship >= 50>>
 					<div>

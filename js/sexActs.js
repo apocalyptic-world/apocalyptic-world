@@ -452,6 +452,8 @@ setup.sexActs = (function () {
         /** Starts a sex scene: from now on, each scene action counts once per NPC. */
         startScene: function () {
             variables().sexActsThisScene = {};
+            /* a one-on-one scene opens its own turn-on tally right after this (js/turnOns.js); group scenes have none */
+            delete variables().sexRate;
         },
 
         /** Records a one-on-one scene action ($sexAction) between the MC and npc: once per scene, except finishes
