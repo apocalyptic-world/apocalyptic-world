@@ -231,11 +231,6 @@ setup.eveningSchool = {
         return 'Opening in ' + when + '.';
     },
 
-    // Matches by id, so copies like $tmpGirl work too.
-    isCompanion: function (npc) {
-        return setup.companions.has(npc);
-    },
-
     // Students in class right now (guests first, then slaves), optionally only those taking cls.
     // Returns [{ type: 'guest' | 'slave', index, npc }].
     students: function (cls) {
@@ -253,11 +248,11 @@ setup.eveningSchool = {
     },
 
     // True if npc takes part in evening class at all (instructor or student), ignoring the time of day.
+    // Companions too: in the evening they're home in the guest house like everyone else.
     eligible: function (npc) {
         if (!npc || !(this.isInstructor(npc) || this.isEnrolled(npc))) return false;
         if (setup.getAge(npc) < 18 || typeof npc.sick !== 'undefined') return false;
-        if (!this.hasInstructors()) return false;
-        return !this.isCompanion(npc);
+        return this.hasInstructors();
     },
 
     // True if npc is sitting in (or teaching) an evening class right now.

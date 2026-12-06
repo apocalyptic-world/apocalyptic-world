@@ -1,0 +1,81 @@
+:: Laura - insemination [bg-lab]
+<h1 class="ptitle">LAB</h1>
+<br /><br />
+/* Laura inseminates the girl picked in 'Laura - insemination give' with one of the MC's samples (setup.labInsemination).
+   Whether it took isn't shown: the pregnancy shows up like one from sex. */
+<<set _girl = setup.getNpcById($labInseminationId)>>
+<<unset $labInseminationId>>
+<<if !_girl || !setup.labInsemination.candidates().some(e => e.npc.id === _girl.id) || ($characters.laura.quests.productionSamples ?? 0) < 1>>
+	<<goto 'Laura - lab talk'>>
+<<else>>
+<<addmins 30>>
+<<if setup.labInsemination.inseminate(_girl)>>
+	<<statsAdd 'girls_impregnated'>>
+<</if>>
+<<set _gName = setup.displayName(_girl), _gHe = setup.pronounceWhat(_girl), _gHis = setup.pronounceWhos(_girl), _gHim = setup.pronounceWho(_girl)>>
+<<set _gMc = setup.npc.mcName(_girl), _lMc = setup.npc.mcName($characters.laura)>>
+<<set _feral = (_girl.traits ?? []).includes('feral')>>
+<<set _isSlave = ($slaves ?? []).some(s => s.id === _girl.id)>>
+
+You send for <<=_gName>>. While you wait, Laura scrubs her hands at the basin and lays her instruments out on a steel tray: a speculum still warm from the boiling pot, a thin catheter in a paper sleeve, a syringe. She takes one of your sample vials from the cold box, checks the label against her notebook, and sets it in a rack to come up to body temperature.
+<br /><br />
+<<if _isSlave>>
+	A little later <<=_gName>> is brought up from the basement and left at the door of the lab. <<=ucfirst(_gHis)>> eyes go straight to the tray.
+<<else>>
+	A little later <<=_gName>> knocks on the doorframe and steps inside. <<=ucfirst(_gHis)>> eyes go straight to the tray.
+<</if>>
+<br /><br />
+<<if _feral>>
+	<<sayFeral _girl>>stops in the doorway and sniffs at the sharp smell of alcohol and boiled steel, and only comes closer when you hold out your hand<</sayFeral>>
+<<else>>
+	<<sayNpc _girl>>
+		<<=ucfirst(_gMc)>>, you wanted me here? Is this... is it what I think it is?
+	<</sayNpc>>
+<</if>>
+<br />
+<<you>>
+	It is. Laura is going to give you my child, if it takes. I'll be right here the whole time.
+<</you>>
+<br />
+<<laura>>
+	Up on the table for me, please. Lie back and slide down until you feel the edge. <<=ucfirst(_lMc)>>, help <<=_gHim>> with <<=_gHis>> feet.
+<</laura>>
+<br /><br />
+You help <<=_gName>> onto the examination table and settle <<=_gHis>> heels into the stirrups, then fold a blanket under <<=_gHis>> hips the way Laura shows you. You take your place beside <<=_gHis>> head, and <<=_gHe>> finds your hand without looking.
+<br /><br />
+<<if _feral>>
+	<<sayFeral _girl>>flinches at the cold touch of the speculum and grips your hand hard, watching every move Laura makes<</sayFeral>>
+<<else>>
+	<<sayNpc _girl>>
+		That's cold!
+	<</sayNpc>>
+<</if>>
+<br />
+<<laura>>
+	That's the speculum. Breathe out slowly. Good. Now hold still for me, this part only takes a minute.
+<</laura>>
+<br /><br />
+Laura works with clinical precision, her voice even and her hands quick. She draws the sample into the syringe, threads the catheter and empties it in one slow, steady push. Then she withdraws everything, tilts the table back so <<=_gName>>'s hips are raised, and turns over a small sand timer on the counter.
+<br /><br />
+<<laura>>
+	Twenty minutes like that, and no getting up before then. After that it's up to nature, <<=_lMc>>. We'll know soon enough.
+<</laura>>
+<br /><br />
+Laura goes back to her notebook to write it up, leaving the two of you alone with the timer.
+<br /><br />
+<<if _feral>>
+	<<sayFeral _girl>>curls <<=_gHis>> fingers tighter around yours and settles, eyes half closed, as the sand runs down<</sayFeral>>
+<<else>>
+	<<sayNpc _girl>>
+		Will you stay until it runs out?
+	<</sayNpc>>
+<</if>>
+<br />
+<<you>>
+	I'm not going anywhere.
+<</you>>
+<br />
+<<link 'Leave'>>
+	<<goto 'Laura - lab talk'>>
+<</link>>
+<</if>>

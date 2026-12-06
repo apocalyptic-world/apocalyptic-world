@@ -20,16 +20,20 @@
     <<set _itemCount += setup.quarry.STRONG_BONUS>>
 <</if>>
 
-<<set _itemCount = setup.eveningSchool.output(_npc, setup.personality.output(_npc, _itemCount))>>
-<<set _totals[_randomItem] ??= 0>>
-<<set _totals[_randomItem] += _itemCount>>
-<<if _isStorageAvailable>>
-	<<pickup $storage _randomItem _itemCount>>
+/* +1 with extra portions from the kitchen, -1 after weeks of rationing (setup.kitchenManage) */
+<<set _itemCount = Math.max(0, setup.eveningSchool.output(_npc, setup.personality.output(_npc, _itemCount)) + setup.kitchenManage.bonus(_npc, 'quarryItems', 'quarry'))>>
+<<if _itemCount > 0>>
+	<<set _totals[_randomItem] ??= 0>>
+	<<set _totals[_randomItem] += _itemCount>>
+	<<if _isStorageAvailable>>
+		<<pickup $storage _randomItem _itemCount>>
+	<<else>>
+		<<pickup $backpack _randomItem _itemCount>>
+	<</if>>
+	<<run setup.sleepMessages.addJob(_npc.name + ' managed to collect <strong>' + _itemCount + '</strong> ' + _randomItem + ' in the quarry', 'quarry')>>
 <<else>>
-	<<pickup $backpack _randomItem _itemCount>>
+	<<run setup.sleepMessages.addJob(_npc.name + ' was too worn down by hunger to haul anything back from the quarry', 'quarry')>>
 <</if>>
-
-<<run setup.sleepMessages.addJob(_npc.name + ' managed to collect <strong>' + _itemCount + '</strong> ' + _randomItem + ' in the quarry', 'quarry')>>
 <<if setup.percentageChance(10) && (_npc.strength ?? 0) < 100>>
 	<<set _npc.strength = Math.min((_npc.strength ?? 0) + 1, 100)>>
 	<<run setup.sleepMessages.addJob(_npc.name + ' is getting stronger from the hard labour. <strong>+1 strength</strong>', 'quarry')>>

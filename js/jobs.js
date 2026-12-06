@@ -22,7 +22,8 @@ setup.jobs = {
         }
 
         _moneyEarned += Math.round((npc.sub ?? 0) / 25);
-        _moneyEarned += Math.round((npc.beauty ?? 0) / 25);
+        // hardship from rationing makes clients easier to find (setup.kitchenManage)
+        _moneyEarned += Math.round(((npc.beauty ?? 0) + setup.kitchenManage.earningsBeauty(npc, 'streets')) / 25);
 
         let _pussyBonus = Math.round((npc.pussy ?? 0) / 25);
         if (!npc.chastityBelt && (npc.traits ?? []).includes('tight_vagina')) {

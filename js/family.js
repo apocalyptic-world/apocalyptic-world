@@ -200,6 +200,50 @@ setup.family = {
         return familyList;
     },
 
+    // Blood relatives of each other, for the noIncest policy between two NPCs: getFamily from either side, or both
+    // children of the MC (getFamily never follows the MC, so half-siblings through him would be missed).
+    areBloodRelated: function(a, b) {
+        if (!a || !b) return false;
+        if (a.family?.father === 'mc' && b.family?.father === 'mc') return true;
+        return this.getFamily(a).has(b.id) || this.getFamily(b).has(a.id);
+    },
+
+    // Everyone npc counts as family socially, as a Set of string ids: blood (getFamily), spouses, step relations (a parent's
+    // spouse, a spouse's children, a step-parent's children) and in-laws (a spouse's blood family, a blood relative's spouse).
+    // Wider than getFamily, which stays blood only for the incest checks. Finds family away from home too (Octavia's warriors).
+    getKin: function(npc) {
+        const find = id => setup.player.findRelative(id);
+        const spousesOf = person => {
+            if (!person) return [];
+            const f = person.family ?? {};
+            return [f.husband, ...(f.wives ?? []), setup.npc.currentMarriage(person)?.with].filter(id => id && id !== 'mc');
+        };
+        const kin = new Set();
+        const blood = this.getFamily(npc);
+        for (const [id, [relative]] of blood) {
+            kin.add(String(id));
+            for (const sid of spousesOf(relative)) kin.add(String(sid));
+        }
+        for (const sid of spousesOf(npc)) {
+            kin.add(String(sid));
+            const spouse = find(sid);
+            if (spouse) for (const rid of this.getFamily(spouse).keys()) kin.add(String(rid));
+        }
+        // Step-siblings: children of a parent's spouse
+        for (const pid of [npc.family?.mother, npc.family?.father]) {
+            if (!pid || pid === 'mc') continue;
+            for (const sid of spousesOf(find(pid))) {
+                for (const kid of find(sid)?.family?.kids ?? []) kin.add(String(kid));
+            }
+        }
+        // The MC's children are each other's (half-)siblings
+        if (npc.family?.father === 'mc') {
+            for (const kid of variables().player?.family?.kids ?? []) kin.add(String(kid));
+        }
+        kin.delete(String(npc.id));
+        return kin;
+    },
+
     getIncestDistance: function(who, other) {
         const list = setup.family.getFamily(who);
         return list.has(other.id) ? list.get(other.id)[1] : 0;

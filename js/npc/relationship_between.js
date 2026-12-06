@@ -72,10 +72,12 @@ setup.relationshipBetween = {
         const rb = npc.relationshipBetween;
         if (!rb) return [];
         const stats = rb.stats ?? {};
-        const around = id => String(id) !== String(npc.id) && (stats[id] ?? -100) >= this.BEST_FROM && !!setup.getNpcById(id);
+        // findRelative: Octavia's warriors live at her camp, out of getNpcById's reach
+        const find = id => setup.player.findRelative(id);
+        const around = id => String(id) !== String(npc.id) && (stats[id] ?? -100) >= this.BEST_FROM && !!find(id);
         const best = (rb.best ?? []).map(String).filter(around);
         if (best.length < this.BEST_FRIENDS) {
-            const theirs = id => setup.getNpcById(id)?.relationshipBetween?.stats?.[npc.id] ?? -100;
+            const theirs = id => find(id)?.relationshipBetween?.stats?.[npc.id] ?? -100;
             const candidates = Object.keys(stats)
                 .filter(id => !best.includes(id) && around(id))
                 .map(id => ({ id, mine: stats[id], theirs: theirs(id), roll: Math.random() }))
@@ -97,7 +99,8 @@ setup.relationshipBetween = {
 
     /* After a guest house sex scene. ids: $guests indexes of everyone in it. climaxes: [[climaxer index, [giver indexes]], ...].
        Everyone bonds SEX_BOND with each other, each climax adds SEX_CLIMAX_BOND from the climaxer toward her givers,
-       and everyone gains a little with the MC unless mcGain is false. Some event passages wrap an index in a one-element array. */
+       and everyone gains a little with the MC unless mcGain is false. Some event passages wrap an index in a one-element array.
+       With 3 or more it's group sex, which can wake an attraction to a gender they didn't like (setup.biCurious.encounter). */
     afterGuestSex: function(ids, climaxes, mcGain = true) {
         const guests = variables().guests ?? [];
         const at = i => guests[Array.isArray(i) ? i[0] : i];
@@ -123,6 +126,10 @@ setup.relationshipBetween = {
             for (const npc of npcs) npc.relationship = Math.min(100, (npc.relationship ?? 0) + randomInteger(...this.SEX_MC));
         }
         this.queueMilestones(pairs, ' in the guest house', 'the guest house');
+        /* The scene is over by now (these run as the player leaves), so a new attraction waits for the morning report */
+        const curious = setup.biCurious.encounter(npcs, (climaxes ?? []).map(([climaxer]) => at(climaxer)));
+        const game = variables().game;
+        if (curious.length && game) (game.socialMilestones ??= []).push(...curious);
     },
 
     /* The MC's threesomes and foursomes (Mc threesome fuck, Mc foursome fuck): every action one of them enjoys bonds the
@@ -293,21 +300,36 @@ setup.relationshipBetween = {
             : who + ' has come to resent ' + whom + '.';
     },
 
-    /* Labels for the NPC view, by tier */
-    TIER_GROUP: { 2: 'Close friends', 1: 'Friends', '-1': 'Rivals', '-2': 'Enemies' },
+    /* Labels for the NPC view, by group (standingWith): a tier when it goes both ways, or ONE_SIDED[tier] when it doesn't */
+    TIER_GROUP: {
+        2: 'Close friends', devoted: 'Devoted to', 1: 'Friends', fond: 'Fond of',
+        resents: 'Resents', '-1': 'Rivals', detests: 'Detests', '-2': 'Enemies'
+    },
+    GROUP_ORDER: [2, 'devoted', 1, 'fond', 'resents', -1, 'detests', -2],
+    ONE_SIDED: { 2: 'devoted', 1: 'fond', '-1': 'resents', '-2': 'detests' },
+    /* Hover text: how long a one-sided group has held, and how the other side feels when only they do */
+    GROUP_SINCE: { devoted: 'Devoted', fond: 'Fond', resents: 'Resentful', detests: 'Bitter' },
+    ONE_SIDED_VERB: { 2: 'is devoted to', 1: 'is fond of', '-1': 'resents', '-2': 'detests' },
     TIER_ONE: { 2: 'a close friend', 1: 'a friend', '-1': 'a rival', '-2': 'an enemy' },
 
-    /* Guests and slaves this NPC counts as friends or rivals (her own side past a threshold), closest first, as { npc, type, tier, theirTier, mutual, reached }; type is 'guest' or 'slave' */
+    /* Guests, slaves and Octavia's warriors this NPC counts as friends or rivals (her own side past a threshold), closest first,
+       as { npc, type, tier, theirTier, mutual, group, reached }; type is 'guest', 'slave' or 'warrior' */
     standingWith: function(npc) {
         const stats = npc.relationshipBetween?.stats ?? {};
         const memory = npc.relationshipBetween?.esTier ?? {};
         const slaves = new Set((variables().slaves ?? []).map(s => s.id));
-        return this.household()
+        const warriors = setup.workSocial.warriors();
+        const warriorIds = new Set(warriors.map(w => w.id));
+        return [...this.household(), ...warriors]
             .filter(other => other.id !== npc.id && this.tier(stats[other.id] ?? 0) !== 0)
             .map(other => {
                 const tier = this.tier(stats[other.id]);
                 const theirTier = this.tier(other.relationshipBetween?.stats?.[npc.id] ?? 0);
-                return { npc: other, type: slaves.has(other.id) ? 'slave' : 'guest', tier, theirTier, mutual: Math.sign(theirTier) === Math.sign(tier), reached: memory[other.id]?.reached?.[tier] ?? null };
+                const type = warriorIds.has(other.id) ? 'warrior' : (slaves.has(other.id) ? 'slave' : 'guest');
+                const mutual = Math.sign(theirTier) === Math.sign(tier);
+                // Friends, rivals and the rest only when it goes both ways
+                const group = mutual ? tier : this.ONE_SIDED[tier];
+                return { npc: other, type, tier, theirTier, mutual, group, reached: memory[other.id]?.reached?.[tier] ?? null };
             })
             .sort((x, y) => (stats[y.npc.id] - stats[x.npc.id]));
     },
@@ -315,7 +337,7 @@ setup.relationshipBetween = {
     /* Hover text for one standingWith() entry: since when and how (when known), and how the other side feels */
     standingTip: function(npc, entry) {
         const lines = [];
-        const label = this.TIER_GROUP[entry.tier];
+        const label = this.GROUP_SINCE[entry.group] ?? this.TIER_GROUP[entry.group];
         if (this.isBest(npc, entry.npc.id)) lines.push('Best friend');
         if (entry.reached) {
             const days = Math.max(0, (variables().game?.day ?? entry.reached.day) - entry.reached.day);
@@ -329,7 +351,7 @@ setup.relationshipBetween = {
         if (entry.mutual) {
             lines.push('Mutual: ' + other + ' considers ' + name + ' ' + this.TIER_ONE[entry.theirTier]);
         } else {
-            lines.push('One-sided: ' + (entry.theirTier ? other + ' considers ' + name + ' ' + this.TIER_ONE[entry.theirTier] : other + ' does not feel the same'));
+            lines.push('One-sided: ' + (entry.theirTier ? other + ' ' + this.ONE_SIDED_VERB[entry.theirTier] + ' ' + name : other + ' does not feel the same'));
         }
         return lines.join('\n');
     },
@@ -463,14 +485,21 @@ setup.relationshipBetween = {
         }
     },
 
-    /** Lets go of a like that has faded below LIKE_CLEAR, left, or (teens) should not be there */
+    /* The noIncest policy (base management) keeps blood relatives out of likes and weddings; step-family and in-laws stay
+       open, as they do for the MC (setup.family.getStepRelationToMC) */
+    incestBlocked: function(a, b) {
+        return !!variables().player?.baseManagement?.noIncest && setup.family.areBloodRelated(a, b);
+    },
+
+    /** Lets go of a like that has faded below LIKE_CLEAR, left, (teens) should not be there, or the noIncest policy rules out */
     clearLike: function() {
         const rb = this.npc.relationshipBetween;
         // A deleted like (self-like cleanup, old saves) is undefined, which setLike's null check would never refill
         if (rb.likes === undefined) rb.likes = null;
         if (rb.likes === null) return;
         const target = this.household().find(g => String(g.id) === String(rb.likes));
-        if (!target || setup.getAge(this.npc) < 18 || setup.getAge(target) < 18 || (rb.stats[rb.likes] ?? 0) < this.LIKE_CLEAR) {
+        if (!target || setup.getAge(this.npc) < 18 || setup.getAge(target) < 18 || (rb.stats[rb.likes] ?? 0) < this.LIKE_CLEAR
+            || this.incestBlocked(this.npc, target)) {
             rb.likes = null;
         }
     },
@@ -490,7 +519,7 @@ setup.relationshipBetween = {
                 (this.npc.likesGuys && targetNpc.gender === 1) || 
                 (this.npc.likesTGirls && targetNpc.gender === 2) ||
                 (this.npc.likesTGuys && targetNpc.gender === 3)
-            )) {
+            ) && !this.incestBlocked(this.npc, targetNpc)) {
                 likeableGuests.push(targetNpcId);
             }
         }
@@ -618,6 +647,11 @@ setup.relationshipBetween = {
 
                 // Adults only (setLike already skips teens; this covers likes from older saves)
                 if (setup.getAge(npc1) < 18 || setup.getAge(npc2) < 18) {
+                    continue;
+                }
+
+                // The noIncest policy; setLike and clearLike already keep such likes out, this is the last word
+                if (this.incestBlocked(npc1, npc2)) {
                     continue;
                 }
 

@@ -2011,3 +2011,30 @@ div.poker-doll.girl_info_picture {
 .hm-act.hm-gap {
 	margin-top: 30px;
 }
+
+/* Guest house: hovering a visiting character's avatar shows who came with them (Octavia's warrior). The card drops below the
+   whole avatar row (top from #characters-in-location; left stays at the avatar's own place), so it never covers another avatar. */
+#characters-in-location:has(.visit-companion) {
+	position: relative;
+}
+.visit-companion-tip {
+	display: none;
+	position: absolute;
+	top: 100%;
+	z-index: 50;
+	margin-top: 6px;
+	padding: 4px 10px 6px;
+	background: rgba(20, 20, 20, 0.92);
+	border: 1px solid #555;
+	border-radius: 8px;
+	text-align: center;
+	pointer-events: none;
+}
+.visit-companion:hover .visit-companion-tip {
+	display: inline-block;
+}
+/* Half the usual portrait; zoom (unlike transform) shrinks the space it takes too */
+.visit-companion-tip .npc-say-visual {
+	margin: 8px auto;
+	zoom: 0.5;
+}

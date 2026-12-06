@@ -29,6 +29,7 @@
 				var parts = [];
 				if (OUTPUT.indexOf(j) >= 0) parts.push('-10% output');
 				if (ACCIDENT.indexOf(j) >= 0) parts.push('5% chance of an accident each night');
+				if (j === 'hunter') parts.push('10% chance of shooting another hunter each night');
 				return parts.join('; ');
 			} },
 			cautious:      { jobs: OUTPUT.concat(['scavenging']), neg: function (j) { return j !== 'scavenging'; }, text: function (j) { return j === 'scavenging' ? 'Much safer trips' : '-10% output'; } },
@@ -57,10 +58,39 @@
 			sadistic:     { jobs: ['mistress'],            text: 'Qualifies her to be mistress' }
 		}
 	};
+	/* Nursery caretakers (setup.nurseryOvernight activities, setup.nurseryBehavior odds); these replace R for the job.
+	   "Teaches it" skills are what a Teacher caretaker can give the little ones a head start in. */
+	var TEACHES = 'With Teacher: can give the little ones a head start in it';
+	var CARETAKER = {
+		skill: {
+			teacher:    { text: 'Required for lessons: gives the little ones a head start in any of Teacher, Cook, Doctor, Gardener, Woodcraft or Shopkeeper this caretaker has' },
+			cook:       { text: 'More healthy activities; makes 3-5 snacks instead of sometimes 1. ' + TEACHES },
+			doctor:     { text: 'More healthy activities, with bigger beauty and endurance gains. ' + TEACHES },
+			woodcraft:  { text: 'More sporty activities. ' + TEACHES },
+			gardener:   { text: TEACHES },
+			shopkeeper: { text: TEACHES },
+			scavenger:  { text: 'More craft activities (toys)' },
+			mechanic:   { text: 'More craft activities (toys)' },
+			fighter:    { text: 'More sporty activities' }
+		},
+		personality: {
+			compassionate: { text: 'More nurturing; fewer bad nights in the nursery' },
+			critical:      { text: 'Fewer bad nights and bigger gains from healthy activities, but less nurturing' },
+			organized:     { text: 'Fewer bad nights, bigger good nights; +1 in lessons' },
+			efficient:     { text: '+1 in lessons' },
+			inventive:     { text: '+1 toy from craft activities' },
+			energetic:     { text: 'More sporty activities' },
+			careless:      { neg: true, text: 'More bad nights in the nursery' }
+		}
+	};
 	var val = function (v, job) { return typeof v === 'function' ? v(job) : v; };
 
 	/* returns null, or { text, neg } */
 	setup.rosterGetImpact = function (key, type, job) {
+		if (job === 'caretaker') {
+			var c = (CARETAKER[type] || {})[key];
+			return c ? { text: c.text, neg: !!c.neg } : null;
+		}
 		var e = (R[type] || {})[key];
 		if (!e || e.jobs.indexOf(job) < 0) return null;
 		return { text: val(e.text, job), neg: !!val(e.neg, job) };
