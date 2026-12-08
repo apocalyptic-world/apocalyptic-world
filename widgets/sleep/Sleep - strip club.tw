@@ -18,7 +18,8 @@
 	<<set _moneyEarned = randomInteger(1, 3)>>
 <</if>>
 
-<<set _moneyEarned += Math.round(_npc.beauty/40)>>
+/* Hardship from rationing counts as beauty for tips (setup.kitchenManage) */
+<<set _moneyEarned += Math.round(((_npc.beauty ?? 0) + setup.kitchenManage.earningsBeauty(_npc, 'strip_club'))/40)>>
 <<set _moneyEarned = parseInt(_moneyEarned)>>
 <<if _isColdSnap>>
 	<<set _moneyEarned = Math.max(1, Math.round(_moneyEarned * 0.75))>>

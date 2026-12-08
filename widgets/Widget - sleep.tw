@@ -203,6 +203,8 @@
 /* Capture tonight's evening class (attendance, drunk) before processNpc resets it; read by job output and sleepSchool */
 <<run setup.eveningSchool.beginNight()>>
 <<run setup.slumberParty.beginNight()>>
+<<run setup.kitchenManage.beginNight()>>
+<<run setup.hunterMishap.beginNight()>>
 <<set _sleepNpcOpts = { type: 'slave', day: $game.day, subDecayDisabled: ($player?.quests?.subDecayDisabled ?? false), isHeatWave: _isHeatWave, isSandStorm: _isSandStorm, isColdSnap: _isColdSnap, miscarriageChance: _miscarrieageChance, hasWorkingHospital: _hasWorkingHospital, hasMilkwarden: _hasMilkwarden, hasElectricity: _hasElectricity, giveFood: _giveFood, randomScavengingItems: _randomScavengingItems, pendingRemovals: [], shouldSkip: false }>>
 <<for _i to 0; _i lt $slaves.length; _i++>>
 		<<set _npc = $slaves[_i]>>
@@ -237,6 +239,8 @@
 			<<set $slaves[_i].happy -=2>>
 		<</if>>
 		<<if !($slaves[_i].traits ?? []).includes('hoarder')>>
+			/* Extra portions from the kitchen use the food up faster, rationing slower (setup.kitchenManage) */
+			<<set _kmFoodDrain = setup.kitchenManage.foodDrain($slaves[_i], true)>>
 			<<if $slaves[_i].food <= 10>>
 				<<set _totals.food -= setup.cabinInventory.has('food') ? 1 : 0>>
 				<<if $storage.has('food')>>
@@ -260,7 +264,7 @@
 				<</if>>
 			<</if>>
 			<<if setup.getAge($slaves[_i]) >= 5>>
-				<<set $slaves[_i].food -= 30>>
+				<<set $slaves[_i].food -= _kmFoodDrain>>
 			<</if>>
 		<</if>>
 
@@ -358,6 +362,7 @@
 			<<set $guests[_guestI].happy -=2>>
 		<</if>>
 		<<if !($guests[_guestI].traits ?? []).includes('hoarder')>>
+			<<set _kmFoodDrain = setup.kitchenManage.foodDrain($guests[_guestI], false)>>
 			<<if $guests[_guestI].food <= 10>>
 				<<set _totals.food -= setup.cabinInventory.has('food') ? 1 : 0>>
 				<<if $storage.has('food')>>
@@ -381,7 +386,7 @@
 				<</if>>
 			<</if>>
 			<<if setup.getAge($guests[_guestI]) >= 5>>
-				<<set $guests[_guestI].food -= 30>>
+				<<set $guests[_guestI].food -= _kmFoodDrain>>
 			<</if>>
 		<</if>>
 
@@ -412,6 +417,9 @@
 <<for _remI = _sleepGuestOpts.pendingRemovals.length - 1; _remI >= 0; _remI-->>
 	<<guestLeft _sleepGuestOpts.pendingRemovals[_remI].index _sleepGuestOpts.pendingRemovals[_remI].departure>>
 <</for>>
+/* Drunk hunters may shoot each other; after the loop so the injury isn't ticked down tonight */
+<<run setup.hunterMishap.resolve()>>
+<<run setup.kitchenManage.endNight()>>
 /* Newborns without a bed: they get one once there is room again; otherwise their mothers get upset and guest mothers leave with them */
 <<set _bedlessLeaving = setup.guestRoom.nightlyBedless()>>
 <<for _blI = 0; _blI < _bedlessLeaving.length; _blI++>>

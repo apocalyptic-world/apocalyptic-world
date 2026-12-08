@@ -17,10 +17,12 @@
 	<<run _npc.skills.push('woodcraft')>>
 	<<run setup.sleepMessages.addJob('<span class="skill">' + _npc.name + ' learned the woodcraft skill</span>', 'forest')>>
 <</if>>
+/* Extra portions from the kitchen (setup.kitchenManage) count as strength for getting home safely */
+<<set _forestStrength = (_npc.strength ?? 0) + setup.kitchenManage.bonus(_npc, 'forestStrength', 'forest')>>
 <<set _chanceOfNotComingHome = 6>>
-<<if _npc.strength >= 60>>
+<<if _forestStrength >= 60>>
 	<<set _chanceOfNotComingHome -= 4>>
-<<elseif _npc.strength >= 30>>
+<<elseif _forestStrength >= 30>>
 	<<set _chanceOfNotComingHome -= 2>>
 <</if>>
 <<if (_npc.skills ?? []).includes('woodcraft')>>
@@ -39,7 +41,7 @@
 <<if setup.npcInventoryHas(_npc, 'knife')>>
 	<<set _chanceAnimalAttack -= 4>>
 <</if>>
-<<if _npc.strength >= 30>>
+<<if _forestStrength >= 30>>
 	<<set _chanceAnimalAttack -= 3>>
 <</if>>
 
@@ -101,7 +103,7 @@
 	<<if setup.npcInventoryHas(_npc, 'axe')>>
 		<<set _giveWood = _giveWood * 2>>
 	<</if>>
-	<<set _giveWood = setup.eveningSchool.output(_npc, setup.personality.output(_npc, _giveWood))>>
+	<<set _giveWood = setup.eveningSchool.output(_npc, setup.personality.output(_npc, _giveWood)) + setup.kitchenManage.bonus(_npc, 'forestWood', 'forest')>>
 	<<set _totals.wood += _giveWood>>
 	<<if _isStorageAvailable>>
 		<<pickup $storage 'wood' _giveWood>>
@@ -120,6 +122,7 @@
 		<<else>>
 			<<pickup $backpack 'food' 1>>
 		<</if>>
+		<<run setup.kitchenManage.foodGathered(1)>>
 		<<run setup.sleepMessages.addJob(_npc.name + ' managed to find some berries while working in the forest. <strong class="iitem">+1 food</strong>', 'forest')>>
 	<</if>>
 <</if>>

@@ -29,7 +29,25 @@
 	<</if>>
 	<<if (_charactersInLocation['guesthouse'] ?? []).includes('octavia')>>
 		<<set _hornyClass = ($characters?.octavia?.horny > 80) ? 'char-horny' : ''>>
-		<span @class="_hornyClass">
+		/* The warrior who came along on her visit, shown on hover below the avatar row (see .visit-companion in custom.css) */
+		<<set _girlVisual = $characters.octavia.visitWarriorResolvedId ? ($characters.octavia.quests?.warriors ?? []).find(w => w.id === $characters.octavia.visitWarriorResolvedId) : null>>
+		<span @class="_hornyClass + (_girlVisual ? ' visit-companion' : '')">
+			<<if _girlVisual>>
+				<span class="visit-companion-tip">
+					<div class="say npcsay npc-say-visual">
+						<div class="girl_info_picture">
+							<<if _girlVisual.portrait>>
+								<div class="say_custom_portrait">
+									<<include 'NPC visual'>>
+								</div>
+							<<else>>
+								<<include 'NPC visual'>>
+							<</if>>
+						</div>
+					</div>
+					<span @class="'gender-' + setup.genderClass(_girlVisual)"><<=_girlVisual.name>></span>
+				</span>
+			<</if>>
 			<<link '<div class="char-in-location">[img[setup.ImagePath+"people/octavia/avatar.png"]]</div>'>>
 				<<goto 'Octavia room'>>
 			<</link>>
@@ -182,7 +200,7 @@
 		<<set _guest = $guests[_realIdx]>>
 		<<capture _realIdx, _guest>>
 			<<set _isSick = (typeof _guest.sick !== 'undefined')>>
-			<<set _isRest = (typeof _guest.rest !== 'undefined')>>
+			<<set _isRest = (typeof _guest.rest !== 'undefined') || setup.baseManagement.pregnantPrivilege.exemptsFromJob(_guest)>>
 			<<set _dayOff = _isSick || _isRest>>
 			<<set _genderClass = 'gender-' + setup.genderClass(_guest)>>
 			<<set _customColorStyle = ''>>

@@ -106,6 +106,8 @@ setup.sleep.processNpc = function(npc, opts) {
             if (setup.perks.val('inspiring') && setup.getAge(npc) >= 18) npc.happy = Math.min(100, (npc.happy ?? 0) + setup.perks.val('inspiring'));
         }
         setup.personality.tickJobStreak(npc);
+        // Extra portions or hardship from the kitchen (setup.kitchenManage)
+        setup.kitchenManage.nightly(npc, isSlave);
     }
 
     // Pregnant privilege policy: late-pregnant inhabitants rest instead of heavy/outside work
@@ -164,12 +166,13 @@ setup.sleep.processNpc = function(npc, opts) {
                 npc.gardenDay = (npc.gardenDay ?? 0) + 1;
                 let foodGive = giveFood;
                 if ((npc.skills ?? []).includes('gardener')) foodGive += 2;
-                if (npc.gardenDay >= 3) {
+                if (npc.gardenDay >= 3 - setup.kitchenManage.bonus(npc, 'gardenDaysFaster', 'garden')) {
                     npc.gardenDay = 0;
                     if ((npc.traits ?? []).includes('hoarder')) foodGive = Math.max(1, Math.floor(foodGive / 2));
                     foodGive = setup.eveningSchool.output(npc, setup.personality.output(npc, foodGive));
                     if (tmp.totals) tmp.totals.food = (tmp.totals.food ?? 0) + foodGive;
                     setup.cabinInventory.pickup('food', foodGive);
+                    setup.kitchenManage.foodGathered(foodGive);
                     const period = isGuest ? '.' : '';
                     setup.sleepMessages.addJob(npc.name + ' managed to grow <strong>' + foodGive + '</strong> food in the garden' + period, 'garden');
                 }
@@ -190,7 +193,8 @@ setup.sleep.processNpc = function(npc, opts) {
             } else if (hasElectricity) {
                 npc.milkingDay++;
                 npc.happy = Math.max(-100, (npc.happy ?? 0) - setup.personality.happyLoss(npc, 5));
-                if (npc.milkingDay >= 3) {
+                // 1 night sooner with extra portions from the kitchen, 1 later after weeks of rationing (setup.kitchenManage)
+                if (npc.milkingDay >= 3 - setup.kitchenManage.bonus(npc, 'milkDaysFaster', 'milk_barn')) {
                     setup.cabinInventory.pickup('milk', 1);
                     setup.sleepMessages.addJob(npc.name + ' filled a pack of milk', 'milk_barn');
                     npc.milkingDay = 0;
@@ -204,8 +208,9 @@ setup.sleep.processNpc = function(npc, opts) {
         // Streets
         if (job === 'streets' && !isDayOff && !isSandStorm && (!isColdSnap || setup.npcInventoryHas(npc, 'coat_wolf'))) {
             let chanceToDie = 5;
-            if ((npc.strength ?? 0) > 20) chanceToDie = 3;
-            else if ((npc.strength ?? 0) > 10) chanceToDie = 4;
+            const streetStrength = (npc.strength ?? 0) + setup.kitchenManage.bonus(npc, 'streetsStrength', 'streets');
+            if (streetStrength > 20) chanceToDie = 3;
+            else if (streetStrength > 10) chanceToDie = 4;
             const domDeal = sv.characters.dom.quests.accepted_deal;
             if (domDeal) chanceToDie = 1;
             if (setup.npcInventoryHas(npc, 'knife')) chanceToDie--;
@@ -264,15 +269,21 @@ setup.sleep.processNpc = function(npc, opts) {
             npc.stats.church = (npc.stats.church ?? 0) + 1;
             const guests = sv.guests;
             // 1, shaded by her temperament (setup.churchEncounters.NUN_TRAITS: compassionate and friendly lift more, critical, sadistic and extravagant less)
-            const lift = Math.max(0, 1 + setup.churchEncounters.nunBonus(npc, 'happy'));
+            const fullLift = Math.max(0, 1 + setup.churchEncounters.nunBonus(npc, 'happy'));
+            // Rationing wears down what comfort she can offer (setup.kitchenManage.nunLiftCut)
+            const lift = Math.max(0, fullLift - setup.kitchenManage.nunLiftCut());
             for (let ci = 0; ci < guests.length; ci++) {
                 if (guests[ci].id !== npc.id) {
                     guests[ci].happy = Math.min(100, (guests[ci].happy ?? 0) + lift);
                 }
             }
+            const cut = lift < fullLift;
             setup.sleepMessages.addJob(lift
-                ? npc.name + ' spent the day at the church, lifting the spirits of those around <strong>+' + lift + ' happy to all guests</strong>.'
-                : npc.name + ' spent the day at the church, but did little to lift anyone\'s spirits.', 'church');
+                ? npc.name + ' spent the day at the church, lifting the spirits of those around <strong>+' + lift + ' happy to all guests</strong>'
+                    + (cut ? ', doing ' + setup.pronounceWhos(npc) + ' best despite the thin portions making that harder' : '') + '.'
+                : cut
+                    ? npc.name + ' spent the day at the church, but with portions this thin, nobody\'s spirits would lift.'
+                    : npc.name + ' spent the day at the church, but did little to lift anyone\'s spirits.', 'church');
         }
 
         // Librarian: keeps the library in order - everyone learns skills a bit faster (setup.library)
@@ -372,9 +383,12 @@ setup.sleep.processNpc = function(npc, opts) {
         // Hunter (guests only, bow required)
         if (job === 'hunter' && isGuest && !isSick && !privilegeExempt && setup.npcInventoryHas(npc, 'bow') &&
             !isSandStorm && (!isColdSnap || setup.npcInventoryHas(npc, 'coat_wolf'))) {
+            // Out with the other hunters: a drunk one may shoot her (setup.hunterMishap)
+            setup.hunterMishap.went(npc);
             let pct = 10;
             if (npc.strength > 50) pct += 25;
             else if (npc.strength > 20) pct += 10;
+            pct = setup.kitchenManage.huntChance(npc, pct);   // extra portions double it, weeks of rationing cut it
             let item = 'food';
             let count = window.randomInteger(2, 5);
             if (setup.percentageChance(20) || (setup.isFullMoon() && setup.percentageChance(40))) {
@@ -385,7 +399,11 @@ setup.sleep.processNpc = function(npc, opts) {
                 count = setup.eveningSchool.output(npc, setup.personality.output(npc, count));
                 if (tmp.totals) tmp.totals[item] = (tmp.totals[item] ?? 0) + count;
                 setup.cabinInventory.pickup(item, count);
-                setup.sleepMessages.addJob(npc.name + ' managed to get ' + count + ' ' + Item.get(item).name + ' while hunting.', 'hunter');
+                if (item === 'food') setup.kitchenManage.foodGathered(count);
+                const huntMsg = npc.name + ' managed to get ' + count + ' ' + Item.get(item).name + ' while hunting.';
+                setup.sleepMessages.addJob(huntMsg, 'hunter');
+                // Taken back if she's in a hunting accident tonight (setup.hunterMishap.resolve)
+                setup.hunterMishap.brought(npc, item, count, huntMsg);
             }
         }
 
@@ -421,9 +439,11 @@ setup.sleep.processNpc = function(npc, opts) {
             }
 
             let chanceNotHome = 10;
-            if (npc.strength >= 60) chanceNotHome -= 5;
-            else if (npc.strength >= 40) chanceNotHome -= 3;
-            else if (npc.strength >= 20) chanceNotHome -= 1;
+            const scavengeExtra = setup.kitchenManage.bonus(npc, 'scavengingStrength', 'scavenging');
+            const scavengeStrength = (npc.strength ?? 0) + scavengeExtra;
+            if (scavengeStrength >= 60) chanceNotHome -= 5;
+            else if (scavengeStrength >= 40) chanceNotHome -= 3;
+            else if (scavengeStrength >= 20) chanceNotHome -= 1;
             if ((npc.skills ?? []).includes('scavenger')) chanceNotHome -= 3;
             if (setup.npcInventoryHas(npc, 'knife')) chanceNotHome -= 1;
             if (setup.npcInventoryHas(npc, 'crossbow') || setup.npcInventoryHas(npc, 'bow')) chanceNotHome -= 1;
@@ -450,7 +470,7 @@ setup.sleep.processNpc = function(npc, opts) {
             }
 
             const missing = setup.percentageChance(chanceNotHome) && sv.scavengingDidntReturn === null && !sv.pregnancyHappening && setup.percentageChance(30);
-            if (missing && setup.fight.scavengerCapability(npc) >= 60 && setup.percentageChance(40)) {
+            if (missing && setup.fight.scavengerCapability(npc, scavengeExtra) >= 60 && setup.percentageChance(40)) {
                 // a capable scavenger who got held up out there finds their own way back, with a bigger haul
                 const lateItem  = randomScavengingItems[window.randomInteger(0, randomScavengingItems.length - 1)];
                 const lateCount = window.randomInteger(2, 4);
@@ -465,6 +485,7 @@ setup.sleep.processNpc = function(npc, opts) {
                 const randItem  = randomScavengingItems[window.randomInteger(0, randomScavengingItems.length - 1)];
                 let giveCount = 1;
                 if ((npc.skills ?? []).includes('scavenger') && setup.percentageChance(50)) giveCount++;
+                if (scavengeExtra > 0 && setup.percentageChance(setup.kitchenManage.EXTRA.scavengingItemChance)) giveCount++;
                 if ((npc.traits ?? []).includes('hoarder')) giveCount = Math.max(0, Math.floor(giveCount / 2));
                 const inventiveBonus = giveCount > 0 && setup.personality.has(npc, 'inventive');
                 if (inventiveBonus) giveCount++;

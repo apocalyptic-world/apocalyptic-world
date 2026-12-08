@@ -926,7 +926,10 @@ setup.suicideChance = function (person) {
   /** Second argument for pregnancy rolls where someone other than the MC is the father (clients, crowds, strangers). */
   setup.NOT_MC_FATHER = Object.freeze({ id: 'not_mc' });
 
-  setup.pregnancyChance = function (person, father) {
+  // options.procedure: Laura's artificial insemination (setup.labInsemination), which doesn't need her to have had sex
+  // and doesn't get the MC's fertility potion bonus
+  setup.pregnancyChance = function (person, father, options) {
+    var procedure = !!(options && options.procedure);
     // the MC is the father when none is given (or father is the MC object / 'mc'); the potion and Virile only work for him
     var mcFather = !father || father === 'mc' || father.id === 'mc';
     if (mcFather && setup.perks.rank('virile') && variables().player.fertilityMode === 'none') return false; /* Virile perk */
@@ -941,7 +944,7 @@ setup.suicideChance = function (person) {
     var age = setup.getAge(person);
     var breeder = (person.traits ?? []).includes('breeder');
 
-    if(typeof person.pregnancy !== 'undefined' || person.gender || person.virgin) {
+    if(typeof person.pregnancy !== 'undefined' || person.gender || (person.virgin && !procedure)) {
         return 0;
     }
 
@@ -967,7 +970,7 @@ setup.suicideChance = function (person) {
         chance = Math.min(100, chance*2);
     }
 
-    if(mcFather && setup.conditionHas('fertility')) {
+    if(mcFather && !procedure && setup.conditionHas('fertility')) {
         chance = Math.min(100, chance*2);
     }
 

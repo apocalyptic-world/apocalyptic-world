@@ -29,7 +29,7 @@ setup.eveningSchoolSocial = {
         SAME_CLASS: 11.45,
         AGE_BONUS: 1,            // up to x(1 + AGE_BONUS) at the same age...
         AGE_SPAN: 20,            // ...fading to x1 at AGE_SPAN years apart
-        FAMILY: 1.5,             // related or married
+        FAMILY: 1.5,             // family: blood, step, in-law or married (setup.family.getKin)
         INSTRUCTOR_PAIR: 5.88,
         SLAVE_PAIR: 2,
 
@@ -70,6 +70,10 @@ setup.eveningSchoolSocial = {
         COMPASSIONATE: 0.1,          // either side
         SLAVE_COMPASSIONATE: 0.08,   // slave X, compassionate Y (on top of the above)
         SADISTIC_TO_SLAVE: -0.2,     // sadistic non-slave Y, slave X who isn't a masochist
+        // Family can still fall out, and a family feud runs deeper: toward family on good terms the positive chance
+        // rises a little, on bad terms it falls, and a negative shift may grow by 1 (FAMILY_FEUD)
+        FAMILY_POSITIVE: 0.05,
+        FAMILY_NEGATIVE: 0.06,
 
         // Circles: X's friends' friends and enemies (X -> F >= FRIENDS, then F -> Y >= FRIENDS or <= RIVALS).
         // Each such F counts CIRCLE_FRIEND units, or CIRCLE_CLOSE if X is close friends with F; capped at CIRCLE_CAP.
@@ -93,6 +97,7 @@ setup.eveningSchoolSocial = {
         BIG_SHIFT: 0.898,          // chance the base size is 2 instead of 1
         RATIONAL_NULLIFY: 0.35,  // rational: chance a negative shift becomes 0
         COMPASSIONATE_FLIP: 0.3, // compassionate: chance a negative shift becomes +1
+        FAMILY_FEUD: 0.5,        // family already on bad terms: chance a negative shift grows by 1
         MAX_SHIFT: 4,
 
         // Milestones (announced once per tier)
@@ -180,8 +185,12 @@ setup.eveningSchoolSocial = {
             if (stats[other.id] < worst) { worst = stats[other.id]; p.nemesis = other.id; }
         }
         p.aloneInClass = !p.cls || !people.some(o => o.id !== p.id && o.cls === p.cls);
-        p.family = setup.family.getFamily(p.npc);
-        p.spouse = setup.npc.currentMarriage(p.npc)?.with ?? null;
+        p.kin = setup.family.getKin(p.npc);
+    },
+
+    /** Are x and y family (blood, step, in-law or married)? Asked from both sides, since each side's kin is found from her own records. */
+    _isKin: function (x, y) {
+        return !!(x.kin?.has(String(y.id)) || y.kin?.has(String(x.id)));
     },
 
     /** How strongly X's friends pull X toward Y: { ally, foe } units (friends of Y / enemies of Y among X's friends). */
@@ -213,7 +222,7 @@ setup.eveningSchoolSocial = {
         let context = 1;
         if (this._sameClass(a, b)) context *= T.SAME_CLASS;
         context *= 1 + T.AGE_BONUS * Math.max(0, 1 - Math.abs(a.age - b.age) / T.AGE_SPAN);
-        if (a.family.has(b.id) || a.spouse === b.id || b.spouse === a.id) context *= T.FAMILY;
+        if (this._isKin(a, b)) context *= T.FAMILY;
         if (a.role === 'instructor' && b.role === 'instructor') context *= T.INSTRUCTOR_PAIR;
         if (a.type === 'slave' && b.type === 'slave') context *= T.SLAVE_PAIR;
 
@@ -280,6 +289,7 @@ setup.eveningSchoolSocial = {
         if (typeof value !== 'undefined' && value !== 0) {
             const weight = T.MOMENTUM_FLOOR + (1 - T.MOMENTUM_FLOOR) * Math.min(1, Math.abs(value) / T.MOMENTUM_SPAN);
             pos += (value > 0 ? T.ALREADY_POSITIVE : -T.ALREADY_NEGATIVE) * weight;
+            if (this._isKin(x, y)) pos += value > 0 ? T.FAMILY_POSITIVE : -T.FAMILY_NEGATIVE;
         }
         if ((rb.last ?? {})[y.id] < 0) pos += T.LAST_WAS_NEGATIVE;
         if (this._has(x.npc, 'critical')) pos += T.CRITICAL;
@@ -312,6 +322,7 @@ setup.eveningSchoolSocial = {
 
         if (delta < 0 && this._has(x.npc, 'rational') && Math.random() < T.RATIONAL_NULLIFY) delta = 0;
         if (delta < 0 && this._has(x.npc, 'compassionate') && Math.random() < T.COMPASSIONATE_FLIP) delta = 1;
+        if (delta < 0 && (this._stats(x.npc).stats[y.id] ?? 0) < 0 && this._isKin(x, y) && Math.random() < T.FAMILY_FEUD) delta--;
         // Same class amplifies whatever is left, after every other rule
         if (delta !== 0 && this._sameClass(x, y)) delta += Math.sign(delta);
 

@@ -83,10 +83,26 @@
 						<</capture>>
 					<</for>>
 				<<elseif !_nbR.taken>>
-					<<link 'Take it'>>
-						<<run setup.noticeBoard.take(_nbId)>>
-						<<goto 'Notice board'>>
-					<</link>>
+					<<set _nbTpl = setup.noticeBoard.TEMPLATES[_nbR.key]>>
+					<<set _nbTakeLabel = _nbTpl.takeLabel ?? 'Take it'>>
+					<<if _nbTpl.takeMins && !hasTime(0, _nbTpl.takeMins)>>
+						<div class="link-internal" style="background: #ccc"><<=_nbTakeLabel>></div>
+						<<linkdesc>>
+							not enough time left today
+						<</linkdesc>>
+					<<else>>
+						<<link _nbTakeLabel>>
+							<<set _nbClickTpl = setup.noticeBoard.TEMPLATES[setup.noticeBoard.find(_nbId).key]>>
+							<<if _nbClickTpl.takePassage>>
+								<<if _nbClickTpl.takeMins>><<addmins _nbClickTpl.takeMins>><</if>>
+								<<set $nbScene = _nbId>>
+								<<goto _nbClickTpl.takePassage>>
+							<<else>>
+								<<run setup.noticeBoard.take(_nbId)>>
+								<<goto 'Notice board'>>
+							<</if>>
+						<</link>>
+					<</if>>
 					<<link 'Turn it down'>>
 						<<run setup.noticeBoard.turnDown(_nbId)>>
 						<<goto 'Notice board'>>
@@ -179,6 +195,94 @@
 	<br /><br />
 	<<link 'Back to the board'>>
 		<<run delete $noticeBoard.lastResult>>
+		<<goto 'Notice board'>>
+	<</link>>
+<</if>>
+
+
+:: Notice board - drawing [Place]
+/* Taking a feral guest's drawing: the player asks around the guest house to find out who drew it */
+<<set _nbTitle = setup.noticeBoard.hasTownHall() ? 'TOWN HALL' : 'NOTICE BOARD'>>
+<h1 class="ptitle"><<=_nbTitle>></h1>
+<br />
+<<set _nbReq = setup.noticeBoard.find($nbScene)>>
+<<set _nbArtist = _nbReq ? setup.noticeBoard.guest(_nbReq.giverId) : null>>
+<<if !_nbArtist>>
+	<<unset $nbScene>>
+	<<goto 'Notice board'>>
+<<else>>
+	<<if !_nbReq.taken>><<run setup.noticeBoard.take(_nbReq.id)>><</if>>
+	<<set _nbPlay = !!_nbReq.data.play>>
+	<<set _nbItemName = setup.noticeBoard.drawnName(_nbReq)>>
+	<<set _nbName = _nbArtist.name>>
+	<<set _dHe = setup.pronounceWhat(_nbArtist), _dHis = setup.pronounceWhos(_nbArtist), _dHim = setup.pronounceWho(_nbArtist)>>
+	<<set _nbWitness = setup.noticeBoard.rand(setup.noticeBoard.adultGuests().filter(g => g.id !== _nbArtist.id))>>
+	<<set _nbImg = setup.noticeBoard.CATS.wish.img>>
+	<center>
+		<<image _nbImg sfw>>
+	</center>
+	<br />
+	You took the drawing down and looked at it properly. The paper was a torn scrap of packing box, the lines thick and smudged, pressed in so hard the charcoal had cut through in places.
+	<br /><br />
+	<em><<=setup.noticeBoard.drawingOf(_nbReq)>></em>
+	<br /><br />
+	There was no name and no words.
+	<<if _nbWitness>>
+		You asked around the lane and the guest house.
+		<br /><br />
+		<<sayNpc _nbWitness>>
+			Oh, that's <<=_nbName>>'s, isn't it? <<=ucfirst(_dHe)>> stood in front of the board most of yesterday, watching everybody pin their notes up. Every time someone came back with what they'd asked for, <<=_dHe>> followed them with <<=_dHis>> eyes.
+		<</sayNpc>>
+		<br />
+		<<sayNpc _nbWitness>>
+			Later I saw <<=_dHim>> at the cookfire with a burnt stick and a scrap of cardboard. I thought <<=_dHe>> was just playing.
+		<</sayNpc>>
+		<br />
+	<<else>>
+		There was nobody to ask, but you didn't need to. Only one person in the guest house had black fingertips that morning, and a burnt stick from the cookfire tucked behind one ear.
+		<br /><br />
+	<</if>>
+	It made sense. <<=_nbName>> never said a word, but <<=_dHe>> understood a lot more than people gave <<=_dHim>> credit for. <<=ucfirst(_dHe)>> had seen that notes got answers, and <<=_dHe>> had made one of <<=_dHis>> own.
+	<br /><br />
+	You found <<=_dHim>> sitting on the step of the guest house, pretending very hard not to watch you.
+	<br /><br />
+	<<if _nbPlay>>
+		/* A playmate drawing: the same scene link as on the board */
+		<<set _nbTpl = setup.noticeBoard.TEMPLATES[_nbReq.key]>>
+		<<set _nbCheck = setup.noticeBoard.sceneCheck(_nbReq)>>
+		<<set _nbSceneLabel = setup.noticeBoard.fillText(_nbTpl.label, _nbReq)>>
+		<<if _nbCheck.ok>>
+			<<link _nbSceneLabel>>
+				<<set _nbClickTpl = setup.noticeBoard.TEMPLATES[setup.noticeBoard.find($nbScene).key]>>
+				<<addhours _nbClickTpl.hours>>
+				<<energy `-_nbClickTpl.energy`>>
+				<<run setup.noticeBoard.doScene($nbScene)>>
+				<<unset $nbScene>>
+				<<goto 'Notice board - result'>>
+			<</link>>
+		<<else>>
+			<div class="link-internal" style="background: #ccc"><<=_nbSceneLabel>></div>
+			<<linkdesc>>
+				<<=_nbCheck.why>> (due in <<=setup.noticeBoard.daysLeft(_nbReq)>> days)
+			<</linkdesc>>
+		<</if>>
+	<<else>>
+		<<set _nbGiveLabel = 'Give ' + _dHim + ' the ' + _nbItemName>>
+		<<if setup.noticeBoard.hasNeed(_nbReq.need)>>
+			<<link _nbGiveLabel>>
+				<<run setup.noticeBoard.give($nbScene)>>
+				<<unset $nbScene>>
+				<<goto 'Notice board - result'>>
+			<</link>>
+		<<else>>
+			<div class="link-internal" style="background: #ccc"><<=_nbGiveLabel>></div>
+			<<linkdesc>>
+				you don't have one yet (due in <<=setup.noticeBoard.daysLeft(_nbReq)>> days)
+			<</linkdesc>>
+		<</if>>
+	<</if>>
+	<<link 'Not now'>>
+		<<unset $nbScene>>
 		<<goto 'Notice board'>>
 	<</link>>
 <</if>>

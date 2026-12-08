@@ -8,7 +8,8 @@
     <<if typeof $fightCage.enemies[_fighterI] === 'undefined'>>
         <<continue>>
     <</if>>
-    <<set _fightResult = setup.fight.simulateFight(_fighter, $fightCage.enemies[_fighterI])>>
+    /* Companions on extra portions from the kitchen fight stronger, and weaker after weeks of rationing (setup.kitchenManage); a copy, so her strength is untouched */
+    <<set _fightResult = setup.fight.simulateFight(Object.assign({}, _fighter, { strength: Math.max(0, (_fighter.strength ?? 0) + setup.kitchenManage.combatStrength(_fighter)) }), $fightCage.enemies[_fighterI])>>
     <<set _img = 'places/cage_fight/npc_' + _fightResult.imageType + '.jpg'>>
     <div class="npc-fight-result">
         <center>

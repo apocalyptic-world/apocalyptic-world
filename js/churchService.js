@@ -11,6 +11,18 @@ setup.churchService = {
         love: 'Like sex, based on love',
         power: 'Like sex, based on power'
     },
+    /* The short tag shown next to a nun's name in the church once she has a focus */
+    FOCUS_TAGS: {
+        kind: { label: 'Holy kindness', color: '#d4a017' },
+        love: { label: 'Sacred love', color: '#e8657f' },
+        power: { label: 'Divine power', color: '#a066d6' }
+    },
+
+    /** The colored "(Holy kindness)" tag for a nun with a focus, or '' if she hasn't been given one */
+    focusTag: function (npc) {
+        const tag = this.hasFocus(npc) ? this.FOCUS_TAGS[npc.churchService.divineFocus] : null;
+        return tag ? '<span style="color: ' + tag.color + '; font-weight: bold;">(' + tag.label + ')</span>' : '';
+    },
 
     nuns: function () {
         return (variables().guests ?? []).filter(npc => npc.assignedTo === 'church');
