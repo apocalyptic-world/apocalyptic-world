@@ -256,12 +256,13 @@ setup.nurseryOvernight = {
         ]
     },
 
-    /** Percent chance of burning out: behavior risk scaled by the staffing load, less what a good mood can absorb */
+    /** Percent chance of burning out: behavior risk scaled by the staffing load, less what a good mood and extra portions from the kitchen can absorb */
     burnoutChance: function (npc, care, kidCount, staff) {
         const behaviorRisk = (100 - care.behavior) / 4;
         const load = Math.min(kidCount, 100) / (staff * 25);
         const cushion = ((npc.happy ?? 0) + 100) / 8;
-        return Math.clamp(Math.round(behaviorRisk * load - cushion), 1, 99);
+        const fed = setup.kitchenManage.bonus(npc, 'caretakerBurnoutCut', 'caretaker');
+        return Math.clamp(Math.round(behaviorRisk * load - cushion - fed), 1, 99);
     },
 
     /** Most children one impact can reach tonight */

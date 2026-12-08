@@ -1,0 +1,34 @@
+:: Laura - insemination give [bg-lab]
+<h1 class="ptitle">LAB</h1>
+<br /><br />
+/* Pick the girl for Laura's insemination (setup.labInsemination.candidates); the procedure is 'Laura - insemination' */
+<<laura>>
+    One of your samples, then. Who is it for?
+<</laura>>
+<br />
+Samples: <strong><<=$characters.laura.quests.productionSamples ?? 0>></strong>
+<br /><br />
+<table id="slaves" class="npc-list">
+    <<for _liEntry range setup.labInsemination.candidates()>>
+        <<capture _liEntry>>
+            <<set _genderClass = 'gender-' + setup.genderClass(_liEntry.npc)>>
+            <tr class="item">
+                <td style="min-width:25%">
+                    <span @class="_genderClass">
+                        <<link `setup.displayName(_liEntry.npc)`>>
+                            <<set $labInseminationId = _liEntry.npc.id>>
+                            <<goto 'Laura - insemination'>>
+                        <</link>>
+                    </span>
+                </td>
+                <td>
+                    <<npcListView _liEntry.npc _liEntry.index _liEntry.type>>
+                </td>
+            </tr>
+        <</capture>>
+    <</for>>
+</table>
+<br />
+<<link 'Leave'>>
+    <<goto 'Laura - lab talk'>>
+<</link>>

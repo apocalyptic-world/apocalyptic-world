@@ -1,18 +1,20 @@
 :: Widget - church encounters [widget]
 
 /*
- * <<ceSexLink label kind npcs [changes] [place] [back]>>: link that starts the MC's scene with npcs.
+ * <<ceSexLink label kind npcs [changes] [place] [back] [submits]>>: link that starts the MC's scene with npcs.
  * kind is 'solo', 'threesome' or 'foursome'; for a threesome, npcs in the order setup.churchEncounters.threesome() gave them.
  * changes, optional: [{ npc, stat, low, high }] or { npc, other, low, high } (setup.churchEncounters.applyChanges), made when the
  * link is picked and listed under it, since the scene follows at once.
  * place, optional: 'bedroom' (the default), 'church' or 'basement'. back, optional: where the player ends up, 'Guest house' by default.
+ * submits, optional: true when the first of npcs goes in as an act of submission, so each action adds Submission +1 ($sexSubGain).
  */
 <<widget ceSexLink>>
-	<<set _ceGo = { label: _args[0], kind: _args[1], npcs: _args[2], changes: _args[3] ?? [], place: _args[4] ?? 'bedroom', back: _args[5] ?? 'Guest house' }>>
+	<<set _ceGo = { label: _args[0], kind: _args[1], npcs: _args[2], changes: _args[3] ?? [], place: _args[4] ?? 'bedroom', back: _args[5] ?? 'Guest house', submits: _args[6] ?? false }>>
 	<<capture _ceGo>>
 		<<link _ceGo.label>>
 			<<run setup.churchEncounters.applyChanges(_ceGo.changes)>>
 			<<run setup.churchEncounters.prepareMc(_ceGo.npcs, _ceGo.place, _ceGo.back)>>
+			<<if _ceGo.submits>><<set $sexSubGain = _ceGo.npcs[0].id>><</if>>
 			<<if _ceGo.kind === 'foursome'>>
 				<<foursome $tmpGirl $tmpGirl2 $tmpGirl3>>
 			<<elseif _ceGo.kind === 'threesome'>>

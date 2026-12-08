@@ -108,6 +108,94 @@ setup.noticeBoard = {
             && (!who || (who === 'men') === [1, 3].includes(g.gender ?? 0)));
     },
 
+    /** Adult feral guests: they can't write, but they can draw */
+    feralGuests: function () {
+        return (variables().guests ?? []).filter(g => setup.getAge(g) >= 18 && (g.traits ?? []).includes('feral'));
+    },
+
+    /*
+     * What a feral guest might draw on the board: the drawing on the card, and what happens when it's handed over.
+     * %G% %They% %them% %their% as in fillText.
+     */
+    DRAWINGS: {
+        plush: {
+            drawing: 'A crooked stick figure holding something up over its head in both hands: a lumpy round animal with two ears, little lines around it like it is shining.',
+            done: 'You set the plush down in front of %G%. %They% touched it with one finger, then snatched it up, turned it over and sniffed it, and finally clutched it to %their% chest. %They% looked at the drawing in your hand, then back at the plush, and made a small, proud sound, as if to say: it worked.'
+        },
+        flower: {
+            drawing: 'A crooked stick figure holding a stalk with a big round head and petals scribbled all around it, sniffing it with an enormous nose.',
+            done: 'You held out the flower. %G% buried %their% whole face in it and breathed in until %their% shoulders rose, then tucked it behind one ear, crooked, and went around the guest house making sure everybody saw it.'
+        },
+        necklace_cheap: {
+            drawing: 'A crooked stick figure with a loop of little circles around its neck. Every circle is scribbled over hard, with lines coming off it like sparkles.',
+            done: 'You let the necklace dangle from your fingers. %G% followed it with %their% eyes like a cat, then let you put it over %their% head. %They% spent the rest of the day turning in the light to watch it flash, and growled at anyone who came too close to it.'
+        },
+        soda: {
+            drawing: 'A crooked stick figure holding a can, with dozens of small circles rising out of it like bubbles, and a smile so big it goes off the edge of its face.',
+            done: 'You cracked the can open and handed it over. %G% jumped at the hiss, then sniffed it, took a sip, and sneezed at the bubbles. %They% drank the rest in one go and let out a burp that echoed off the guest house wall, looking very pleased with %themself%.'
+        }
+    },
+
+    /* What a feral guest might draw when what they want is someone to play with */
+    PLAYS: {
+        ball: {
+            drawing: 'A crooked stick figure kicking a lopsided ball. Beside it stands a taller stick figure with its arms held out, as if waiting to catch it.',
+            done: 'You spent the hour in the yard with %G%, rolling a ball made of rags back and forth in the dirt. At first %they% only watched your hands. Then %they% pounced on the ball, then on you, and soon %they% was laughing, a rough and rusty sound, with grass in %their% hair. When you stood to go %they% caught your sleeve and pressed %their% forehead against your arm for a moment.'
+        },
+        chase: {
+            drawing: 'Two stick figures running, one tall and one small, with fast lines streaming out behind them. The small one is looking back over its shoulder, and its mouth is a big open circle.',
+            done: 'The moment you stepped into the yard, %G% bolted. %They% let you get close, close enough to touch, then twisted away at the last second, over the woodpile, under the washing line, around the well and back again. When you finally caught %them% by the waist, %they% went limp in your arms, panting and grinning, and then wriggled free and ran again. By the end of the hour you were both flat on your backs in the grass, too out of breath to move.'
+        },
+        wrestle: {
+            drawing: 'Two stick figures in a tangle on the ground, arms and legs everywhere, impossible to tell whose are whose. Both of them are smiling.',
+            done: '%G% circled you in the grass on all fours, then launched. You went down in a heap, and for the next hour the two of you rolled and grappled through the yard. %They% fought dirty, with knees and elbows and little warning nips that never quite broke the skin, and every time %they% pinned you %they% sat on your chest and made a low, satisfied rumble. When you finally pinned %them% back, %they% bared %their% throat and lay still, looking enormously pleased with %themself%.'
+        },
+        hide: {
+            drawing: 'A small stick figure peeking out from behind a scribbled bush, only its eyes and the top of its head showing. A taller stick figure stands nearby, looking the wrong way.',
+            done: 'You covered your eyes and counted, and when you looked up %G% was gone. You found %them% in the rafters of the shed, then curled up in the woodpile, then flat in the long grass ten feet from where you stood, so still you nearly stepped on %them%. Every time you found %them% %they% sprang out with a delighted shriek, and every time it was %their% turn to look, %they% found you in seconds by smell alone.'
+        },
+        tug: {
+            drawing: 'Two stick figures pulling on either end of a long stick, leaning back, their feet dug into the ground. One of them has its teeth bared in a grin.',
+            done: '%G% brought you a knotted length of rope and dropped it at your feet, then grabbed the other end and pulled. %They% was stronger than %they% looked. The two of you dragged each other back and forth across the yard, %them% growling through %their% teeth around the rope, until you let go on purpose and %they% tumbled backwards into the dirt. %They% came straight back and dropped the rope at your feet again.'
+        }
+    },
+
+    /* What a feral guest might draw when they want something to eat: cost is the item it takes, name what it's called */
+    TREATS: {
+        candy: {
+            cost: 'candy', name: 'candy',
+            drawing: 'A crooked stick figure with its mouth open very wide, and above it a small square twisted at both ends, like a wrapped sweet. There are drool lines.',
+            done: 'You held out the candy. %G% sniffed it through the wrapper, tore it open with %their% teeth and had it in %their% mouth before the paper hit the ground. %Their% eyes went wide, then half closed, and %they% sat right down where %they% stood to make it last.'
+        },
+        fruit: {
+            cost: 'food', name: 'fruit',
+            drawing: 'A crooked stick figure holding up a round fruit with a stem and a single leaf, coloured in hard. A big bite is missing from one side, and little drops are flying off it.',
+            done: 'You found an apple in the stores and held it out. %G% took it in both hands, sniffed it all over, and bit into it so hard the juice ran down %their% chin. %They% ate the whole thing, core and seeds and all, then licked %their% fingers one at a time and looked at your hands to see if there was another.'
+        },
+        meat: {
+            cost: 'food', name: 'meat',
+            drawing: 'A crooked stick figure gripping a haunch of meat nearly as big as itself, a knob of bone sticking out of one end. Wavy lines rise off it like steam, and the figure\'s teeth are drawn as a row of sharp points.',
+            done: 'You brought a smoked haunch out of the stores. %G% went very still, nostrils working, then took it from you with %their% teeth before %their% hands. %They% carried it off to a corner of the yard, crouched over it with %their% back to everyone, and gnawed it down to the bone. Later you found the bone by your door, licked clean, like a gift.'
+        },
+        peaches: {
+            cost: 'food', name: 'canned peaches',
+            drawing: 'A crooked stick figure hugging a can to its chest. On the side of the can is a little label drawn with great care: two round fruits with a crease down the middle and a leaf on top, like peaches.',
+            done: 'You held up a can of peaches. %G% stared at it, then at the drawing, then at the can again, and made a high, excited chirp. %They% watched you work the opener around the rim without blinking. %They% drank the syrup first, tipping the can until it ran down %their% neck, then fished the peaches out with %their% fingers one slice at a time.'
+        }
+    },
+
+    /** The drawing on a feral guest's note, whether they want an item, a treat or a playmate */
+    drawingOf: function (req) {
+        const d = req.data ?? {};
+        return (d.play ? this.PLAYS[d.play] : d.treat ? this.TREATS[d.treat] : this.DRAWINGS[d.item])?.drawing ?? '';
+    },
+
+    /** What a feral guest's drawing asks for, by name ('' for a playmate) */
+    drawnName: function (req) {
+        const d = req.data ?? {};
+        return d.treat ? (this.TREATS[d.treat]?.name ?? '') : d.item ? this.itemName(d.item).toLowerCase() : '';
+    },
+
     /** A man from the guest house for a helping-hand note */
     pickHelper: function () {
         const g = this.rand(this.adultGuests('men').filter(g => !this.busy(g.id) && typeof g.rest === 'undefined' && typeof g.sick === 'undefined'));
@@ -174,6 +262,53 @@ setup.noticeBoard = {
                 note: 'If anyone finds something like this out there - ' + nb.itemName(d.item).toLowerCase() + ' - I would be very, very grateful.', need: { [d.item]: 1 }, deadline: 3 }),
             reward: { rel: 5, happy: 8, rep: 2 },
             done: 'You gave %G% the %ITEM%. %They% held on to it with both hands and smiled like it was the first good day in a month.'
+        },
+        /* A feral guest can't write a note, so they pin up a drawing. The card doesn't say who drew it: taking it
+           means asking around ('Notice board - drawing'), and the giver's name shows from then on. */
+        drawing: {
+            cat: 'wish', weight: 3, mode: 'give', anonymous: true,
+            takeLabel: 'Ask around about the drawing (30 minutes)', takePassage: 'Notice board - drawing', takeMins: 30,
+            pick: nb => {
+                const g = nb.rand(nb.feralGuests().filter(g => !nb.busy(g.id)));
+                if (!g) return null;
+                const items = Object.keys(nb.DRAWINGS).filter(i => nb.itemExists(i));
+                const liked = items.filter(i => (g.likes ?? []).includes(i));
+                const item = nb.rand(liked.length ? liked : items);
+                return item ? { giver: g, item: item } : null;
+            },
+            build: (nb, d) => ({ title: 'A drawing on the board', note: '(No words. ' + nb.DRAWINGS[d.item].drawing + ')', need: { [d.item]: 1 }, deadline: 4 }),
+            reward: { rel: 6, happy: 10, rep: 2 },
+            done: (nb, req) => nb.DRAWINGS[req.data.item]?.done ?? 'You gave %G% the %ITEM%, and %they% would not let go of it for the rest of the day.'
+        },
+        /* The same, but the drawing shows the feral with a treat: candy costs a candy, anything else a food ration */
+        drawtreat: {
+            cat: 'wish', weight: 2, mode: 'give', anonymous: true,
+            takeLabel: 'Ask around about the drawing (30 minutes)', takePassage: 'Notice board - drawing', takeMins: 30,
+            pick: nb => {
+                const g = nb.rand(nb.feralGuests().filter(g => !nb.busy(g.id)));
+                if (!g) return null;
+                const treats = Object.keys(nb.TREATS).filter(t => nb.itemExists(nb.TREATS[t].cost));
+                const liked = treats.filter(t => (g.likes ?? []).includes(nb.TREATS[t].cost));
+                const treat = nb.rand(liked.length && window.randomInteger(0, 1) ? liked : treats);
+                return treat ? { giver: g, treat: treat } : null;
+            },
+            build: (nb, d) => ({ title: 'A drawing on the board', note: '(No words. ' + nb.TREATS[d.treat].drawing + ')', need: { [nb.TREATS[d.treat].cost]: 1 }, deadline: 4 }),
+            reward: { rel: 6, happy: 10, rep: 2 },
+            done: (nb, req) => nb.TREATS[req.data.treat]?.done ?? 'You gave %G% something to eat, and %they% wolfed it down in seconds.'
+        },
+        /* The same, but the drawing shows the feral at play: what they want is an hour of the player's time */
+        drawplay: {
+            cat: 'wish', weight: 2, mode: 'scene', anonymous: true,
+            takeLabel: 'Ask around about the drawing (30 minutes)', takePassage: 'Notice board - drawing', takeMins: 30,
+            label: 'Play with %them% (1 hour, 20 energy)', hours: 1, energy: 20,
+            when: () => timeBetween('08:00', '20:00'), whenText: 'daytime (08:00 - 20:00)',
+            pick: nb => {
+                const g = nb.rand(nb.feralGuests().filter(g => !nb.busy(g.id)));
+                return g ? { giver: g, play: nb.rand(Object.keys(nb.PLAYS)) } : null;
+            },
+            build: (nb, d) => ({ title: 'A drawing on the board', note: '(No words. ' + nb.PLAYS[d.play].drawing + ')', deadline: 4 }),
+            reward: { rel: 8, happy: 12, rep: 2 },
+            done: (nb, req) => nb.PLAYS[req.data.play]?.done ?? 'You spent the hour playing in the yard with %G%, and %they% did not want it to end.'
         },
         clothes: {
             cat: 'wish', weight: 3, mode: 'give',
@@ -485,6 +620,8 @@ setup.noticeBoard = {
         if (d.a) { req.giverId = d.a.id; req.giverName = d.a.name; req.giverGender = d.a.gender ?? 0; req.otherId = d.b.id; req.otherName = d.b.name; }
         if (d.settlement) { req.settlementId = d.settlement.id; req.settlementName = d.settlement.name; }
         if (d.item) req.data.item = d.item;
+        if (d.play) req.data.play = d.play;
+        if (d.treat) req.data.treat = d.treat;
         return req;
     },
 
@@ -622,7 +759,8 @@ setup.noticeBoard = {
         if (tpl.act && g) tpl.act(this, req, g);
         const rewardText = this.applyReward(req, tpl.reward ?? {});
         const extra = this.complete(req, true);
-        this.setResult(req, this.fillText(tpl.done, req), rewardText, extra, tpl.img);
+        const done = typeof tpl.done === 'function' ? tpl.done(this, req) : tpl.done;
+        this.setResult(req, this.fillText(done, req), rewardText, extra, tpl.img);
     },
 
     /** Do a 'scene' note (time/energy/caps paid by the passage link) */
@@ -632,7 +770,7 @@ setup.noticeBoard = {
         const g = req.giverId ? this.guest(req.giverId) : null;
         if (tpl.caps) variables().player.money -= tpl.caps;
         if (tpl.act && g) tpl.act(this, req, g);
-        let text = this.fillText(tpl.done, req), reward = tpl.reward ?? {}, ok = true, img = tpl.img;
+        let text = this.fillText(typeof tpl.done === 'function' ? tpl.done(this, req) : tpl.done, req), reward = tpl.reward ?? {}, ok = true, img = tpl.img;
         if (tpl.resolve) {
             const r = tpl.resolve(this, req);
             text = this.fillText(r.text, req);
@@ -823,6 +961,7 @@ setup.noticeBoard = {
     /** Who pinned it */
     signature: function (req) {
         if (req.cat === 'dispute') return 'reported by the guest house';
+        if (this.TEMPLATES[req.key]?.anonymous) return req.taken ? 'no name, but it was ' + req.giverName : 'no name, just a drawing';
         if (req.giverName) return req.giverName;
         if (req.settlementName) return req.settlementName;
         if (req.cat === 'settler') return 'the settlers';

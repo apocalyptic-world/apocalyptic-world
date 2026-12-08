@@ -1,8 +1,9 @@
 :: Widget slaves [widget] {"position":"251,632","size":"100,100"}
 <<widget slaveValue>>
 	<<set _age = setup.getAge($args[0])>>
+	/* A slave companion on extra portions from the kitchen looks her healthiest (setup.kitchenManage.marketBeauty) */
 	<<set _slaveValue =
-		(($args[0].beauty ?? 0) / 2) +
+		((($args[0].beauty ?? 0) + setup.kitchenManage.marketBeauty($args[0])) / 2) +
 		(($args[0].sub ?? 0) / 5) +
 		((100 - _age) / 5)
 	>>

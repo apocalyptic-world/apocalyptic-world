@@ -72,7 +72,7 @@
 		<</if>>
 	<</for>>
 	<<for _lmS range _leaderMothers>>
-		<<set _childmothersTexts.push(setup.player.npcRelationText2(Object.assign({}, _lmS.leader, { placeLabel: _lmS.name })))>>
+		<<set _childmothersTexts.push(setup.player.npcRelationText2(Object.assign({}, _lmS.leader, { placeLabel: (_lmS.leader.title ? _lmS.leader.title + ' of ' : '') + _lmS.name })))>>
 		<<set _motherCount++>>
 	<</for>>
 	<<if _childmothersTexts.length>>
@@ -138,7 +138,7 @@
 		<</if>>
 	<</for>>
 	<<for _lpS range setup.settlements.getAll().filter(s => !s.destroyed && s.leader && typeof s.leader.pregnancy !== 'undefined' && s.leader.pregnancy_father === 'mc')>>
-		<<set _pregTexts.push(setup.player.npcRelationText2(Object.assign({}, _lpS.leader, { placeLabel: _lpS.name }), false))>>
+		<<set _pregTexts.push(setup.player.npcRelationText2(Object.assign({}, _lpS.leader, { placeLabel: (_lpS.leader.title ? _lpS.leader.title + ' of ' : '') + _lpS.name }), false))>>
 		<<set _pregCount++>>
 	<</for>>
 	<<if _pregTexts.length>>

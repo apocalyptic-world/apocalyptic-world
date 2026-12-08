@@ -100,9 +100,9 @@ setup.fight = {
        * strength (up to 40), endurance (up to 15), scavenger skill (15), knife (5), sword (10),
        * bow or crossbow (10), body armor (15). Scavenging uses it for the "didn't come home" odds and outcomes.
        */
-      scavengerCapability: function(npc) {
+      scavengerCapability: function(npc, strengthBonus = 0) {
         const has = item => setup.npcInventoryHas(npc, item);
-        let score = Math.min(40, Math.round((npc.strength ?? 0) * 0.4));
+        let score = Math.min(40, Math.round(((npc.strength ?? 0) + strengthBonus) * 0.4));
         score += Math.min(15, Math.round((npc.endurance ?? 0) * 0.3));
         if ((npc.skills ?? []).includes('scavenger')) score += 15;
         if (has('knife')) score += 5;

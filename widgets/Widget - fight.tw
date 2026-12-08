@@ -198,7 +198,8 @@
 			<<set _allyHasSword = setup.npcInventoryHas($fight.allies[_i], 'sword')>>
 			<<set _allyHasCrossbow = setup.npcInventoryHas($fight.allies[_i], 'crossbow') && setup.npcInventoryHas($fight.allies[_i], 'arrow')>>
 			<<set _randomEnemyKey = Math.floor(Math.random() * $fight.enemies.length)>>
-			<<set _allyStrength = Math.round(($fight.allies[_i].strength ?? 5) / 3, 0)>>
+			/* Guards and companions on extra portions from the kitchen hit harder, and weaker after weeks of rationing (setup.kitchenManage) */
+			<<set _allyStrength = Math.round(Math.max(0, ($fight.allies[_i].strength ?? 5) + setup.kitchenManage.combatStrength($fight.allies[_i])) / 3, 0)>>
 			<<if setup.night.isDark()>>
 				<<set _allyStrength = Math.max(1, Math.round(_allyStrength * setup.night.DARK_DAMAGE))>>
 			<</if>>
@@ -415,7 +416,7 @@
 		<<if _isPlayerTarget>>
 			<<set $fight.hp -= _enemyStrength>>
 		<<else>>
-			<<set _allyEndurance = $fight.allies[_randomEnemyTarget].endurance ?? 0>>
+			<<set _allyEndurance = ($fight.allies[_randomEnemyTarget].endurance ?? 0) + setup.kitchenManage.combatEndurance($fight.allies[_randomEnemyTarget])>>
 			<<if _allyEndurance > 0>>
 				<<set _enemyStrength = Math.max(_enemyStrength - Math.round(_allyEndurance / 10), 1)>>
 			<</if>>

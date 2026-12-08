@@ -139,10 +139,10 @@ The strokes come slow and measured, across the back of <<=_gHis>> arms and shoul
 	<</link>>
 	<<if _hasBasement>>
 		<<set _punishChanges = [{ npc: _guest, stat: 'sub', low: 3, high: 5 }, { npc: _guest, stat: 'happy', low: _masochist ? 3 : -5, high: _masochist ? 5 : -3 }]>>
-		<<set _punishLabel = _masochist ? 'Give ' + _gHim + ' what ' + _gHe + ' is asking for, in the basement' : 'Take ' + _gHim + ' down to the basement for a harsher lesson'>>
+		<<set _punishLabel = _masochist ? 'Give ' + _gHim + ' what ' + _gHe + ' is asking for, in the basement' : 'Take ' + _gHim + ' down to the basement to punish ' + _gHim + ' yourself'>>
 		<<cePunishLink _punishLabel _guest _punishChanges 'Youth district'>>
 		<<if _offersPenance>>
-			<<set _penanceLabel = 'Take ' + _gHim + ' down to the basement for a real lesson in penitence'>>
+			<<set _penanceLabel = 'Take ' + _gHim + ' down to the basement to show just how penitent ' + _gHe + ' really is'>>
 			<<link _penanceLabel>>
 				<<replace '#ce_choices'>>
 					<<=_nunName>> sets <<=_tool>> aside and unbolts the pillory, and leads <<=_gName>> over to you by the wrist.
@@ -166,7 +166,8 @@ The strokes come slow and measured, across the back of <<=_gHis>> arms and shoul
 					<<if _blocked>>
 						<div class="link-internal" style="background: #ccc">Continue (<<=_blocked>>)</div>
 					<<else>>
-						<<ceSexLink 'Continue' 'solo' _justGuest _penanceChanges 'basement' 'Youth district'>>
+						/* She goes down as penance: each action adds submission */
+						<<ceSexLink 'Continue' 'solo' _justGuest _penanceChanges 'basement' 'Youth district' true>>
 					<</if>>
 					[[Think better of it|Youth district]]
 				<</replace>>

@@ -275,6 +275,7 @@ It takes a second to land. Then <<=_hisOrHer>> shoulders come down and <<=_heOrS
 				<<run _help.markHelped(_carer)>>
 				<<run _help.consume(_toyNeeds)>>
 				<<addmins 60>>
+				<<xp 5 'nursery'>>
 				<<set _smarts = _help.intBonus()>>
 				<<set _isMechanic = (_carer.skills ?? []).includes('mechanic')>>
 				<<set _isInventive = setup.personality.has(_carer, 'inventive')>>
@@ -318,6 +319,7 @@ It takes a second to land. Then <<=_hisOrHer>> shoulders come down and <<=_heOrS
 				<<run _help.markHelped(_carer)>>
 				<<run _help.consume(_snackNeeds)>>
 				<<addmins 60>>
+				<<xp 5 'nursery'>>
 				<<set _smarts = _help.intBonus()>>
 				<<set _isCook = (_carer.skills ?? []).includes('cook')>>
 				<<set _made = random(5, 10) + _smarts + (_isCook ? 5 : 0)>>
@@ -429,6 +431,7 @@ Who would you like to sit down with for <strong><<=_tutorSubject>></strong>? You
 	<<else>>
 		<<run _help.markHelped(_carer)>>
 		<<addmins 60>>
+		<<xp 5 'tutoring'>>
 		<<set _teacherHelp = _extra.teacherHelp(_carer, _tutorSubject)>>
 		<<set _gained = _extra.tutor(_chosen, _tutorSubject, _useBook, _carer)>>
 		<<set _dBehavior = _help.change(_care, 'behavior', 3, 5)>>

@@ -304,8 +304,8 @@
 						</table>
 					</div>
 				<</if>>
-				<<if setup.sexActs.hasAny($tmpGirl)>>
-					/* every metric above 0: acts with the MC and with anyone else (js/sexActs.js) */
+				<<if setup.sexActs.hasAny($tmpGirl) || setup.biCurious.rows($tmpGirl).length>>
+					/* every metric above 0: acts with the MC and with anyone else (js/sexActs.js), and bicurious points (js/npc/biCurious.js) */
 					<div id="npc-sex-metrics">
 						<<linkreplace 'Sex history'>>
 							<<set _sexMetrics = setup.sexActs.metricsTable($tmpGirl)>>
@@ -323,6 +323,13 @@
 										<</for>>
 									<</if>>
 								<</for>>
+								<<set _biCuriousRows = setup.biCurious.rows($tmpGirl)>>
+								<<if _biCuriousRows.length>>
+									<tr class="npc-sex-metrics-group"><th colspan="3">Bicurious</th></tr>
+									<<for _biCuriousRow range _biCuriousRows>>
+										<tr><td><<= _biCuriousRow.label>></td><td colspan="2"><<= _biCuriousRow.value>><<if _biCuriousRow.likes>> · <strong>Now likes</strong><</if>></td></tr>
+									<</for>>
+								<</if>>
 							</table>
 						<</linkreplace>>
 					</div>
@@ -331,12 +338,12 @@
 			<<set _standing = setup.relationshipBetween.standingWith($tmpGirl)>><<if _standing.length>>
 				<div id="npc-guest-relationships">
 					<h4 style="display:block; margin-bottom: 0px;">Relationships in the household</h4>
-					<<for _standingType range ['guest', 'slave']>>
+					<<for _standingType range ['guest', 'slave', 'warrior']>>
 						<<set _standingOfType = _standing.filter(e => e.type === _standingType)>>
 						<<if _standingOfType.length>>
-							<div class="guest-standing-type"><strong><<=_standingType === 'guest' ? 'Guests' : 'Slaves'>></strong></div>
-							<<for _standingTier range [2, 1, -1, -2]>>
-								<<set _standingGroup = _standingOfType.filter(e => e.tier === _standingTier)>>
+							<div class="guest-standing-type"><strong><<=({ guest: 'Guests', slave: 'Slaves', warrior: "Warriors (at Octavia's camp)" })[_standingType]>></strong></div>
+							<<for _standingTier range setup.relationshipBetween.GROUP_ORDER>>
+								<<set _standingGroup = _standingOfType.filter(e => e.group === _standingTier)>>
 								<<if _standingGroup.length>>
 									<div style="margin-left: 1em;">
 										<<=setup.relationshipBetween.TIER_GROUP[_standingTier]>>:
