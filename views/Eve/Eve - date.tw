@@ -4,7 +4,7 @@
 <<eve>>
 	What you have on your mind?
 <</eve>>
-<br /><br />
+<br />
 <<if timeBetween('08:00', '20:00')>>
     <<if recall($suppCode)>>
         <<link 'Go find some champagne'>>
@@ -19,7 +19,27 @@
         </div>
     <</if>>
 <</if>>
-
+<<if ($characters.eve.likesGuys ?? true)>>
+    <<if recall($suppCode)>>
+        <<if timeBetween('18:00', '22:00')>>
+            <<link 'Evening by the fire'>>
+                <<goto 'Eve - date \[black dress\]'>>
+            <</link>>
+        <<else>>
+            <div class="link-internal" style="background: #ccc">
+                Evening by the fire
+            </div>
+        <</if>>
+        <<linkdesc>>
+            Time between 18:00-22:00
+        <</linkdesc>>
+    <<else>>
+        <div class="link-internal disabled" style="background: #ccc">
+            Evening by the fire
+            <<notPatreonIcon>>
+        </div>
+    <</if>>
+<</if>>
 <<link 'Leave'>>
 	<<goto 'Eve room'>>
 <</link>>
