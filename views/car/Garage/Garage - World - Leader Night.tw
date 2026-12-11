@@ -6,6 +6,8 @@
 	<<goto 'Garage - World - Settlement'>>
 <<elseif setup.settlements.leaderNightKind(_lnS) === 'male'>>
 	<<goto 'Garage - World - Leader Night - Male'>>
+<<elseif setup.settlements.leaderNightKind(_lnS) === 'trans'>>
+	<<goto 'Garage - World - Leader Night - Trans'>>
 <<else>>
 	<<goto 'Garage - World - Leader Night - Female'>>
 <</if>>
@@ -385,6 +387,293 @@
 			<</linkreplace>>
 			</div>
 		<</linkreplace>>
+	<</linkreplace>>
+	</div>
+	<div id="ln_leave">
+	<<link 'Make an excuse and leave'>>
+		<<goto 'Garage - World - Settlement'>>
+	<</link>>
+	</div>
+<</if>>
+
+
+:: Garage - World - Leader Night - Trans [Place bg-garage settlement]
+/* The trans female leader's night: she sucks him off, then he lets her finish him with her mouth or takes her ass. Returning the favor afterwards doubles the relationship gain. */
+<<set _lnS = setup.settlements.getById($tmpSettlement)>>
+<<if !_lnS || !setup.settlements.canLeaderNight(_lnS, $game.day) || setup.settlements.leaderNightKind(_lnS) !== 'trans'>>
+	<<goto 'Garage - World - Settlement'>>
+<<else>>
+	<<set _lnLeader = _lnS.leader>>
+	<<set _lnName = setup.displayName(_lnLeader)>>
+	<<set _lnMc = setup.npc.mcName(_lnLeader)>>
+	<<set _lnPlace = setup.settlements.leaderQuarters[_lnS.type] ?? 'her private quarters at the back of the settlement'>>
+	/* Copies of the leader for the action images, one per image folder, so the real leader's location is untouched:
+	   kissing and handjob_reverse only exist under massage, the bedroom has the best bj and anal, the rest come from default */
+	<<set _lnMassage = Object.assign({}, _lnLeader, { location: 'massage' })>>
+	<<set _lnBed = Object.assign({}, _lnLeader, { location: 'bedroom' })>>
+	<<set _lnDef = Object.assign({}, _lnLeader, { location: 'default' })>>
+	<<set _lnMult = 1>>
+	<<if $gameDate.getHours() >= 5 && $gameDate.getHours() < 21>>
+		<<run $gameDate.setHours(21, 0, 0, 0)>>
+	<</if>>
+
+	<h1 class="ptitle">ALLIED NIGHT</h1>
+	<br />
+
+	<center>
+		<<image 'places/world/leader_night_f1.jpg'>>
+	</center>
+	<br />
+
+	The talks ran long. By the time the last of the trade figures and watch rotations had been settled, <<= _lnS.name>> had gone quiet around you, lamps burning low behind shuttered windows.
+	<br /><br />
+
+	<<= _lnName>> sent her people away with a flick of her hand and waited until the door had closed behind the last of them. Then she came around the table, slowly, all long legs and easy confidence, and stopped close enough that you could feel the heat coming off her. She was tall enough to look you nearly level in the eye, and she held your gaze like she knew exactly what she was and wasn't the least bit sorry about any of it.
+	<br /><br />
+
+	<<sayNpc _lnLeader>>
+		That's the business done, <<= _lnMc>>. Now the part that actually holds an alliance together. Paper doesn't hold when winter comes and the food runs short. People do. Stay the night.
+	<</sayNpc>>
+	<br />
+
+	Her voice had dropped somewhere low and warm, a husky edge to it that went straight down your spine. She said it like a decision, not an offer, but her eyes had already gone down the length of you and back up, and the corner of her mouth had curved, as if she was watching for one particular reaction and was pleased to find it.
+	<br /><br />
+
+	<div id="ln_go">
+	<<set _lnGoLabel = 'Follow ' + _lnLeader.name + ' to her quarters'>>
+	<<linkreplace _lnGoLabel>>
+		<<run $('#ln_leave').hide()>>
+		<<addmins 30>>
+		<<set _lnLeader.bj = Math.min((_lnLeader.bj ?? 0) + 5, 100)>>
+		<<run setup.sexActs.blowsCock(_lnLeader, $player)>>
+
+		She didn't wait for an answer. She walked out into the dark and you followed, past sentries who suddenly found something else to look at, all the way to <<= _lnPlace>>. She shut the door behind you and slid the bolt across.
+		<br /><br />
+
+		<center>
+			<<actionImage _lnMassage 'kissing' 'no-text'>>
+		</center>
+		<br />
+
+		She took hold of your jacket in both fists and walked you backwards until the backs of your knees hit the edge of the bed. Then her mouth was on yours, hot and hungry, her tongue pushing between your lips. She pressed the whole length of her body against you, soft curves and the firm, unmistakable swell of her cock straining against your thigh through her trousers, and the feel of both at once hit you harder than you expected. She felt you notice. She smiled into the kiss and rolled her hips against you, slow and deliberate, while her fingers worked at your belt. By the time she broke the kiss your cock was out and rock hard in her hand.
+		<br /><br />
+
+		<<sayNpc _lnLeader>>
+			I've wanted this since the first time you walked through my gate. And I don't think you mind what you're getting.
+		<</sayNpc>>
+		<br />
+
+		<center>
+			<<actionImage _lnBed 'bj' 'no-text'>>
+		</center>
+		<br />
+
+		She sank to her knees between your legs and held your eyes while she dragged her tongue slowly up the underside of your cock. Then she closed her lips around the head and took you into her mouth. She sucked you with a slow, thorough hunger, cheeks hollowing, one hand pumping the base of your cock while the other opened the front of her trousers and freed her own cock, stroking it in time with her mouth. Watching her work you and herself together, her pretty lips stretched around you and her cock hard in her fist, was enough to make your breath catch.
+		<br /><br />
+
+		She pulled off with a wet sound and looked up at you, lips glistening.
+		<br /><br />
+
+		<<sayNpc _lnLeader>>
+			Your call, <<= _lnMc>>. I can finish you just like this. Or you can put me on that bed and take me properly.
+		<</sayNpc>>
+		<br />
+
+		<div id="ln_mouth">
+		<<set _lnMouthLabel = 'Let her finish you with her mouth'>>
+		<<linkreplace _lnMouthLabel>>
+			<<run $('#ln_bed').hide()>>
+			<<horny_reset>>
+			<<addmins 15>>
+			<<run setup.sexActs.cumsInMouth($player, _lnLeader)>>
+
+			You slid your fingers into her hair, and she took that as all the answer she needed. She went back down on you with everything she had: her lips sealed tight around your shaft, her tongue swirling and flicking at the underside of the head on every upstroke, then taking you deep and holding you there until her throat fluttered around you. She found the rhythm that made your thighs shake and didn't let up, her hand twisting at the base in time with her mouth.
+			<br /><br />
+
+			<center>
+				<<actionImage _lnDef 'cum_in_mouth' 'no-text'>>
+			</center>
+			<br />
+
+			When you came, it tore through you. She kept her lips locked around you and swallowed every pulse, moaning softly around your cock, milking you with slow, gentle strokes of her tongue until you were spent and twitching and had to push her off. She sat back on her heels, licked her lips clean and looked very pleased with herself.
+			<br /><br />
+
+			<<run setup.npc.addHistory(_lnLeader, 'first_sex_mc', { with: 'mc' })>>
+			<<run $('#ln_favor').show()>>
+		<</linkreplace>>
+		</div>
+		<div id="ln_bed">
+		<<set _lnFuckLabel = 'Pull her onto the bed and fuck her ass'>>
+		<<linkreplace _lnFuckLabel>>
+			<<run $('#ln_mouth').hide()>>
+			<<addmins 45>>
+			<<set _lnLeader.anal = Math.min((_lnLeader.anal ?? 0) + 10, 100)>>
+			<<run setup.sexActs.fucksAss($player, _lnLeader)>>
+
+			You hauled her up by the arms and tipped her onto the mattress, and she was already stripping, shirt over her head, bra gone, trousers kicked off the end of the bed. She rolled onto her front and came up on her knees, glancing back at you over her shoulder, her cock hanging hard and heavy between her thighs. She spat into her palm and reached back to slick your cock, then guided the head against her asshole and pushed back against it, breathing out slowly to open up for you.
+			<br /><br />
+
+			<center>
+				<<actionImage _lnBed 'anal' 'no-text'>>
+			</center>
+			<br />
+
+			You gripped her hips and sank into her ass in one long, slow stroke until your hips were flush against her. She was tight enough around your cock to make your head swim. She let out a shuddering breath, then started to rock back onto you, meeting every thrust, her ass gripping you on each stroke. You reached around and took her cock in your hand, and the sound she made when you started to stroke it in time with your thrusts was worth the whole trip. The bed frame hammered against the wall. She didn't care who heard it.
+			<br /><br />
+
+			<<sayNpc _lnLeader>>
+				Don't hold back, <<= _lnMc>>. Wherever you finish, finish it now.
+			<</sayNpc>>
+			<br />
+
+			<div id="ln_in">
+			<<set _lnInLabel = 'Cum deep in her ass'>>
+			<<linkreplace _lnInLabel>>
+				<<run $('#ln_out').hide()>>
+				<<horny_reset>>
+				<<addmins 15>>
+				<<run setup.sexActs.cumsInAss($player, _lnLeader)>>
+
+				<center>
+					<<actionImage _lnDef 'cum_in_ass' 'no-text'>>
+				</center>
+				<br />
+
+				You buried your cock to the hilt in her ass and came, pumping thick ropes of cum deep inside her. She cried out and clenched around you, her cock jerking in your fist as she spilled across the sheets, her whole body shaking through it. Even afterwards she stayed tight around you, and when you finally pulled out she collapsed onto the bed with a long, satisfied groan.
+				<br /><br />
+
+				<<run setup.npc.addHistory(_lnLeader, 'first_sex_mc', { with: 'mc' })>>
+				<<run $('#ln_favor').show()>>
+			<</linkreplace>>
+			</div>
+			<div id="ln_out">
+			<<set _lnOutLabel = 'Pull out and cum across her back'>>
+			<<linkreplace _lnOutLabel>>
+				<<run $('#ln_in').hide()>>
+				<<horny_reset>>
+				<<addmins 15>>
+				<<run setup.sexActs.cumsOnBack($player, _lnLeader)>>
+
+				You pulled out at the last second, wrapped your fist around your cock and came across the small of her back in hot, thick ropes. She arched under it with a low moan, stroking herself off beneath you until she spilled onto the sheets, and then sank down onto the mattress, breathing hard.
+				<br /><br />
+
+				<<run setup.npc.addHistory(_lnLeader, 'first_sex_mc', { with: 'mc' })>>
+				<<run $('#ln_favor').show()>>
+			<</linkreplace>>
+			</div>
+		<</linkreplace>>
+		</div>
+
+		<div id="ln_favor" style="display: none">
+			She rolled onto her side to face you, flushed and loose-limbed, her cock still half hard against her thigh. Her eyes followed yours when they went to it, and one eyebrow went up, curious and a little hopeful.
+			<br /><br />
+
+			<<link 'Return the favor with your hand'>>
+				<<replace '#ln_favor'>>
+					<<addmins 15>>
+					<<set _lnMult = 2>>
+					<<run setup.sexActs.givesHandJob($player, _lnLeader)>>
+
+					<center>
+						<<actionImage _lnMassage 'handjob_reverse' 'no-text'>>
+					</center>
+					<br />
+
+					You reached down and wrapped your hand around her cock. It thickened in your grip almost at once, and she let her head fall back against the pillow with a soft gasp. You stroked her slowly at first, learning what made her breath hitch, then faster, until her hips were lifting off the mattress to meet your hand and she came with a shudder, spilling hot over your fingers and her stomach.
+					<br /><br />
+
+					<<sayNpc _lnLeader>>
+						Mm. Most men don't think to do that. I'll remember it, <<= _lnMc>>.
+					<</sayNpc>>
+					<br />
+
+					<<run $('#ln_end').show()>>
+				<</replace>>
+			<</link>>
+			<<link 'Return the favor with your mouth'>>
+				<<replace '#ln_favor'>>
+					<<addmins 20>>
+					<<set _lnMult = 2>>
+					<<run setup.sexActs.blowsCock($player, _lnLeader)>>
+					<<run setup.sexActs.cumsInMouth(_lnLeader, $player)>>
+
+					<center>
+						<<actionImage _lnDef 'bj_reverse' 'no-text'>>
+					</center>
+					<br />
+
+					You moved down the bed and took her cock into your mouth. She made a sound of pure surprise that melted into a long moan, her fingers sliding into your hair. You took your time with her, the way she had with you, lips and tongue and slow, steady pressure, until her thighs trembled on either side of your head and she came in your mouth with a cry she didn't bother trying to muffle.
+					<br /><br />
+
+					<<sayNpc _lnLeader>>
+						Oh, you are full of surprises. I'll remember that, <<= _lnMc>>.
+					<</sayNpc>>
+					<br />
+
+					<<run $('#ln_end').show()>>
+				<</replace>>
+			<</link>>
+			<<link 'Let her take you'>>
+				<<replace '#ln_favor'>>
+					<<addmins 30>>
+					<<set _lnMult = 2>>
+					<<run setup.sexActs.fucksAss(_lnLeader, $player)>>
+					<<run setup.sexActs.cumsInAss(_lnLeader, $player)>>
+
+					<center>
+						<<actionImage _lnDef 'anal_reverse' 'no-text'>>
+					</center>
+					<br />
+
+					You caught her eye and rolled onto your front. It took her a moment to understand, and then her whole face lit up. She came up behind you, slicked herself and eased into you slowly, one hand on the small of your back, murmuring to you until you relaxed around her. Then she took you the way she ran her settlement: steady, confident and completely in charge, long deep strokes that built until she buried herself in you and came with a shuddering groan.
+					<br /><br />
+
+					<<sayNpc _lnLeader>>
+						Now that's what I call a fair trade. I'll remember this, <<= _lnMc>>.
+					<</sayNpc>>
+					<br />
+
+					<<run $('#ln_end').show()>>
+				<</replace>>
+			<</link>>
+			<<link 'Just pull her close'>>
+				<<replace '#ln_favor'>>
+					You pulled her in against your chest instead. She settled there without complaint, though you caught the faintest flicker of disappointment before she hid it.
+					<br /><br />
+					<<run $('#ln_end').show()>>
+				<</replace>>
+			<</link>>
+		</div>
+
+		<div id="ln_end" style="display: none">
+		<<set _lnEndLabel = 'Stay until she falls asleep'>>
+		<<linkreplace _lnEndLabel>>
+			<<addmins 90>>
+			<<set _lnResult = setup.settlements.completeLeaderNight(_lnS, $game.day, _lnMult)>>
+
+			She lay half across your chest afterwards, her breathing slowing, one hand idly tracing the scars on your ribs. Neither of you was in any hurry to move. The lamps burned lower, and somewhere outside a sentry's footsteps passed the door and moved on.
+			<br /><br />
+
+			<<sayNpc _lnLeader>>
+				If anyone asks, we were negotiating until the small hours. Which is true.
+			<</sayNpc>>
+			<br />
+
+			You stayed until she'd fallen asleep, then dressed in the dark and let yourself out. The sentry on the gate nodded to you without a word, the way you'd nod to someone who had just signed something important.
+			<br /><br />
+
+			<<if _lnResult.gain > 0>>
+				<span style="color: #55cc88;">Relationship +<<= _lnResult.gain>> with <<= _lnS.name>>.</span>
+				<br />
+			<</if>>
+			<span style="color: #5599e0;">Bond formed with <<= _lnLeader.name>> until day <<= _lnResult.bondUntil>>: <<= _lnS.name>>'s goodwill fades more slowly and your donations count for more.</span>
+			<br /><br />
+
+			<<link 'Leave'>>
+				<<goto 'Garage - World - Settlement'>>
+			<</link>>
+		<</linkreplace>>
+		</div>
 	<</linkreplace>>
 	</div>
 	<div id="ln_leave">

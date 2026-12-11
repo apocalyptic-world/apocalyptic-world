@@ -985,10 +985,10 @@ setup.settlements = {
 	LEADER_NIGHT_RELATIONSHIP: 5,
 
 	/**
-	 * Which Leader Night variant this settlement's leader offers: 'female', 'male' or null (not on offer).
+	 * Which Leader Night variant this settlement's leader offers: 'female', 'male', 'trans' or null (not on offer).
 	 * Needs an Allied settlement with a living adult leader who is attracted to the player. Male leaders
-	 * are gated like all other male-on-MC content: the gay content setting must be on. Trans leaders
-	 * are not covered by this scene.
+	 * are gated like all other male-on-MC content: the gay content setting must be on. Trans female leaders
+	 * need the trans content setting. Trans male leaders are not covered by these scenes.
 	 */
 	leaderNightKind: function (s) {
 		if (!s || s.destroyed || !s.leader || !setup.settlements.isAllied(s)) return null;
@@ -996,6 +996,7 @@ setup.settlements = {
 		if (setup.getAge(leader) < 18) return null;
 		if (leader.gender === 0 && (leader.likesGuys ?? true)) return 'female';
 		if (leader.gender === 1 && settings.gaysEnabled && (leader.likesGuys ?? true)) return 'male';
+		if (leader.gender === 2 && settings.transEnabled && (leader.likesGuys ?? true)) return 'trans';
 		return null;
 	},
 
@@ -1017,11 +1018,14 @@ setup.settlements = {
 		return (s.leaderBondUntil ?? 0) > day;
 	},
 
-	/** Apply a finished Leader Night: modest relationship gain, cooldown and bond. Returns { gain, bondUntil }. */
-	completeLeaderNight: function (s, day) {
+	/**
+	 * Apply a finished Leader Night: modest relationship gain, cooldown and bond. Returns { gain, bondUntil }.
+	 * mult scales the relationship gain (the trans scene doubles it when the player returns the favor).
+	 */
+	completeLeaderNight: function (s, day, mult) {
 		day = day ?? ((variables().game && variables().game.day) || 0);
 		const before = s.relationship;
-		setup.settlements.modifyRelationship(s, setup.settlements.LEADER_NIGHT_RELATIONSHIP, 'Spent the night with the leader, bond formed');
+		setup.settlements.modifyRelationship(s, setup.settlements.LEADER_NIGHT_RELATIONSHIP * (mult ?? 1), 'Spent the night with the leader, bond formed');
 		s.leaderNightDay  = day;
 		s.leaderBondUntil = day + setup.settlements.LEADER_BOND_DAYS;
 		s.lastContactDay  = day;
