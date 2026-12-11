@@ -20,7 +20,7 @@
 	  <<elseif $player.int > 20>>
 	  		<<run _workEnergy -= 10>>
 	  <</if>>
-	  <<set _workEnergy = setup.perks.buildEnergy(Math.abs(Math.min(10, _workEnergy)))>> /* Handyman perk */
+	  <<set _workEnergy = Math.max(1, setup.perks.buildEnergy(Math.max(10, _workEnergy)))>> /* INT discount never goes below 10, then the Handyman perk */
 
 	  <<set _required to Object.keys(_item.required)>>
 	  <<set _itemHasResources to true>>
@@ -65,7 +65,6 @@
 						  <<link 'Build'>>
 							  <<set _wbMult = (window.wbMultipliers?.[_items[_i]] ?? 1)>>
 							  <<energy `-_workEnergy * _wbMult`>>
-							  <<set $player.debug = _workbenchItems[_items[_i]].energy>>
 							  <<for _r to 0; _r lt _required.length; _r++>>
 								  <<capture _r>>
 									  <<set _reqKey   = _required[_r]>>

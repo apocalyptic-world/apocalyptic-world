@@ -440,6 +440,7 @@ Save.onLoad.add(function (save) {
         save.state.history[save.state.index].variables.player.stats = {};
     }
     variables.player.id ??= 'mc';
+    delete variables.player.debug; // old Workbench builds stored a leftover debug value here
 
     for(var varsSlaveI = 0; varsSlaveI < save.state.history[save.state.index].variables.slaves.length; varsSlaveI++) {
         checkAndFixTraits(save.state.history[save.state.index].variables.slaves[varsSlaveI]);
