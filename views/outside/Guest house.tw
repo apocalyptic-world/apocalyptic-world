@@ -353,6 +353,8 @@
 <</if>>
 
 /* Checked here, after the list, since the events below can also send the player somewhere */
+/* The events below can end in an NPC view, whose exit goes to $tmpGirlBack; reset it so a stale value (e.g. 'Basement') doesn't send the player elsewhere */
+<<set $tmpGirlBack = 'Guest house'>>
 <<set _ncEncounter = setup.previousPassage() === 'Wood cabin' ? (setup.nurseryEncounters.roll('guesthouse') ?? setup.churchEncounters.roll('guesthouse')) : null>>
 <<if _ncEncounter>>
 	<<goto _ncEncounter>>

@@ -3,7 +3,6 @@
 <<set _companionGuests = new Set(setup.companions.ids().filter(id => setup.companions.listOf(id) === 'guest'))>>
 <<set _companionSlaves = new Set(setup.companions.ids().filter(id => setup.companions.listOf(id) === 'slave'))>>
 
-<<set _giveFood = (($game.location.greenhouse ?? false) ? 2 : 1)>>
 <<set _garden =   ($game.location.greenhouse ?? false) ? 'greenhouse' : 'garden' >>
 <<set _percentTaxStreet = !$characters.dom.dead ? (!$characters.dom.quests.accepted_deal ? 80 : 40) : 0>>
 <<set _percentTaxNightclub = 50>>
@@ -23,8 +22,7 @@
 		'repulsive looking': 0, 'hideous': 0, 'ugly':0, 'unattractive': 0, 'plain looking': 0, 'average looking': 0, 'attractive': 0, 'beautiful': 0, 'gorgeous': 0, 'stunning': 0
 	},
 	people: {adult: 0, student: 0},
-	food: {produce: 0, consume: 0, none: 0},
-	hunt: {food: 0, wolf: 0},
+	food: {consume: 0, none: 0},
 	milk: 0,
 	mining: 0,
 	scav: 0,
@@ -41,6 +39,14 @@
 <<set _preglist = ''>>
 <<set _virglist = ''>>
 <<set _seenAnnivPairs = new Set()>>
+/* Names behind each count, shown on hover like the pregnant and virgin lists */
+<<set _workNames = {}>>
+<<set _ageNames = {}, _beautyNames = {}>>
+<<set _countTip = function (names) {
+	names = names ?? [];
+	if (!names.length) return 0;
+	return '<span class="glyph" data-balloon-length="medium" data-balloon-pos="right" aria-label="' + names.join(', ').replace(/\x22/g, '&quot;') + '">' + names.length + '</span>';
+}>>
 
 <<for _statsNpcI, _statsNpc range ($guests ?? []).concat($slaves ?? []).concat($nursery ?? [])>>
 	<<if _statsNpc.assignedTo>>
@@ -56,14 +62,23 @@
 	<</if>>
 	<<set _settlementStatsData['work'][_job] ??= 0>>
 	<<set _settlementStatsData['work'][_job]++>>
+	<<set _workNames[_job] ??= []>>
+	<<run _workNames[_job].push(_statsNpc.name)>>
 	<<set _settlementStatsData['happy'] += _statsNpc.happy>>
 	<<set _settlementStatsData['settlers']++>>
 	<<set _settlementStatsData.happylvl[setup.getNpcHappyLevel(_statsNpc)]++>>
 	<<if  setup.getAge(_statsNpc) >= 18>>
 		<<set _settlementStatsData['age'] += setup.getAge(_statsNpc)>>
-		<<set _settlementStatsData.agelvl[setup.agePeriod(setup.getAge(_statsNpc))] ??= 0>>
-		<<set _settlementStatsData.agelvl[setup.agePeriod(setup.getAge(_statsNpc))]++>>
-		<<set _settlementStatsData.beautylvl[setup.beautyDescription(_statsNpc.beauty)]++>>
+		<<set _agePeriod = setup.agePeriod(setup.getAge(_statsNpc))>>
+		<<set _settlementStatsData.agelvl[_agePeriod] ??= 0>>
+		<<set _settlementStatsData.agelvl[_agePeriod]++>>
+		<<set _ageNames[_agePeriod] ??= []>>
+		<<run _ageNames[_agePeriod].push(_statsNpc.name)>>
+		/* Beauty past 100 is still stunning */
+		<<set _beautyLevel = setup.beautyDescription(Math.min(_statsNpc.beauty ?? 0, 100))>>
+		<<set _settlementStatsData.beautylvl[_beautyLevel]++>>
+		<<set _beautyNames[_beautyLevel] ??= []>>
+		<<run _beautyNames[_beautyLevel].push(_statsNpc.name)>>
 	<</if>>
 	<<set _settlementStatsData['pregnant'] += (typeof _statsNpc.pregnancy !== 'undefined') ? 1 : 0>>
 	<<if typeof _statsNpc.pregnancy !== 'undefined'>>
@@ -74,17 +89,11 @@
 		<<set _virglist += _statsNpc.name + ', '>>		
 	<</if>>
 
-	<<if _job === 'garden'>>
-		<<set _settlementStatsData.food.produce += _giveFood  + ((_statsNpc.skills ?? []).includes('gardener') ? 2 : 0)>>
-	<<elseif _job === 'forest'>>
+	<<if _job === 'forest'>>
 		<<set _settlementStatsData.wood +=  (_statsNpc.strength > 30 ? 2 : 1) + 
 			((_statsNpc.skills ?? []).includes('woodcraft') ? 1 : 0) + setup.npcInventoryHas(_statsNpc, 'axe')>>
 	<<elseif _job === 'milk_barn'>>
 			<<set _settlementStatsData.milk += _statsNpc.pregnancy >= 7 || (_statsNpc.traits ?? []).includes('milker') ? 1/3 : 0>>
-	<<elseif _job === 'hunter'>>
-		<<set _percentage = 10 + (_statsNpc.strength > 50 ? 25 : _statsNpc.strength > 10 ? 10 : 0)>>
-		<<set  _settlementStatsData.hunt.wolf += _percentage * 0.2 * 1.5/100,
-			   _settlementStatsData.hunt.food += _percentage * 0.8 * 3.5/100>>
 	<<elseif _job === 'scavenging'>>
 		/* should consider: chance of not coming home == lower average */
 		<<set _settlementStatsData.scav += (_statsNpc.skills ?? []).includes('scavenger') ? 1.5 : 1>>
@@ -194,28 +203,38 @@
 	<<set _nurseryText = '(Build nursery first with room for up to ∞ kids)'>>
 <</if>>
 
-<<set _avgFoodProduce =     _settlementStatsData.food.produce/3>>
-<<set _avgFoodConsume = 1 + _settlementStatsData.food.consume/3>>
-<<set _forestFood = (_settlementStatsData.work.forest ?? 0)/10>>
-<<set _forestText =  _forestFood > 0 ? ' + forest ' +  setup.ppFraction(_forestFood) : ''>>
-<<set _huntFood =  _settlementStatsData.hunt.food>>
-<<set _huntText =  _huntFood > 0 ? ' + hunters ' +  setup.ppFraction(_huntFood) : ''>>
-<<set _avgFoodNet = _avgFoodProduce + _forestFood + _huntFood - _avgFoodConsume>>
+/* Garden, hunters, berries, cheese, allied farms and sharpening in; meals out, with the kitchen's balance (setup.foodForecast) */
+<<set _food = setup.foodForecast.get()>>
+/* Rounded to the nearest third first, so 0.9 shows as 1 rather than 3/3 */
+<<set _foodFrac = function (n) { return setup.ppFraction(Math.round(Math.abs(n) * 3) / 3); }>>
+<<set _foodPart = function (label, n) { return n > 0 ? ' + ' + label + ' ' + _foodFrac(n) : ''; }>>
+<<set _foodEatNotes = []>>
+<<if _food.balance === 'scarcity'>>
+	<<run _foodEatNotes.push('rationing')>>
+<<elseif _food.extraEaters>>
+	<<run _foodEatNotes.push(_food.extraEaters + ' on extra portions')>>
+<</if>>
+<<if _food.pregnant>>
+	<<run _foodEatNotes.push(_food.pregnant + ' pregnancy ration' + (_food.pregnant === 1 ? '' : 's'))>>
+<</if>>
 
 <<set _pre = '', _post = ''>>
-<<if _avgFoodNet < -1/6>>
-	<<set _pre = '<span style="color: red; font-weight: bold">', _post = '</span>'>>
-<<elseif  _avgFoodNet > 1/6>>
-	<<set _pre = '<span style="color: green; font-weight: bold">+', _post = '</span>'>>	
+<<if _food.net < -1/6>>
+	<<set _pre = '<span style="color: red; font-weight: bold">-', _post = '</span>'>>
+<<elseif  _food.net > 1/6>>
+	<<set _pre = '<span style="color: green; font-weight: bold">+', _post = '</span>'>>
 <<else>>
-	<<set _pre = '<span style="color: yellow; font-weight: bold">±', _post = '</span>'>>	
+	<<set _pre = '<span style="color: yellow; font-weight: bold">±', _post = '</span>'>>
 <</if>>
-<<set _avgFoodText = '(Average food/day: + ' +  _garden + ' makes ' + setup.ppFraction(_avgFoodProduce) +  _forestText + _huntText +
-	' - people eats '                                     + setup.ppFraction(_avgFoodConsume) +  
-	' = net result '                               + _pre + setup.ppFraction(_avgFoodNet) + _post +')'>>
+<<set _avgFoodText = '(Average food/day: + ' + _garden + ' makes ' + _foodFrac(_food.garden) +
+	_foodPart('hunters', _food.hunters) + _foodPart('forest berries', _food.forest) + _foodPart('cheese', _food.cheese) +
+	_foodPart('allied farms', _food.allies) +
+	_foodPart('sharpened kitchen (' + _food.sharpenNights + (_food.sharpenNights === 1 ? ' night' : ' nights') + ' left)', _food.sharpen) +
+	' - people eat ' + _foodFrac(_food.eaten) + (_foodEatNotes.length ? ' (' + _foodEatNotes.join(', ') + ')' : '') +
+	' = net result ' + _pre + _foodFrac(_food.net) + _post + ')'>>
 <<set _wood =  _settlementStatsData.wood>>
 <<set _avgWood = _wood > 0 ? 'Average production wood/day: ' + _wood : ''>>
-<<set _wolf = _settlementStatsData.hunt.wolf.toFixed(1)>>
+<<set _wolf = _food.pelts.toFixed(1)>>
 <<set _avgWolf = _wolf > 0 ? 'Average production wolf pelts/day: ' + _wolf : ''>>
 <<set _scav = _settlementStatsData.scav.toFixed(1)>>
 <<set _avgScav = _scav > 0 ? 'Average findings of "stuff"/day: ' + _scav : ''>>
@@ -239,48 +258,48 @@
 	<tr><td>Babies < 5 years (neglible food consumption)</td><td><<=_settlementStatsData.food.none>></td></tr>
 	<tr><td>&nbsp;</td><td> </td></tr>
 	<tr><th colspan="3">Working</th></tr>
-	<tr><td>Working in <<=_garden>>:</td><td><<=_settlementStatsData.work.garden ?? 0>></td><td>(Max <<=($workersLimitGarden ?? 10)>>)</td></tr>
-	<tr><td>Working in scavenging:</td><td><<=_settlementStatsData.work.scavenging ?? 0>></td><td><<=_avgScav>></td></tr>
-	<tr><td>Working on streets:</td><td><<=_settlementStatsData.work.streets ?? 0>></td><td><<=_streetsText>></td></tr>
-	<tr><td>Working in nightclub:</td><td><<=_settlementStatsData.work.nightclub ?? 0>></td><td><<=_nightclubText>></td></tr>
-	<tr><td>Working in strip club:</td><td><<=_settlementStatsData.work.strip_club ?? 0>></td><td><<=_strip_clubText>></td></tr>
-	<tr><td>Working in forest:</td><td><<=_settlementStatsData.work.forest ?? 0>></td><td><<=_avgWood>></td></tr>
-	<tr><td>Working as hunter:</td><td><<=_settlementStatsData.work.hunter ?? 0>></td><td>(Max <<=($workersLimitHunter ?? 8)>>) <<=_avgWolf>></td></tr>
-	<tr><td>Working as guard:</td><td><<=_settlementStatsData.work.guard ?? 0>></td></tr>
+	<tr><td>Working in <<=_garden>>:</td><td><<=_countTip(_workNames.garden)>></td><td>(Max <<=($workersLimitGarden ?? 10)>>)</td></tr>
+	<tr><td>Working in scavenging:</td><td><<=_countTip(_workNames.scavenging)>></td><td><<=_avgScav>></td></tr>
+	<tr><td>Working on streets:</td><td><<=_countTip(_workNames.streets)>></td><td><<=_streetsText>></td></tr>
+	<tr><td>Working in nightclub:</td><td><<=_countTip(_workNames.nightclub)>></td><td><<=_nightclubText>></td></tr>
+	<tr><td>Working in strip club:</td><td><<=_countTip(_workNames.strip_club)>></td><td><<=_strip_clubText>></td></tr>
+	<tr><td>Working in forest:</td><td><<=_countTip(_workNames.forest)>></td><td><<=_avgWood>></td></tr>
+	<tr><td>Working as hunter:</td><td><<=_countTip(_workNames.hunter)>></td><td>(Max <<=($workersLimitHunter ?? 8)>>) <<=_avgWolf>></td></tr>
+	<tr><td>Working as guard:</td><td><<=_countTip(_workNames.guard)>></td></tr>
 	<<if $game.location.basement ?? false>>
-		<tr><td>Working as people hunter:</td><td><<=_settlementStatsData.work.people_hunter ?? 0>></td><td>(Max 1)</td></tr>
+		<tr><td>Working as people hunter:</td><td><<=_countTip(_workNames.people_hunter)>></td><td>(Max 1)</td></tr>
 		<<if $game.location.quarry ?? false>>
-			<tr><td>Quarry overseer:</td><td><<=_settlementStatsData.work.overseer ?? 0>></td><td>(Max 1)</td></tr>
+			<tr><td>Quarry overseer:</td><td><<=_countTip(_workNames.overseer)>></td><td>(Max 1)</td></tr>
 		<</if>>
 	<</if>>
 	<tr><td>Working as companion (guests+slaves):</td>
-		<td><<=_settlementStatsData.work.companionGuest ?? 0>>+<<=_settlementStatsData.work.companionSlave ?? 0>></td>
+		<td><<=_countTip(_workNames.companionGuest)>>+<<=_countTip(_workNames.companionSlave)>></td>
 		<td>(Max <<=($companionsLimit ?? 8)>>)</td>
 	</tr>
-	<tr><td>Working in kitchen:</td><td><<=_settlementStatsData.work.kitchen ?? 0>></td><td>(Max 1)</td></tr>
-	<tr><td>Working as maid:</td><td><<=_settlementStatsData.work.maid ?? 0>></td><td>(Max 1)</td></tr>
-	<tr><td>Working as mistress:</td><td><<=_settlementStatsData.work.mistress ?? 0>></td><td>(Max 1)</td></tr>
-	<tr><td>Working as attendant:</td><td><<=_settlementStatsData.work.attendant ?? 0>></td><td>(Max 2)</td></tr>
-	<tr><td>Working in shop:</td><td><<=_settlementStatsData.work.shop ?? 0>></td><td>(Max 1)</td></tr>
-	<tr><td>Working as teacher:</td><td><<=_settlementStatsData.work.school ?? 0>></td><td>(Max 1)</td></tr>
+	<tr><td>Working in kitchen:</td><td><<=_countTip(_workNames.kitchen)>></td><td>(Max 1)</td></tr>
+	<tr><td>Working as maid:</td><td><<=_countTip(_workNames.maid)>></td><td>(Max 1)</td></tr>
+	<tr><td>Working as mistress:</td><td><<=_countTip(_workNames.mistress)>></td><td>(Max 1)</td></tr>
+	<tr><td>Working as attendant:</td><td><<=_countTip(_workNames.attendant)>></td><td>(Max 2)</td></tr>
+	<tr><td>Working in shop:</td><td><<=_countTip(_workNames.shop)>></td><td>(Max 1)</td></tr>
+	<tr><td>Working as teacher:</td><td><<=_countTip(_workNames.school)>></td><td>(Max 1)</td></tr>
 	<<if setup.nurseryCare.isActive()>>
-		<tr><td>Working as nursery caretaker:</td><td><<=_settlementStatsData.work.caretaker ?? 0>></td><td>(<<=setup.nurseryCare.maxLabel()>>)</td></tr>
+		<tr><td>Working as nursery caretaker:</td><td><<=_countTip(_workNames.caretaker)>></td><td>(<<=setup.nurseryCare.maxLabel()>>)</td></tr>
 	<</if>>
 	<<if $game.location.library ?? false>>
-		<tr><td>Working as librarian:</td><td><<=_settlementStatsData.work.librarian ?? 0>></td><td>(Max 1) skill learning +<<=setup.library.bonusPercent()>>%</td></tr>
+		<tr><td>Working as librarian:</td><td><<=_countTip(_workNames.librarian)>></td><td>(Max 1) skill learning +<<=setup.library.bonusPercent()>>%</td></tr>
 	<<else>>
 		<tr><td>Working as librarian:</td><td>0</td><td><<=$backpack.has('blueprint_library') ? '(Build the library)' : '(Explore to find blueprint → build)'>></td></tr>
 	<</if>>
 	<<if setup.eveningSchool.isBuilt()>>
-		<tr><td>Working as instructor:</td><td><<=setup.eveningSchool.instructorIndices().length>></td><td>(Max <<=setup.eveningSchool.classes.length>>)</td></tr>
+		<tr><td>Working as instructor:</td><td><<=_countTip(setup.eveningSchool.instructorIndices().map(i => $guests[i].name))>></td><td>(Max <<=setup.eveningSchool.classes.length>>)</td></tr>
 	<<elseif $player.quests.evening_school_talk ?? false>>
 		<tr><td>Working as instructor:</td><td>0</td><td>(Build the night school extension at the School)</td></tr>
 	<</if>>
-	<tr><td>Working as a nun:</td><td><<=_settlementStatsData.work.church ?? 0>></td><td>(Max 6)</td></tr>
-	<tr><td>Mechanic in garage:</td><td><<=_settlementStatsData.work.garage ?? 0>></td><td>(Max 1)</td></tr>
+	<tr><td>Working as a nun:</td><td><<=_countTip(_workNames.church)>></td><td>(Max 6)</td></tr>
+	<tr><td>Mechanic in garage:</td><td><<=_countTip(_workNames.garage)>></td><td>(Max 1)</td></tr>
 
 	<<set   _text = !$game.location.quarry ?  '(Explore to find quarry)' : 'Average mining/day <<=_settlementStatsData.mining>> coal/stone'>>
-	<tr><td>Working in quarry:</td><td><<=_settlementStatsData.work.quarry ?? 0>></td><td><<=_text>></td></tr>
+	<tr><td>Working in quarry:</td><td><<=_countTip(_workNames.quarry)>></td><td><<=_text>></td></tr>
 
 	<<if !$player.quests?.base_building>>
 		<tr><td>Base management</td><td></td><td><span style="color: blue">[Will appear later in your game!]</span> (Place reserved for hospital & milk barn & more...)</td></tr>
@@ -288,14 +307,14 @@
 	<<if $player.quests.base_building>>
 		<<set _text = !$player.quests.found_hospital_blueprint ? '(Explore to find blueprint → build → assign doctors)' : 
 			!$game.location.hospital ? '(Build the hospital → assign a doctor)' : '(Max ' + ($workersLimitHospital ?? 3) + ')' >>
-		<tr><td>Doctors in hospital:</td><td><<=_settlementStatsData.work.hospital ?? 0>></td><td><<=_text>></td></tr>
+		<tr><td>Doctors in hospital:</td><td><<=_countTip(_workNames.hospital)>></td><td><<=_text>></td></tr>
 
-		<tr><td>Working as milk warden:</td><td><<=_settlementStatsData.work.milkwarden ?? 0>></td><td>(Max 1)</td></tr>
+		<tr><td>Working as milk warden:</td><td><<=_countTip(_workNames.milkwarden)>></td><td>(Max 1)</td></tr>
 		<<set _text = !$player.quests?.milk_farm ? '(Vincent have an idea → build milk barn → assign dairy cattle)' : !$game.location?.milk_barn ? '(Build milk barn → assign dairy cattle)' : !_settlementStatsData.work?.milk_barn ? '(Assign dairy cattle)' : '(Average milk/day: ' + setup.ppFraction(_settlementStatsData.milk) + ')'>>
-		<tr><td>Dairy cattle in milk barn:</td><td><<=_settlementStatsData.work.milk_barn ?? 0>></td><td><<=_text>></td></tr>
+		<tr><td>Dairy cattle in milk barn:</td><td><<=_countTip(_workNames.milk_barn)>></td><td><<=_text>></td></tr>
 	<</if>>
 
-	<tr><td>Unassigned:</td><td><<=_settlementStatsData.work.none ?? 0>></td></tr>
+	<tr><td>Unassigned:</td><td><<=_countTip(_workNames.none)>></td></tr>
 	<tr><td>Being a child:</td><td><<=_settlementStatsData.work.child ?? 0>></td></tr>
 	<tr><td>... in school:</td><td><<=_settlementStatsData.people.student ?? 0>></td></tr>
 	<tr><td>... babies, pre-school:</td><td><<=_settlementStatsData.food.none ?? 0>></td></tr>
@@ -307,7 +326,7 @@
 			<<for _infoClass range setup.eveningSchool.classes>>
 				<<set _infoInstructor = _infoInstructors.find(g => setup.eveningSchool.instructorClass(g) === _infoClass)>>
 				<<if _infoInstructor>>
-					<tr><td>Enrolled in <<=_infoClass>>:</td><td><<=setup.eveningSchool.enrolledIn(_infoClass).length>></td><td>(Instructor: <<=setup.displayName(_infoInstructor)>>)</td></tr>
+					<tr><td>Enrolled in <<=_infoClass>>:</td><td><<=_countTip(setup.eveningSchool.enrolledIn(_infoClass).map(npc => npc.name))>></td><td>(Instructor: <<=setup.displayName(_infoInstructor)>>)</td></tr>
 				<</if>>
 			<</for>>
 		<<else>>
@@ -359,22 +378,10 @@
 		</td>
 	</tr>
 	<tr><td>Average adult age:</td><td><<= _age>></td>
-		<td>(
-			<<for _ageLevel, _count range _settlementStatsData.agelvl>>
-				<<if _count > 0>>
-					<<= _ageLevel>>: <<=_count>>, 
-				<</if>>
-			<</for>>
-		)
-		</td>
+		<td><<=setup.infoCharts.ages(Object.keys(_settlementStatsData.agelvl).map(label => ({ label: label, names: _ageNames[label] ?? [] })))>></td>
 	</tr>
 	<tr><td>Beauty distribution:</td>
-		<td colspan=2>(
-			<<for _beautyLevel, _count range _settlementStatsData.beautylvl>>
-				<<= _beautyLevel>>: <<=_count>>, 
-			<</for>>
-		)
-		</td>
+		<td colspan=2><<=setup.infoCharts.beauty(Object.keys(_settlementStatsData.beautylvl).map(label => ({ label: label, names: _beautyNames[label] ?? [] })))>></td>
 	</tr>
 	<<if _settlementStatsData.anniversary.length>>
 		<tr>
