@@ -326,8 +326,8 @@ setup.noticeBoard = {
         },
         dayoff: {
             cat: 'wish', weight: 3, mode: 'scene', label: 'Give %them% two days off',
-            pick: nb => { const g = nb.rand(nb.adultGuests().filter(g => !nb.busy(g.id) && g.assignedTo && !/companion/.test(g.assignedTo) && typeof g.rest === 'undefined')); return g ? { giver: g } : null; },
-            build: (nb, d) => ({ title: d.giver.name + ' asks for two days off', note: 'I have worked every single day since I got here. Two days. That is all I am asking for.', deadline: 2 }),
+            pick: nb => { const g = nb.rand(nb.adultGuests().filter(g => !nb.busy(g.id) && g.assignedTo && !/companion/.test(g.assignedTo) && typeof g.rest === 'undefined' && !setup.baseManagement.pregnantPrivilege.exemptsFromJob(g))); return g ? { giver: g } : null; },
+            build: (nb, d) => ({ title: d.giver.name + ' asks for two days off', note: 'I have been working myself to the bone. Two days. That is all I am asking for.', deadline: 2 }),
             reward: { rel: 3, happy: 12, rep: 2 },
             act: (nb, req, g) => { g.rest = { days: 2, reason: 'dayoff' }; },
             done: 'You told %G% to take two days for %themself%. %They% slept until noon, then spent the afternoon doing absolutely nothing, and looked better for it than %they% had in weeks.'
@@ -360,7 +360,7 @@ setup.noticeBoard = {
                 const g = nb.rand(nb.adultGuests('women').filter(g => !nb.busy(g.id) && (g.relationship ?? 0) >= 20));
                 return g ? { giver: g } : null;
             },
-            build: (nb, d) => ({ title: d.giver.name + ' wants a night out at the bar', note: 'I have not seen the city lights in months. Take me for a drink in the underground city?', deadline: 4 }),
+            build: (nb, d) => ({ title: d.giver.name + ' wants a night out at the bar', note: 'I could use a night of city lights. Take me for a drink in the underground city?', deadline: 4 }),
             reward: { rel: 8, happy: 10, rep: 2 },
             img: 'places/underground/bar.jpg',
             done: 'You took %G% down to the bar in the underground city. She drank, laughed too loud, danced with a stranger and then with you, and fell asleep on your shoulder on the way back.'
