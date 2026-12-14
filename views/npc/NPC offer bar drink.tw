@@ -60,7 +60,7 @@
 			<<set _herSubGain = 1>>
 			<<set _herCorruptionGain = 0>>
 			<<set _herDrinkStrong = false>>
-			<<set _herDrunkGain = randomInteger(10, 20)>>
+			<<set _herDrunkGain = setup.drunkGain($tmpGirl, randomInteger(10, 20))>>
 			<<set _herDrinkName = setup.getRandomElement(setup.barDrinkNames.fruity)>>
 			<<set $player.money -= _herCost>>
 			<<set $tmpGirl.drunk = Math.min(99, ($tmpGirl.drunk ?? 0) + _herDrunkGain)>>
@@ -88,7 +88,7 @@
 			<<set _herSubGain = 2>>
 			<<set _herCorruptionGain = 1>>
 			<<set _herDrinkStrong = true>>
-			<<set _herDrunkGain = randomInteger(20, 40)>>
+			<<set _herDrunkGain = setup.drunkGain($tmpGirl, randomInteger(20, 40))>>
 			<<set _herDrinkName = setup.getRandomElement(setup.barDrinkNames.strong)>>
 			<<set $player.money -= _herCost>>
 			<<set $tmpGirl.drunk = Math.min(99, ($tmpGirl.drunk ?? 0) + _herDrunkGain)>>
@@ -129,12 +129,12 @@
 				<<set _herCorruptionGain = 0>>
 				<<if _herDrinkStrong>>
 					<<set _herCost = 7>>
-					<<set _herDrunkGain = randomInteger(20, 40)>>
+					<<set _herDrunkGain = setup.drunkGain($tmpGirl, randomInteger(20, 40))>>
 					<<set _herDrinkName = setup.getRandomElement(setup.barDrinkNames.strong)>>
 					<<set _askLine = setup.getRandomElement(setup.barDrinkAskLines.strong)>>
 				<<else>>
 					<<set _herCost = 5>>
-					<<set _herDrunkGain = randomInteger(10, 20)>>
+					<<set _herDrunkGain = setup.drunkGain($tmpGirl, randomInteger(10, 20))>>
 					<<set _herDrinkName = setup.getRandomElement(setup.barDrinkNames.fruity)>>
 					<<set _askLine = setup.getRandomElement(setup.barDrinkAskLines.fruity)>>
 				<</if>>

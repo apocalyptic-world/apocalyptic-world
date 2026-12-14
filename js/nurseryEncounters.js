@@ -25,6 +25,8 @@ setup.nurseryEncounters = {
     WARD_PICK_CHANCE: 40,
     FAVORED_PICK_CHANCE: 25,
     OWN_BABY_CHANCE: 60,
+    /* Percent chance per guest house visit that a caretaker brings a kid over to a parent */
+    VISITING_PARENT_CHANCE: 20,
     /* Percent chance that a teen found here during lessons has a good reason */
     EXCUSED_CHANCE: 20,
     /* How much more likely a topic is once a trait leans it that way */
@@ -71,7 +73,8 @@ setup.nurseryEncounters = {
             id: 'visitingParent',
             passage: 'Nursery encounter - visiting parent',
             location: 'guesthouse',
-            slots: ['gettingReady', 'schoolHours', 'afterSchool', 'bedtime'],
+            /* Not while they're getting the kids ready for school, nor once it's the kids' bedtime: 09:00 to 19:00 */
+            slots: ['schoolHours', 'afterSchool'],
             cast: function (ctx) {
                 const self = setup.nurseryEncounters;
                 const carer = ctx.carers.random();
@@ -86,6 +89,9 @@ setup.nurseryEncounters = {
                     cast[parent.id === kid.family.mother ? 'mother' : 'father'] = parent;
                 });
                 return cast;
+            },
+            odds: function () {
+                return setup.nurseryEncounters.VISITING_PARENT_CHANCE;
             }
         },
         {
@@ -297,9 +303,9 @@ setup.nurseryEncounters = {
         return this.healthyKids(0, 17).filter(kid => kid.family?.mother === npc.id || kid.family?.father === npc.id);
     },
 
-    /** Same as the milk barn: late in a pregnancy, or a milker */
+    /** Same as the milk barn: pregnant, a milker, or nursing after a birth */
     isLactating: function (npc) {
-        return (npc.pregnancy ?? 0) >= 7 || (npc.traits ?? []).includes('milker');
+        return setup.lactation.producing(npc);
     },
 
     burnoutRisk: function (npc, ctx) {

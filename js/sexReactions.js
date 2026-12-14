@@ -675,7 +675,7 @@ setup.sexReactions = {
 				"*breathless* Is this what you came for, %mcName%?  *pressing closer*  ...tell me I'm giving you what you wanted...",
 				"*cradling your head gently* Mmmhh...  *softly*  ...let me give you this...  *quietly*  ...I have so much, and I want so much to share it with you, %mcName%..."
 			] },
-			{ when: npc => ((npc.traits ?? []).includes('milker') || (npc.pregnancy ?? 0) >= 60), chance: 60, lines: [
+			{ when: npc => setup.lactation.canPump(npc), chance: 60, lines: [
 				"Mmmhh, %mcName%...  Careful, I'm sensitive, and you're going to make me leak...",
 				"Ohh, %mcName%!  My nipples are so tender right now, and your tongue feels exquisite...",
 				"*cradling your head* Mmmm, %McName%... Do you like my milk?  It's all yours...",

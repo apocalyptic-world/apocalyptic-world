@@ -319,7 +319,8 @@ setup.noticeBoard = {
         },
         rations: {
             cat: 'wish', weight: 3, mode: 'give',
-            pick: nb => { const g = nb.rand(nb.adultGuests().filter(g => !nb.busy(g.id))); return g ? { giver: g } : null; },
+            /* not from someone already eating extra portions from the kitchen (setup.kitchenManage) */
+            pick: nb => { const g = nb.rand(nb.adultGuests().filter(g => !nb.busy(g.id) && !setup.kitchenManage.eatsExtra(g))); return g ? { giver: g } : null; },
             build: (nb, d) => ({ title: d.giver.name + ' asks for extra rations', note: 'I am always hungry. Could I get a little extra? Three rations would carry me through the week.', need: { food: 3 }, deadline: 3 }),
             reward: { rel: 3, happy: 8, rep: 2 },
             done: 'You left three rations on %G%\'s bed. %They% ate one on the spot, sitting on the floor, and hid the other two under %their% pillow.'
@@ -327,7 +328,7 @@ setup.noticeBoard = {
         dayoff: {
             cat: 'wish', weight: 3, mode: 'scene', label: 'Give %them% two days off',
             pick: nb => { const g = nb.rand(nb.adultGuests().filter(g => !nb.busy(g.id) && g.assignedTo && !/companion/.test(g.assignedTo) && typeof g.rest === 'undefined')); return g ? { giver: g } : null; },
-            build: (nb, d) => ({ title: d.giver.name + ' asks for two days off', note: 'I have worked every single day since I got here. Two days. That is all I am asking for.', deadline: 2 }),
+            build: (nb, d) => ({ title: d.giver.name + ' asks for two days off', note: 'I worked myself to the bone this week. Two days. That is all I am asking for.', deadline: 2 }),
             reward: { rel: 3, happy: 12, rep: 2 },
             act: (nb, req, g) => { g.rest = { days: 2, reason: 'dayoff' }; },
             done: 'You told %G% to take two days for %themself%. %They% slept until noon, then spent the afternoon doing absolutely nothing, and looked better for it than %they% had in weeks.'

@@ -20,7 +20,7 @@
 	<strong><<=$tmpGirl.name>> relationship increased by 3</strong>
 	<br /><br />
 <</if>>
-<<if $tmpGirl.traits.includes('sensitive_tits')>>
+<<if ($tmpGirl.traits ?? []).includes('sensitive_tits')>>
 	<<set _milkbottlechance = 50>>
 	<<set $tmpGirl.happy = Math.min($tmpGirl.happy + 3, 100)>>
 	<<if $tmpGirl.horny < 80>>
@@ -39,7 +39,10 @@
 		<br /><br />
 	<</if>>
 <</if>>
-<<if setup.percentageChance(_milkbottlechance)>>
+<<set _gotMilk = setup.percentageChance(_milkbottlechance)>>
+/* Milking keeps a nursing mother's milk coming: +1-2 days, doubled with a bottle (setup.lactation) */
+<<run setup.lactation.milked($tmpGirl, _gotMilk)>>
+<<if _gotMilk>>
 	<<pickup $backpack 'milk' 1>>
 	<strong>You managed to get one bottle of milk.</strong>
 	<br /><br />

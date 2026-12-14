@@ -53,6 +53,23 @@ The mine and quarry could become a cornerstone for your settlement's growth, pro
 		<<if _qWorkers.length>>
 			<br />Basement workers: <<=_qWorkers.join(', ')>>.
 		<</if>>
+		/* Approach the overseer while they're out here on duty, the same way as the mistress in the basement */
+		<<if setup.isAtWork(_qOverseer, $weather)>>
+			<<set _qOverseerI = $guests.indexOf(_qOverseer)>>
+			<br /><br />
+			<<link `'Approach ' + _qOverseer.name`>>
+				<<set $tmpGirl = $guests[_qOverseerI]>>
+				<<set $tmpGirl.location = 'quarry'>>
+				<<set $tmpGirlBack = 'Quarry'>>
+				<<set $tmpGirlViewBack = 'NPC view - guest'>>
+				<<set $tmpGirlCapture to false>>
+				<<set $tmpGirlInvite to false>>
+				<<set $tmpGirl.rape to false>>
+				<<set $guestId = _qOverseerI>>
+				<<unset $slaveId, $charId, $childId>>
+				<<goto 'NPC view - guest'>>
+			<</link>>
+		<</if>>
 	</div>
 <</if>>
 <br /><br />

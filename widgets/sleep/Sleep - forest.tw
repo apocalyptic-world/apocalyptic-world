@@ -3,6 +3,8 @@
 <<if typeof _npc.stats['forest'] === 'undefined'>>
     <<set _npc.stats['forest'] = 0>>
 <</if>>
+/* experience is lost to a drunk xanax blackout (setup.xanaxBlackout) */
+<<if !setup.xanaxBlackout.lost(_npc, 'forest work', 'forest', _npc.stats['forest'] > 100)>>
 <<set _npc.stats['forest']++>>
 <<if (_npc.skills ?? []).includes('teacher') && setup.percentageChance(30)>>
 	<<set _npc.stats['forest']++>>
@@ -16,6 +18,7 @@
 	<</if>>
 	<<run _npc.skills.push('woodcraft')>>
 	<<run setup.sleepMessages.addJob('<span class="skill">' + _npc.name + ' learned the woodcraft skill</span>', 'forest')>>
+<</if>>
 <</if>>
 /* Extra portions from the kitchen (setup.kitchenManage) count as strength for getting home safely */
 <<set _forestStrength = (_npc.strength ?? 0) + setup.kitchenManage.bonus(_npc, 'forestStrength', 'forest')>>

@@ -41,7 +41,7 @@
 <<set _seenAnnivPairs = new Set()>>
 /* Names behind each count, shown on hover like the pregnant and virgin lists */
 <<set _workNames = {}>>
-<<set _ageNames = {}, _beautyNames = {}>>
+<<set _ageNames = {}, _beautyNames = {}, _heights = []>>
 <<set _countTip = function (names) {
 	names = names ?? [];
 	if (!names.length) return 0;
@@ -74,6 +74,7 @@
 		<<set _settlementStatsData.agelvl[_agePeriod]++>>
 		<<set _ageNames[_agePeriod] ??= []>>
 		<<run _ageNames[_agePeriod].push(_statsNpc.name)>>
+		<<run _heights.push({ cm: setup.humans.heightOf(_statsNpc), name: _statsNpc.name })>>
 		/* Beauty past 100 is still stunning */
 		<<set _beautyLevel = setup.beautyDescription(Math.min(_statsNpc.beauty ?? 0, 100))>>
 		<<set _settlementStatsData.beautylvl[_beautyLevel]++>>
@@ -93,7 +94,7 @@
 		<<set _settlementStatsData.wood +=  (_statsNpc.strength > 30 ? 2 : 1) + 
 			((_statsNpc.skills ?? []).includes('woodcraft') ? 1 : 0) + setup.npcInventoryHas(_statsNpc, 'axe')>>
 	<<elseif _job === 'milk_barn'>>
-			<<set _settlementStatsData.milk += _statsNpc.pregnancy >= 7 || (_statsNpc.traits ?? []).includes('milker') ? 1/3 : 0>>
+			<<set _settlementStatsData.milk += setup.lactation.producing(_statsNpc) ? 1/3 : 0>>
 	<<elseif _job === 'scavenging'>>
 		/* should consider: chance of not coming home == lower average */
 		<<set _settlementStatsData.scav += (_statsNpc.skills ?? []).includes('scavenger') ? 1.5 : 1>>
@@ -319,6 +320,18 @@
 	<tr><td>... in school:</td><td><<=_settlementStatsData.people.student ?? 0>></td></tr>
 	<tr><td>... babies, pre-school:</td><td><<=_settlementStatsData.food.none ?? 0>></td></tr>
 	<tr><td>&nbsp;</td><td> </td></tr>
+	/* The team out on an expedition (js/expedition.js): exp.day is days done, they come home the morning after the last one */
+	<<set _infoExp = $game.expedition>>
+	<<if _infoExp || ($game.location.world ?? false)>>
+		<tr><th colspan="3">Venturing on an expedition</th></tr>
+		<<if _infoExp>>
+			<tr><td><<=_infoExp.name>>:</td><td><<=_countTip(_infoExp.members.map(n => n.name))>></td>
+				<td>Day <<=Math.min(_infoExp.day + 1, _infoExp.days)>> of <<=_infoExp.days>> (expected return: Day <<=_infoExp.start + _infoExp.days>>)</td></tr>
+		<<else>>
+			<tr><td colspan="3">No team out. (Send one from the world map in the garage)</td></tr>
+		<</if>>
+		<tr><td>&nbsp;</td><td> </td></tr>
+	<</if>>
 	<<if setup.eveningSchool.isBuilt()>>
 		<tr><th colspan="3">Learning after work</th></tr>
 		<<set _infoInstructors = setup.eveningSchool.instructorIndices().map(i => $guests[i])>>
@@ -380,8 +393,13 @@
 	<tr><td>Average adult age:</td><td><<= _age>></td>
 		<td><<=setup.infoCharts.ages(Object.keys(_settlementStatsData.agelvl).map(label => ({ label: label, names: _ageNames[label] ?? [] })))>></td>
 	</tr>
+	<<if _heights.length>>
+		<tr><td>Adult heights:</td>
+			<td></td><td><<=setup.infoCharts.heights(_heights)>></td>
+		</tr>
+	<</if>>
 	<tr><td>Beauty distribution:</td>
-		<td colspan=2><<=setup.infoCharts.beauty(Object.keys(_settlementStatsData.beautylvl).map(label => ({ label: label, names: _beautyNames[label] ?? [] })))>></td>
+		<td></td><td><<=setup.infoCharts.beauty(Object.keys(_settlementStatsData.beautylvl).map(label => ({ label: label, names: _beautyNames[label] ?? [] })))>></td>
 	</tr>
 	<<if _settlementStatsData.anniversary.length>>
 		<tr>

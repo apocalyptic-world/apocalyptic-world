@@ -13,7 +13,33 @@ setup.bathSchedule = {
     attendant:  { from: '20:00', to: '22:00', p: 70 },
     streets:    { from: '08:00', to: '12:00', p: 20 },
     nightclub:  { from: '14:00', to: '18:00', p: 60 },
-    school:     { from: '15:00', to: '22:00', p: 60 }
+    strip_club: { from: '12:00', to: '16:00', p: 60 },
+    school:     { from: '15:00', to: '22:00', p: 60 },
+    church:     { from: '18:00', to: '21:00', p: 60 },
+    caretaker:  { from: '21:00', to: '22:00', p: 70 },
+    // Quarry crews come off a fixed 08:00-18:00 shift covered in dust; the overseer goes first
+    quarry:     { from: '18:00', to: '21:00', p: 60 },
+    overseer:   { from: '18:00', to: '20:00', p: 60 },
+    // Evening school instructors, one key per class (setup.eveningSchool.classes), before their 18:00 class
+    'instructor-mechanic':   { from: '16:00', to: '18:00', p: 60 },
+    'instructor-shopkeeper': { from: '16:00', to: '18:00', p: 60 },
+    'instructor-doctor':     { from: '16:00', to: '18:00', p: 60 },
+    'instructor-teacher':    { from: '16:00', to: '18:00', p: 60 },
+    'instructor-cook':       { from: '16:00', to: '18:00', p: 60 }
+};
+
+// The bathhouse board's rows: [{ label, from, to }], sorted by start, then end, then name (the times are
+// zero-padded HH:MM, so they compare as text). Instructors have one key per class but share hours: one row.
+// (Kept out of the passage: SugarCube rewrites a bare `to` in macro code into `=`, which breaks `to:` keys.)
+setup.bathScheduleRows = function () {
+    const rows = [];
+    for (const [job, slot] of Object.entries(setup.bathSchedule)) {
+        const isInstructor = job.startsWith('instructor-');
+        if (isInstructor && rows.some(r => r.label === 'Instructor')) continue;
+        const label = isInstructor ? 'Instructor' : job.charAt(0).toUpperCase() + job.slice(1).replace(/_/g, ' ');
+        rows.push({ label, from: slot.from, to: slot.to });
+    }
+    return rows.sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to) || a.label.localeCompare(b.label));
 };
 
 // Canonical work hours for every outside job.

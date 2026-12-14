@@ -12,7 +12,8 @@
  *             'nursery', 'bathhouse' or 'basement'. Nothing spicy in the nursery, the hospital or the district.
  *   focus:    which nuns it is for: 'kind', 'love', 'power' or 'any'
  *   ferals:   optional, 'yes' if feral nuns can be in it too, 'only' if it is only for them. Left out, they aren't.
- *   hours:    optional [from, to], when it can happen
+ *   hours:    optional [from, to], when it can happen. The guest house scenes run past the end of the shift, off duty:
+ *             to 20:00, or to 22:00 for the ones that can lead to sex
  *   offDuty:  optional, true if it can happen while the nun is off duty (awake and well, anywhere in the settlement)
  *   settlers: optional, true if settlers are in the scene, so it needs the settlement to have some
  *   slaves:   optional, true if the nun tends to slaves in it, so it needs the base policy letting nuns serve them
@@ -85,6 +86,8 @@ setup.churchEncounters = {
     SERMON_OFFER_SUB: 20,
     SERMON_OFFER_CORRUPTION: 40,
     SERMON_JOIN_CHANCE: 35,
+    /* Love bath: percent chance guests who have already bathed today are in the running too, for a massage afterwards */
+    AFTER_BATH_CHANCE: 30,
     /* What the household can give: { item: count }, or caps */
     DONATIONS: [{ item: 'food', count: 10 }, { item: 'wood', count: 20 }, { item: 'cloth', count: 5 }, { caps: 30 }],
     /* Small but real offenses, as "caught ..." */
@@ -101,6 +104,8 @@ setup.churchEncounters = {
             id: 'holyMediation',
             passage: 'Church encounter - holy mediation',
             location: 'guesthouse',
+            hours: ['08:00', '20:00'],
+            offDuty: true,
             focus: 'kind',
             cast: function (nun) {
                 const self = setup.churchEncounters;
@@ -116,6 +121,8 @@ setup.churchEncounters = {
             id: 'holyComfort',
             passage: 'Church encounter - holy comfort',
             location: 'guesthouse',
+            hours: ['08:00', '20:00'],
+            offDuty: true,
             focus: 'kind',
             cast: function (nun) {
                 const self = setup.churchEncounters;
@@ -130,6 +137,8 @@ setup.churchEncounters = {
             id: 'loveMediation',
             passage: 'Church encounter - love mediation',
             location: 'guesthouse',
+            hours: ['08:00', '22:00'],
+            offDuty: true,
             focus: 'love',
             cast: function (nun) {
                 const self = setup.churchEncounters;
@@ -146,6 +155,8 @@ setup.churchEncounters = {
             id: 'powerConfession',
             passage: 'Church encounter - power confession',
             location: 'guesthouse',
+            hours: ['08:00', '22:00'],
+            offDuty: true,
             focus: 'power',
             cast: function (nun) {
                 const self = setup.churchEncounters;
@@ -167,6 +178,8 @@ setup.churchEncounters = {
             id: 'powerNeedy',
             passage: 'Church encounter - power needy',
             location: 'guesthouse',
+            hours: ['08:00', '22:00'],
+            offDuty: true,
             focus: 'power',
             cast: function (nun) {
                 const self = setup.churchEncounters;
@@ -206,6 +219,8 @@ setup.churchEncounters = {
             id: 'holyExpecting',
             passage: 'Church encounter - holy expecting',
             location: 'guesthouse',
+            hours: ['08:00', '20:00'],
+            offDuty: true,
             focus: 'kind',
             ferals: 'yes',
             cast: function (nun) {
@@ -281,6 +296,8 @@ setup.churchEncounters = {
             id: 'powerCouple',
             passage: 'Church encounter - power couple',
             location: 'guesthouse',
+            hours: ['08:00', '22:00'],
+            offDuty: true,
             focus: 'power',
             cast: function (nun) {
                 const self = setup.churchEncounters;
@@ -385,18 +402,29 @@ setup.churchEncounters = {
             hours: ['08:00', '24:00'],
             cast: function (nun) {
                 const self = setup.churchEncounters;
-                /* Someone bathing in their slot on the schedule, drawn to the nun, with the rules allowing it */
-                const bathers = (variables().guests ?? []).filter(npc => npc.location === 'bathhouse'
+                /*
+                 * Someone bathing, or due a bath now (NPC schedule only puts a bather here for the one passage their roll
+                 * comes up), drawn to the nun, with the rules allowing it. The passage gives a due one their bath.
+                 * Sometimes one who has already bathed today too, cast as 'lingering', who only gets the massage.
+                 */
+                const afterBath = setup.percentageChance(self.AFTER_BATH_CHANCE);
+                const bathers = (variables().guests ?? []).filter(npc => (npc.location === 'bathhouse' || self.dueForBath(npc) || (afterBath && self.bathedToday(npc)))
                     && self.canTalk(npc, [nun])
                     && self.likes(npc, nun)
                     && self.pairOk(npc, nun, nun));
-                return bathers.length ? { nun: nun, guest: bathers.random() } : null;
+                if (!bathers.length) {
+                    return null;
+                }
+                const guest = bathers.random();
+                return guest.location === 'bathhouse' || !guest.washedBathhouse ? { nun: nun, guest: guest } : { nun: nun, lingering: guest };
             }
         },
         {
             id: 'feralFertile',
             passage: 'Church encounter - feral fertile',
             location: 'guesthouse',
+            hours: ['08:00', '22:00'],
+            offDuty: true,
             focus: 'love',
             ferals: 'only',
             cast: function (nun) {
@@ -447,6 +475,8 @@ setup.churchEncounters = {
             id: 'powerLesson',
             passage: 'Church encounter - power lesson',
             location: 'guesthouse',
+            hours: ['08:00', '22:00'],
+            offDuty: true,
             focus: 'power',
             nun: nun => setup.churchEncounters.mcOk(nun),
             cast: function (nun) {
@@ -540,6 +570,38 @@ setup.churchEncounters = {
             && (item.focus === 'any' || setup.churchService.focus(npc) === item.focus)
             && (setup.isAtWork(npc, v.weather) || (item.offDuty && this.awake(npc)))
             && (!item.nun || item.nun(npc, ctx)));
+    },
+
+    /**
+     * A guest who hasn't bathed today and could now, by the same rules as NPC schedule: in their job's slot on
+     * setup.bathSchedule, or any time for a job without one. Not while at work or in evening class.
+     */
+    dueForBath: function (npc) {
+        const v = variables();
+        if (!(v.game.location.bathhouse ?? false) || npc.washedBathhouse || setup.getAge(npc) < 18
+            || setup.eveningSchool.attends(npc) || setup.isAtWork(npc, v.weather)) {
+            return false;
+        }
+        const slot = setup.bathSchedule[npc.assignedTo];
+        return !slot || timeBetween(slot.from, slot.to);
+    },
+
+    /** A guest who has had their bath today and is free to come back for a massage: not at work or in evening class */
+    bathedToday: function (npc) {
+        const v = variables();
+        return !!npc.washedBathhouse && (v.game.location.bathhouse ?? false) && setup.getAge(npc) >= 18
+            && !setup.eveningSchool.attends(npc) && !setup.isAtWork(npc, v.weather);
+    },
+
+    /** Gives a guest who was due a bath (dueForBath) their bath for the day, as NPC schedule would have */
+    bathe: function (npc) {
+        npc.location = 'bathhouse';
+        if (npc.washedBathhouse) {
+            return;
+        }
+        npc.washedBathhouse = true;
+        setup.wash(npc);
+        npc.happy = Math.min(100, (npc.happy ?? 0) + 3);
     },
 
     /** Up and about somewhere in the settlement: not asleep, not sick */
@@ -1116,11 +1178,21 @@ setup.churchEncounters = {
 
     /** Chance that the guests patch things up on their own, from the nun's temperament and time at the church */
     reconcileChance: function (nun) {
+        return Math.clamp(this.reconcileRaw(nun), 0, this.RECONCILE_MAX);
+    },
+
+    /** reconcileChance before the clamp */
+    reconcileRaw: function (nun) {
         const has = trait => setup.personality.has(nun, trait);
         const up = ['compassionate', 'organized', 'confident'].filter(has).length * this.RECONCILE_UP;
         const down = ['nervous', 'critical'].filter(has).length * this.RECONCILE_DOWN + (has('careless') ? this.CARELESS_PENALTY : 0);
         const experience = Math.floor((nun.stats?.church ?? 0) / this.EXPERIENCE_DAYS) * this.EXPERIENCE_STEP;
-        return Math.clamp(this.RECONCILE_BASE + up - down + experience, 0, this.RECONCILE_MAX);
+        return this.RECONCILE_BASE + up - down + experience;
+    },
+
+    /** True once more nights at the church can't raise her reconcile chance any further */
+    experienceMaxed: function (nun) {
+        return this.reconcileRaw(nun) >= this.RECONCILE_MAX;
     },
 
     /** The first thing on the VICES list that npc likes, or null */

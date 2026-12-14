@@ -5,7 +5,10 @@
 <<if typeof _npc.stats['quarry'] === 'undefined'>>
     <<set _npc.stats['quarry'] = 0>>
 <</if>>
-<<set _npc.stats['quarry']++>>
+/* days on the job unlock the extra haul at 20; lost to a drunk xanax blackout (setup.xanaxBlackout) */
+<<if !setup.xanaxBlackout.lost(_npc, 'quarry work', 'quarry', _npc.stats['quarry'] >= 20)>>
+    <<set _npc.stats['quarry']++>>
+<</if>>
 
 <<set _randomItem = either('coal', 'stone')>>
 <<set _itemCount = 1>>

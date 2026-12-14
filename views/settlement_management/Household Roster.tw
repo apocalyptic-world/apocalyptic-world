@@ -180,8 +180,10 @@
 				break;
 			case 'milk_barn':
 				if (typeof npc.pregnancy !== 'undefined') {
-					var lactating = npc.pregnancy >= 7 || (npc.traits ?? []).includes('milker');
-					add('Pregnancy', npc.pregnancy, 'Produces milk from month 7 (or with the Milker trait)', lactating ? 'lvl-good' : 'lvl-bad');
+					add('Pregnancy', npc.pregnancy, 'Produces milk from day 7 (or with the Milker trait)', setup.lactation.producing(npc) ? 'lvl-good' : 'lvl-bad');
+				}
+				if (setup.lactation.showGauge(npc)) {
+					add('Lactation', setup.lactation.days(npc), 'Days of milk left after the birth; ' + (setup.lactation.isSensitive(npc) ? 'the barn fills it up to ' + setup.lactation.range(npc)[1] + ' (sensitive tits)' : 'the barn keeps it at ' + setup.lactation.range(npc)[0] + ' or more'), 'lvl-good');
 				}
 				break;
 		}

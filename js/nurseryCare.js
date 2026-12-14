@@ -252,6 +252,7 @@ setup.nurseryCare = {
         setup.nurseryEncounters.log = null;
         const workers = this.caretakers().filter(npc => typeof npc.sick === 'undefined' && typeof npc.rest === 'undefined');
         for (const npc of workers) {
+            if (setup.xanaxBlackout.lost(npc, 'nursery work', 'nursery', (npc.stats?.caretaker ?? 0) > setup.nurseryBehavior.VETERAN_DAYS)) continue; // drunk on xanax (js/npc/inventory.js)
             npc.stats ??= {};
             npc.stats.caretaker = (npc.stats.caretaker ?? 0) + 1;
         }
