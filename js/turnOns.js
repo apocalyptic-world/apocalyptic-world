@@ -79,19 +79,59 @@ setup.turnOns = {
         return null;
     },
 
+    /** Same rule as the titjob button (Mc fuck actions). */
+    hasTitjob(npc) {
+        return [0, 2].includes(npc.gender ?? 0) && ['medium', 'big'].includes(npc.breasts);
+    },
+
+    /** Acts the scene can offer this NPC at all (body, traits and content settings, as in Mc fuck actions). */
     possible(npc) {
         const sadistic = (npc.traits ?? []).includes('sadistic');
         return Object.keys(this.LIST).filter(key => {
             const t = this.LIST[key];
-            if (key === 'topping' || key === 'getting_head') return [1, 2].includes(npc.gender) || sadistic;
+            if (key === 'topping' || key === 'getting_head') {
+                return (settings.gaysEnabled || settings.transEnabled) && ([1, 2].includes(npc.gender) || sadistic);
+            }
+            if (t.breasts && !this.hasTitjob(npc)) return false;
             return !t.genders || t.genders.includes(npc.gender ?? 0);
         });
+    },
+
+    /** The finish buttons for this favourite only come up during anal, so it can't go with disliking anal. */
+    needsAnal(npc, key) {
+        if (!(npc.gender ?? 0)) return false;
+        return key === 'creampie' || (key === 'pull_out' && !this.hasTitjob(npc));
+    },
+
+    /** A breeder wants it in her pussy, so she never dislikes pussy fucking. */
+    breederClash(npc, key) {
+        return key === 'pussy' && (npc.traits ?? []).includes('breeder');
+    },
+
+    /** A random act she dislikes that fits her traits and favourites. */
+    pickDislike(npc, pool, likes) {
+        const traitKeys = Object.entries(this.TRAIT_LIKES).filter(([t]) => (npc.traits ?? []).includes(t)).map(([, k]) => k);
+        return either(pool.filter(k => k !== 'kissing' && !likes.includes(k) && !traitKeys.includes(k) && !this.breederClash(npc, k)
+            && !(k === 'anal' && likes.some(l => this.needsAnal(npc, l))))) ?? null;
+    },
+
+    /** Swaps favourites she can never be given (picked before possible() and needsAnal() ruled them out) and a
+     *  breeder's dislike of pussy fucking. Found ones stay. */
+    repair(npc) {
+        const t = npc.turnOns, pool = this.possible(npc);
+        const ok = k => pool.includes(k) && !(t.dislike === 'anal' && this.needsAnal(npc, k));
+        for (const key of t.likes.filter(k => !(t.found ?? []).includes(k) && !ok(k))) {
+            const swap = either(pool.filter(k => ok(k) && k !== t.dislike && !t.likes.includes(k)));
+            t.likes.splice(t.likes.indexOf(key), 1, ...(swap ? [swap] : []));
+        }
+        if (this.breederClash(npc, t.dislike) && !(t.found ?? []).includes(t.dislike)) t.dislike = this.pickDislike(npc, pool, t.likes);
+        return t;
     },
 
     /** Picks her favourites and dislike once. Returns npc.turnOns. */
     ensure(npc) {
         if (!npc) return null;
-        if (npc.turnOns?.likes) return npc.turnOns;
+        if (npc.turnOns?.likes) return this.repair(npc);
         const pool = this.possible(npc);
         const likes = [];
         for (const [trait, key] of Object.entries(this.TRAIT_LIKES)) {
@@ -103,9 +143,7 @@ setup.turnOns = {
             if (!key) break;
             likes.push(key);
         }
-        const traitKeys = Object.entries(this.TRAIT_LIKES).filter(([t]) => (npc.traits ?? []).includes(t)).map(([, k]) => k);
-        const dislike = either(pool.filter(k => k !== 'kissing' && !likes.includes(k) && !traitKeys.includes(k))) ?? null;
-        npc.turnOns = { likes, dislike, found: [] };
+        npc.turnOns = { likes, dislike: this.pickDislike(npc, pool, likes), found: [] };
         return npc.turnOns;
     },
 

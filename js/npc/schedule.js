@@ -128,9 +128,15 @@ setup.intercessionChance = function (npc, weather) {
 // Returns an array of real indices into arr, sorted by sortBy.
 // 'N' = name, 'P' = pregnancy desc, 'A' = assignment (companions: the Set of companion ids, sorted as 'companion')
 // Any unrecognised sortBy returns indices in original order.
-setup.npcSortedIndices = function (arr, sortBy, companions) {
+// byArrival: that order is by npc.arrivalNo first (setup.stampArrivals), unnumbered NPCs after it in array order.
+setup.npcSortedIndices = function (arr, sortBy, companions, byArrival) {
     var companionIds = new Set(companions ? setup.companions.ids(companions) : []);
     var indices = arr.map(function (_, i) { return i; });
+    if (byArrival) {
+        indices.sort(function (a, b) {
+            return (arr[a].arrivalNo ?? Number.MAX_SAFE_INTEGER) - (arr[b].arrivalNo ?? Number.MAX_SAFE_INTEGER);
+        });
+    }
     if (sortBy === 'N') {
         indices.sort(function (a, b) {
             return arr[a].name < arr[b].name ? -1 : arr[a].name > arr[b].name ? 1 : 0;
@@ -149,6 +155,20 @@ setup.npcSortedIndices = function (arr, sortBy, companions) {
         });
     }
     return indices;
+};
+
+/**
+ * Numbers the guests in their current list order (npc.arrivalNo), before some of them leave $guests for a while and are
+ * pushed back at the end (expeditions). Guests who have a number keep it; newer ones continue from the highest used.
+ */
+setup.stampArrivals = function (guests) {
+    var g = variables().game;
+    guests.forEach(function (npc) {
+        if (typeof npc.arrivalNo === 'undefined') {
+            g.arrivalNo = (g.arrivalNo ?? 0) + 1;
+            npc.arrivalNo = g.arrivalNo;
+        }
+    });
 };
 
 /**
@@ -172,7 +192,7 @@ setup.npcSortedIndices = function (arr, sortBy, companions) {
  * to its root ancestor, so every generation sorts directly after its parent.
  */
 setup.npcGroupedIndices = function(arr, sortBy, companions, sortSpouses, sortOffspring) {
-    var base = setup.npcSortedIndices(arr, sortBy, companions);
+    var base = setup.npcSortedIndices(arr, sortBy, companions, true);
     if (!sortSpouses && !sortOffspring) return base;
 
     var entries = base.map(function(idx, rank) {

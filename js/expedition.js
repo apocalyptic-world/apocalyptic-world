@@ -194,6 +194,7 @@ setup.expedition = {
         const bandages = packBandages ? Math.min(team.length, setup.cabinInventory.count('bandage')) : 0;
         if (bandages > 0) setup.cabinInventory.drop('bandage', bandages);
 
+        setup.stampArrivals(v.guests); /* so they get their place in the guest list back */
         for (const npc of team) {
             setup.companions.remove(npc);
             delete npc.assignedTo;
@@ -408,6 +409,8 @@ setup.expedition = {
         if (!exp) return;
         exp.day++;
         const lines = [];
+        /* not in $guests, so the sleep loop skips them: without this they come home still asleep or drunk */
+        for (const npc of exp.members) setup.sleep.resetDailyFlags(npc);
 
         exp.food -= exp.members.length;
         if (exp.food < 0) {
@@ -524,6 +527,7 @@ setup.expedition = {
         g.expeditionStragglers = list.filter((s) => {
             if (day < s.day) return true;
             v.guests.push(s.npc);
+            setup.sleep.resetDailyFlags(s.npc);
             s.npc.sick = { days: 3, desc: 'hurt on an expedition', id: 'expedition' };
             expNote('<strong>' + setup.displayName(s.npc) + '</strong> walked through the gate at dawn, thin and filthy, days after the rest of the expedition. Everyone had given ' + setup.pronounceWho(s.npc) + ' up for dead.');
             return false;

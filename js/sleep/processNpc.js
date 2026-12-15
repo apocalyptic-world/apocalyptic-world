@@ -7,6 +7,16 @@ setup.sleep.guestWouldLeave = function(npc) {
         && setup.getAge(npc) >= 18;
 };
 
+// Flags that last until the next morning. Also used for guests away from $guests (js/expedition.js).
+setup.sleep.resetDailyFlags = function(npc) {
+    Object.assign(npc, {
+        talked: false, milked: false, groped: false, washed: false,
+        workout: false, gift: false, cosmetics: false, drunk: 0,
+        offerSlave: false, sleeping: false, washedBathhouse: false,
+        offeredFood: false, offeredSoda: false, offeredWhippit: false
+    });
+};
+
 // Per-NPC daily tick. All pure-data work that doesn't need <<include>> passages,
 // $storage/.drop(), or <<guestLeft>>. Removals are deferred into opts.pendingRemovals
 // so the caller can splice/guestLeft in reverse-index order after the loop ends.
@@ -42,12 +52,7 @@ setup.sleep.processNpc = function(npc, opts) {
     }
 
     // ── Daily flag reset ─────────────────────────────────────────────────────
-    Object.assign(npc, {
-        talked: false, milked: false, groped: false, washed: false,
-        workout: false, gift: false, cosmetics: false, drunk: 0,
-        offerSlave: false, sleeping: false, washedBathhouse: false,
-        offeredFood: false, offeredSoda: false, offeredWhippit: false
-    });
+    setup.sleep.resetDailyFlags(npc);
 
     npc.stats = npc.stats || {};
 
