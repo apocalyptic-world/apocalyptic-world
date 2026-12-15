@@ -209,6 +209,22 @@ setup.quietField = {
         this.comfort(record, this.COMFORT[how] + (extra.comfort ?? 0));
     },
 
+    /**
+     * One board for a whole group who died somewhere else (Octavia's tribe). Nobody lies under it.
+     * opts: { id, name, how, lines: [story sentences], count }
+     */
+    addGroup(opts) {
+        const q = this.state();
+        if (q.graves.some(g => g.id === opts.id)) return;
+        const day = variables().game.day;
+        q.graves.push({
+            id: opts.id, name: opts.name, gender: 0, cls: 'girl', color: null, src: null, initials: '', age: null, minor: false,
+            day, came: null, job: null, basement: false, wife: false, pregnant: false, how: opts.how, kind: 'group',
+            byMc: false, oldAge: false, loved: [], grave: 'marker', buried: day, gifts: [],
+            group: { lines: opts.lines ?? [], count: opts.count ?? null }
+        });
+    },
+
     /** Those who loved them get part of their spirits back */
     comfort(record, share) {
         for (const l of record.loved) {
@@ -351,6 +367,7 @@ setup.quietField = {
 
     /** The life behind the name, as sentences, only from what really happened */
     story(g) {
+        if (g.group) return g.group.lines.slice();
         const He = setup.pronounceWhat(g, true), he = setup.pronounceWhat(g), him = setup.pronounceWho(g), his = setup.pronounceWhos(g);
         const out = [];
         if (g.came) {

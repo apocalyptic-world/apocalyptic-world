@@ -1,0 +1,237 @@
+:: Octavia \[Event\] - Mira's Voice
+<h1 class="ptitle">OCTAVIA</h1>
+<br />
+<<if typeof $characters.octavia.quests.mira_day !== 'undefined'>>
+	<<goto 'Wood cabin'>>
+<<else>>
+	<<set $characters.octavia.quests.mira_day = $game.day>>
+	<<if $characters.octavia.quests.emberclaw_ready_day>>
+		Octavia was waiting for you at the edge of her camp, away from the fire and the warriors, as if she did not want them to hear. Her boots were caked with mud up to the ankle. She had been walking all night.
+	<<else>>
+		Octavia was sitting on the floor of her room with her back against the bed, still in her boots. They were caked with mud up to the ankle. She had been out all night, and she had not slept.
+	<</if>>
+	<br /><br />
+	<<octavia>>
+		I went back. To the old camp. I told myself I was only going to look at it from the hill.
+	<</octavia>>
+	<br />
+	She turned her knife over in her hands, over and over.
+	<br /><br />
+	<<octavia>>
+		They're still up there. In the trees. Nobody ever came for them. We didn't. I didn't.
+	<</octavia>>
+	<br />
+	<<octavia>>
+		I got as far as the first tree. And something called my name.
+	<</octavia>>
+	<br />
+	Her voice cracked on it, and she waited until she had it back.
+	<br /><br />
+	<<octavia>>
+		There's a crow. It sits above the place where Mira was lying. And it says my name in her voice. Not like her. In her voice. "Octavia?" Like she's looking for me in the dark.
+	<</octavia>>
+	<br />
+	<<octavia>>
+		I ran. Me. I ran from a bird. I can't go back in there alone, and I can't leave them hanging another night.
+	<</octavia>>
+	<br />
+	She looked up at you, and she did not ask. She did not have to.
+	<br /><br />
+	<<link 'Go with her to the old camp'>>
+		<<addhours 3>>
+		<<goto "Octavia [Event] - Mira's Voice #2">>
+	<</link>>
+<</if>>
+
+:: Octavia \[Event\] - Mira's Voice #2
+<h1 class="ptitle">THE OLD CAMP</h1>
+<br />
+You smelled it from the hill, before the trees parted. Then you saw it.
+<br /><br />
+<center>
+	<<image 'places/octavia/mira_camp.jpg' sfw>>
+</center>
+<br />
+The camp was the way you had left it, only older. The burned huts had fallen in on themselves and grown grass. And the trees were still full.
+<br /><br />
+Weather and birds had done what weather and birds do. What hung from the branches no longer looked much like people: long, dark, dried things turning slowly on their ropes, clothes faded to the colour of bark, hair moving in the wind. Some of the ropes had rotted through, and what had been on them lay in the grass below, scattered by animals. The crows had been at all of them. Every face you could still see had empty eyes.
+<br /><br />
+Octavia stopped at the first tree. Her hands were shaking, so she made fists of them.
+<br /><br />
+<<octavia>>
+	That's Ren. He made the arrows. That's his sister, next to him. They put them next to each other. Somebody took the time to put them next to each other.
+<</octavia>>
+<br />
+Then, from high in the big oak in the middle of the camp, a girl's voice called out.
+<br /><br />
+<center>
+	<<image 'places/octavia/mira_crow.jpg' sfw>>
+</center>
+<br />
+<blockquote><em>"Octavia?"</em></blockquote>
+<br />
+A crow, black and ragged, on the branch above a patch of flattened grass where a girl had once lain with her eyes open until Octavia closed them. It tilted its head and called again, and the voice was young and frightened and completely human.
+<br /><br />
+<blockquote><em>"Octavia, they're here. Octavia? Where are you?"</em></blockquote>
+<br />
+Octavia made a sound you had never heard from her, and her knees went. You caught her before she hit the ground. She held on to your coat with both fists and shook, and the crow watched her with one bright eye, and said her name again, softly, the way Mira must have said it at the very end, when she knew nobody was coming.
+<br /><br />
+<<octavia>>
+	She was calling me. The whole time they were doing it, she was calling for me. And I was out there with you, being clever.
+<</octavia>>
+<br />
+There was nothing true you could say that would help, so you said nothing. You held her until she let go of your coat by herself.
+<br /><br />
+<<octavia>>
+	Alright. Alright. Get the ladder from the store hut. If it's still there.
+<</octavia>>
+<br /><br />
+<<link 'Cut them down'>>
+	<<addhours 5>>
+	<<energy -30>>
+	<<goto "Octavia [Event] - Mira's Voice #3">>
+<</link>>
+
+:: Octavia \[Event\] - Mira's Voice #3
+<h1 class="ptitle">THE OLD CAMP</h1>
+<br />
+It took the whole day.
+<br /><br />
+You went up the ladder with the knife and Octavia stood underneath. Every time, she said the name before you cut. Ren. Talia. Old Hask, who taught the children to swim. Brin and Brin's mother. Some of them came down whole, light as kindling. Some did not. The ropes had grown into the bark in places, and you had to saw. Twice you had to climb down and walk away and stand with your hands on your knees until you could go back up.
+<br /><br />
+Octavia never walked away. She laid each one out on the grass in a row, straightened what could be straightened, and put the scattered ones back together as well as she could, piece by careful piece, without a word of complaint, the way you would make a bed for someone who was coming home late.
+<br /><br />
+The crow followed you from tree to tree. Now and then it said <em>"Octavia?"</em> and each time she answered, <em>"I'm here,"</em> without looking up, and went on working.
+<br /><br />
+By evening there were <<=setup.miraVoice.DEAD>> of them in the row. Mira was the last. You carried her together.
+<br /><br />
+<<link 'Build the fire'>>
+	<<addhours 2>>
+	<<goto "Octavia [Event] - Mira's Voice #4">>
+<</link>>
+
+:: Octavia \[Event\] - Mira's Voice #4
+<h1 class="ptitle">THE OLD CAMP</h1>
+<br />
+<<if !setup.quietField.state().graves.some(g => g.id === 'emberclaw_tribe')>>
+	<<set $characters.octavia.relationship = Math.min(($characters.octavia.relationship ?? 0) + 10, 100)>>
+	<<run setup.miraVoice.addMarker()>>
+<</if>>
+The Emberclaw did not bury their dead. They gave them to the fire, so the ember could carry them up, Octavia said. So nothing would be left in the ground for anyone to dig up and laugh at.
+<br /><br />
+You built it from what was left of the huts: charred beams, the posts of the meeting house, the frame of the drying rack Mira had built badly and been teased about for a month. You laid them all on it together, side by side, the way they had lived.
+<br /><br />
+<center>
+	<<image 'places/octavia/mira_pyre.jpg' sfw>>
+</center>
+<br />
+When it was ready, Octavia made a torch from a strip of her own shirt and a broken spear shaft, and stood in front of them for a long time with it burning in her hand.
+<br /><br />
+<center>
+	<<image 'places/octavia/mira_torch.jpg' sfw>>
+</center>
+<br />
+Then she lit it herself. 
+<br /><br />
+<center>
+	<<image 'places/octavia/mira_fire.jpg' sfw>>
+</center>
+<br />
+When it caught, she stood as close as the heat allowed, and she spoke. Not to you. In the old words of her people, low and steady, and then the names, all <<=setup.miraVoice.DEAD>> of them, one last time. Her face was wet and she did not wipe it.
+<br /><br />
+<<octavia>>
+	Go up. Go on up. I'm here. I'm sorry I wasn't. I'm here now.
+<</octavia>>
+<br />
+The fire burned into the night. The sparks went up into the trees, the same trees, and for a while the branches were full of light instead.
+<br /><br />
+When it had burned down, the crow came. It landed on a charred post at the edge of the embers, close to Octavia, closer than it had dared all day, and looked at her.
+<br /><br />
+<blockquote><em>"Octavia?"</em></blockquote>
+<br />
+<<octavia>>
+	It's the last thing left of her voice. Everything else just went up with the smoke.
+<</octavia>>
+<br /><br />
+<div id="mv_keep">
+	<<linkreplace 'Tell her to take it home'>>
+		<<run $('#mv_free').hide()>>
+		<<set $characters.octavia.quests.mira_crow_day = $game.day>>
+		<<you>>
+			Take it home. Somebody should still be saying her name.
+		<</you>>
+		<br />
+		Octavia crouched and held out a crust from her pocket without looking at the bird. It thought about it for a long time. Then it hopped down, took the crust, and stepped up onto her wrist as if it had been waiting all along to be asked.
+		<br /><br />
+		<<octavia>>
+			Alright. You can come. But you're learning some other words.
+		<</octavia>>
+		<br />
+		It rode home on her shoulder the whole way.
+		<br /><br />
+		<<link 'Walk home'>>
+			<<addhours 3>>
+			<<goto "Octavia [Event] - Mira's Voice #5">>
+		<</link>>
+	<</linkreplace>>
+</div>
+<div id="mv_free">
+	<<linkreplace 'Tell her to let it stay with them'>>
+		<<run $('#mv_keep').hide()>>
+		<<set $characters.octavia.quests.mira_crow_free_day = $game.day>>
+		<<you>>
+			It belongs here. With them.
+		<</you>>
+		<br />
+		She nodded slowly. Then she stood up and walked to the crow, and it did not fly away.
+		<br /><br />
+		<<octavia>>
+			You can stop calling now. I came. I'm here. She can rest.
+		<</octavia>>
+		<br />
+		The crow looked at her for a long moment. Then it opened its wings and went up into the smoke over the embers, and up again, and you lost it against the dark. It did not call again. You both listened for a long time.
+		<br /><br />
+		<<link 'Walk home'>>
+			<<addhours 3>>
+			<<goto "Octavia [Event] - Mira's Voice #5">>
+		<</link>>
+	<</linkreplace>>
+</div>
+
+:: Octavia \[Event\] - Mira's Voice #5
+<h1 class="ptitle">HOME</h1>
+<br />
+You walked home through the dark without talking. Halfway there, Octavia took your hand and did not let go of it until the gate.
+<br /><br />
+<<octavia>>
+	I want them somewhere I can go to. Not the camp. I can't go back to the camp again. But somewhere.
+<</octavia>>
+<br />
+So the next morning she took a long board from the woodpile, and sat in the Quiet Field with her knife until noon, and carved <<=setup.miraVoice.DEAD>> names into it, small and straight and careful. Mira's was last. Under the names she carved a single ember.
+<br /><br />
+<strong>(Octavia: Relationship +10. A board for the Emberclaw stands in the Quiet Field.)</strong>
+<br /><br />
+<<link 'Leave her with it'>>
+	<<goto 'Wood cabin'>>
+<</link>>
+
+:: Octavia - crow
+/* The crow in her room or camp: one line, or once the scene where it says its first word in her voice */
+<<if setup.miraVoice.wordReady()>>
+	<<set $characters.octavia.quests.mira_word_day = $game.day>>
+	<br />
+	The crow hopped down from its perch onto the table in front of you, looked up at Octavia, and said, quite clearly, in her own low voice:
+	<br /><br />
+	<blockquote><em>"Home."</em></blockquote>
+	<br />
+	Octavia put her hand over her mouth. For a moment you could not tell if she was going to laugh or cry, and then she did both.
+	<br /><br />
+	<<octavia>>
+		I've been saying it to it every night. Every single night. It's the only word I wanted it to have from me.
+	<</octavia>>
+	<br /><br />
+<<elseif setup.miraVoice.hasCrow()>>
+	<br />
+	<<=setup.miraVoice.crowLine()>>
+	<br /><br />
+<</if>>
