@@ -1,0 +1,322 @@
+:: Quiet field - the dead [Place]
+/* Interstitial (setup.quietField.redirect): somebody died where the player stood, or at home. Asks what happens to the body. */
+<h1 class="ptitle">THE DEAD</h1>
+<br />
+<<set _qfState = setup.quietField.state()>>
+<<set _qfNext = _qfState.next ?? 'Wood cabin'>>
+<<set _qfHome = (_qfState.pending[0] ?? {}).kind === 'home'>>
+<<set _qfBodies = _qfState.pending.filter(function (r) { return (r.kind === 'home') === _qfHome; })>>
+<<if !_qfBodies.length>>
+	<<goto _qfNext>>
+<<else>>
+	<<set _qfOne = _qfBodies.length === 1 ? _qfBodies[0] : null>>
+	<<set _qfHim = _qfOne ? setup.pronounceWho(_qfOne) : 'them'>>
+	<<set _qfHe = _qfOne ? setup.pronounceWhat(_qfOne) : 'they'>>
+	<<set _qfHis = _qfOne ? setup.pronounceWhos(_qfOne) : 'their'>>
+	<<if _qfHome>>
+		<<if _qfOne && _qfOne.byMc>>
+			You looked at your hands first. Then you looked at <<=setup.quietField.names(_qfBodies)>>.
+			<br /><br />
+			It got quiet very quickly after it was done. <<=ucfirst(_qfHis)>> eyes were still open. They had already gone dull, like something left out in the dust.
+		<<elseif _qfOne && _qfOne.oldAge>>
+			<<image 'places/cabin/quiet_field_blanket.jpg' 'sfw'>>
+			<br />
+			<<=setup.quietField.names(_qfBodies)>> had died in the night. In bed, with <<=_qfHis>> hands folded on the blanket, as if <<=_qfHe>> had known and had got ready for it.
+			<br /><br />
+			Out here hardly anybody got old enough to die like that. Somebody had already closed <<=_qfHis>> eyes. Somebody else had put <<=_qfHis>> shoes next to the bed, side by side, and nobody would say who.
+		<<else>>
+			<<image 'places/cabin/quiet_field_blanket.jpg' 'sfw'>>
+			<br />
+			<<=setup.quietField.names(_qfBodies)>> <<=_qfOne ? 'was' : 'were'>> dead. <<=ucfirst(_qfHe)>> lay under a blanket that was too short, so you could see <<=_qfHis>> feet.
+			<br /><br />
+			Nobody had touched <<=_qfHim>> since. They stood around in doorways and waited for you to say something.
+		<</if>>
+		<br /><br />
+		<<include 'Quiet field - choices home'>>
+	<<else>>
+		You couldn't just walk on. <<=setup.quietField.names(_qfBodies)>> <<=_qfOne ? 'was' : 'were'>> still lying there, and the flies had found <<=_qfHim>> before you had caught your breath.
+		<br /><br />
+		You knelt down. <<=ucfirst(_qfHis)>> skin was still warm. That was the worst part of it. You wiped the dirt from <<=_qfOne ? _qfHis + ' mouth' : 'their mouths'>> with your thumb, and for a second it looked as if <<=_qfHe>> would say something.
+		<br /><br />
+		<<include 'Quiet field - choices out'>>
+	<</if>>
+<</if>>
+
+
+:: Quiet field - choices home
+/* needs _qfBodies, _qfOne, _qfHe, _qfHim, _qfHis, _qfNext */
+<div id="qf_home_bury">
+	<<set _qfLabel = 'Bury ' + _qfHim + ' in the field'>>
+	<<link _qfLabel>>
+		<<run setup.quietField.move(_qfBodies, 'home')>>
+		<<goto 'Quiet field - burial'>>
+	<</link>>
+</div>
+<div id="qf_home_drag">
+	<<set _qfLabel = 'Drag ' + _qfHim + ' into the forest'>>
+	<<linkreplace _qfLabel>>
+		<<run $('#qf_home_bury').hide()>>
+		<<addmins 45>>
+		<<energy -10>>
+		You took <<=_qfOne ? _qfHim : 'them, one after another,'>> by the ankles. <<=ucfirst(_qfHis)>> <<=_qfOne ? 'head' : 'heads'>> knocked on every root on the way. Past the last of the stumps you let go, wiped your palms on your trousers and went home without looking back.
+		<br /><br />
+		You could hear the crows before you reached the yard.
+		<<run setup.quietField.abandon(_qfBodies)>>
+		<br /><br />
+		<<link 'Continue'>>
+			<<goto _qfNext>>
+		<</link>>
+	<</linkreplace>>
+</div>
+
+
+:: Quiet field - choices out
+/* needs _qfBodies, _qfOne, _qfHe, _qfHim, _qfHis, _qfNext */
+<<set _qfThings = setup.quietField.thingsText(_qfBodies)>>
+<div class="qf-choice" id="qf_out_home">
+	<<set _qfLabel = 'Bring ' + _qfHim + ' home'>>
+	<<linkreplace _qfLabel>>
+		<<run $('.qf-choice').not('#qf_out_home').hide()>>
+		<<addhours 2>>
+		<<energy -25>>
+		<<image 'places/cabin/quiet_field_body.jpg' 'sfw'>>
+		<br />
+		You tied <<=_qfHim>> into <<=_qfOne ? 'a blanket' : 'blankets'>> and started for home. It was much heavier than you had thought. Every few hundred steps you had to stop and put <<=_qfHim>> down, and every time you were careful with <<=_qfOne ? _qfHis + ' head' : 'their heads'>>, as if that still mattered.
+		<br /><br />
+		Somewhere on the way you noticed that you had been talking to <<=_qfHim>>.
+		<<run setup.quietField.move(_qfBodies, 'home')>>
+		<br /><br />
+		<<link 'Carry on home'>>
+			<<goto 'Quiet field - burial'>>
+		<</link>>
+	<</linkreplace>>
+</div>
+<div class="qf-choice" id="qf_out_lie">
+	<<set _qfLabel = 'Bury ' + _qfHim + ' here'>>
+	<<linkreplace _qfLabel>>
+		<<run $('.qf-choice').not('#qf_out_lie').hide()>>
+		<<addhours 1>>
+		<<energy -15>>
+		You had no shovel. You used a flat stone, and your hands, and the ground gave up about as much as you needed and not one inch more.
+		<br /><br />
+		You put the earth on <<=_qfOne ? _qfHis + ' face' : 'their faces'>> last. You couldn't do it while you were looking, so you looked at the trees. Then you carried stones until nothing with teeth would get at <<=_qfHim>>.
+		<<for _qfR range _qfBodies.slice()>>
+			<<run setup.quietField.takeThings(_qfR)>>
+			<<run setup.quietField.bury(_qfR, 'lie')>>
+		<</for>>
+		<br /><br />
+		At home you told them where it was, and somebody painted <<=_qfOne ? 'a board' : 'boards'>> for the quiet field.
+		<<if _qfThings>>
+			<br /><br />
+			<strong>(You kept: <<=_qfThings>>)</strong>
+		<</if>>
+		<br /><br />
+		<<link 'Continue'>>
+			<<goto _qfNext>>
+		<</link>>
+	<</linkreplace>>
+</div>
+<<if _qfThings>>
+	<div class="qf-choice" id="qf_out_take">
+		<<set _qfLabel = 'Take ' + _qfHis + ' things and go'>>
+		<<linkreplace _qfLabel>>
+			<<run $('.qf-choice').not('#qf_out_take').hide()>>
+			<<addmins 10>>
+			You went through <<=_qfHis>> pockets quickly, the way you would with a stranger. <<=_qfOne ? ucfirst(_qfHis) + ' arm' : 'An arm'>> slid down and touched your knee, and you pushed it away.
+			<<for _qfR range _qfBodies>>
+				<<run setup.quietField.takeThings(_qfR)>>
+				<<set _qfR.took = true>>
+			<</for>>
+			<<run setup.quietField.abandon(_qfBodies)>>
+			<br /><br />
+			<strong>(You took: <<=_qfThings>>)</strong>
+			<br /><br />
+			At home you said there had been no time. It was almost true.
+			<br /><br />
+			<<link 'Continue'>>
+				<<goto _qfNext>>
+			<</link>>
+		<</linkreplace>>
+	</div>
+<</if>>
+<div class="qf-choice" id="qf_out_leave">
+	<<set _qfLabel = 'Leave ' + _qfHim + ' there'>>
+	<<linkreplace _qfLabel>>
+		<<run $('.qf-choice').not('#qf_out_leave').hide()>>
+		You pulled a blanket over <<=_qfOne ? _qfHis + ' face' : 'their faces'>> and went. After twenty steps the wind took it. You heard it flap, and you didn't turn around.
+		<<run setup.quietField.abandon(_qfBodies)>>
+		<br /><br />
+		At home you said there had been no time. It was almost true.
+		<br /><br />
+		<<link 'Continue'>>
+			<<goto _qfNext>>
+		<</link>>
+	<</linkreplace>>
+</div>
+
+
+:: Quiet field - search list
+/* included in Outside: the dead who are still lying out there */
+<<set _qfSearch = setup.quietField.searchable()>>
+<<if _qfSearch.length>>
+	<div class="leads-list">
+		<strong>Still out there</strong>
+		<<for _qfS range _qfSearch>>
+			<<capture _qfS>>
+				<div>
+					<<=setup.quietField.names([_qfS])>>, <<=_qfS.how>> (<<=setup.quietField.daysLeftText(_qfS)>>):
+					<br />
+					<<if _qfS.searchedDay === $game.day>>
+						You already looked today
+					<<elseif $player.energy >= setup.quietField.SEARCH_ENERGY && hasTime(setup.quietField.SEARCH_HOURS) && timeBetween('07:00', '20:00')>>
+						<<link 'Look for the body'>>
+							<<set setup.quietField.state().searching = _qfS.id>>
+							<<goto 'Quiet field - search'>>
+						<</link>>
+					<<else>>
+						Look for the body [Need <<=setup.quietField.SEARCH_ENERGY>> energy, <<=setup.quietField.SEARCH_HOURS>> hours, daytime]
+					<</if>>
+				</div>
+			<</capture>>
+		<</for>>
+	</div>
+<</if>>
+
+
+:: Quiet field - search [Place]
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+<<set _qfState = setup.quietField.state()>>
+<<set _qfNext = 'Outside'>>
+<<set _qfBodies = _qfState.waiting.filter(function (r) { return r.id === _qfState.searching; })>>
+<<if !_qfBodies.length>>
+	<<goto 'Outside'>>
+<<else>>
+	<<set _qfOne = _qfBodies[0]>>
+	<<set _qfHim = setup.pronounceWho(_qfOne)>>
+	<<set _qfHe = setup.pronounceWhat(_qfOne)>>
+	<<set _qfHis = setup.pronounceWhos(_qfOne)>>
+	<<set _qfAge = $game.day - _qfOne.day>>
+	<<addhours setup.quietField.SEARCH_HOURS>>
+	<<energy `-setup.quietField.SEARCH_ENERGY`>>
+	<<set _qfOne.searchedDay = $game.day>>
+	<<if _qfOne.kind === 'dragged'>>
+		<<image 'places/outside/quiet_field_trail.jpg' 'sfw'>>
+		<br />
+	<</if>>
+	<<if _qfOne.kind === 'left'>>
+		You went back to the place where you had left <<=setup.quietField.names(_qfBodies)>>. You remembered every turn of the way, though you had been trying not to.
+	<<elseif _qfAge === 0>>
+		The trail <<=setup.quietField.names(_qfBodies)>> had left was easy to follow. Broken grass, one boot, then a long dark smear that had not dried yet. You picked up the boot. You didn't know why.
+	<<elseif _qfAge === 1>>
+		You went out to look for <<=setup.quietField.names(_qfBodies)>>. The blood had gone brown overnight. You lost the trail twice and found it again by the flies.
+	<<else>>
+		You went out to look for <<=setup.quietField.names(_qfBodies)>>. There was no trail anymore. You followed the crows.
+	<</if>>
+	<br /><br />
+	<<if !setup.percentageChance(setup.quietField.findChance(_qfOne))>>
+		You searched until your voice was gone. You had been calling <<=_qfHis>> name, you noticed, as if <<=_qfHe>> might answer.
+		<br /><br />
+		You didn't find <<=_qfHim>>.
+		<br /><br />
+		<<link 'Go back'>>
+			<<goto 'Outside'>>
+		<</link>>
+	<<else>>
+		<<if _qfAge === 0>>
+			<<=ucfirst(_qfHe)>> was lying on <<=_qfHis>> side with one arm under <<=_qfHis>> head, like somebody asleep. You walked around to the other side, and then you had to sit down.
+			<<if _qfOne.kind === 'dragged'>>
+				The wolves had started with the soft parts.
+			<<else>>
+				<<=ucfirst(_qfHis)>> fingernails were full of earth. <<=ucfirst(_qfHe)>> had not died when you left. <<=ucfirst(_qfHe)>> had tried to crawl after you.
+			<</if>>
+		<<elseif _qfAge === 1>>
+			You smelled <<=_qfHim>> first. <<=ucfirst(_qfHis)>> face had swollen until it belonged to nobody, and something small moved under the shirt when you touched it. But the hands were still <<=_qfHis>> hands. You held on to one of them until your stomach had finished.
+			<<if _qfOne.kind === 'left'>>
+				<br /><br />
+				<<=ucfirst(_qfHe)>> was a good thirty steps from where you had left <<=_qfHim>>. All of them in your direction.
+			<</if>>
+		<<else>>
+			There wasn't a face. There was hair, and a jaw, and a coat that moved by itself because of what was living inside it. You would not have known who it was.
+			<br /><br />
+			But around the wrist there was a piece of string with a knot in it. <<=ucfirst(_qfHe)>> had worn it as long as you had known <<=_qfHim>>. You had never asked what it was for.
+		<</if>>
+		<br /><br />
+		<<include 'Quiet field - choices out'>>
+	<</if>>
+<</if>>
+
+
+:: Quiet field - streets list
+/* included in Streets: the city keeps the dead for a few days and burns what nobody claims */
+<<set _qfStreets = setup.quietField.inStreets()>>
+<<if _qfStreets.length>>
+	<div class="leads-list">
+		<strong>Unclaimed</strong>
+		<<for _qfS range _qfStreets>>
+			<<capture _qfS>>
+				<div>
+					<<=setup.quietField.names([_qfS])>> lies in the cold room behind the pumps. They burn what nobody claims (<<=setup.quietField.daysLeftText(_qfS)>>).
+					<br />
+					<<link 'Claim the body'>>
+						<<set setup.quietField.state().searching = _qfS.id>>
+						<<goto 'Quiet field - claim'>>
+					<</link>>
+				</div>
+			<</capture>>
+		<</for>>
+	</div>
+<</if>>
+
+
+:: Quiet field - claim [Place]
+<h1 class="ptitle">UNDERGROUND CITY</h1>
+<br />
+<<set _qfState = setup.quietField.state()>>
+<<set _qfBodies = _qfState.waiting.filter(function (r) { return r.id === _qfState.searching; })>>
+<<if !_qfBodies.length>>
+	<<goto 'Streets'>>
+<<else>>
+	<<set _qfOne = _qfBodies[0]>>
+	<<set _qfHim = setup.pronounceWho(_qfOne)>>
+	<<set _qfHe = setup.pronounceWhat(_qfOne)>>
+	<<set _qfHis = setup.pronounceWhos(_qfOne)>>
+	<<image 'places/cabin/quiet_field_blanket.jpg' 'sfw'>>
+	<br />
+	The man with the keys didn't ask for a name. He asked for a number, and when you had none he walked along the row and lifted one sheet after another until you said stop.
+	<br /><br />
+	<<=setup.quietField.names(_qfBodies)>> had a paper tag on one toe. Somebody had written "streets, nobody" on it.
+	<<if [0, 2].includes(_qfOne.gender)>>
+		The lipstick was still perfect. Below the chin there was nothing you wanted to look at for long.
+	<<else>>
+		Below the chin there was nothing you wanted to look at for long.
+	<</if>>
+	<br /><br />
+	"Friend of yours?" the man asked.
+	<br /><br />
+	<div id="qf_claim_yes">
+		<<set _qfLabel = 'Take ' + _qfHim + ' home'>>
+		<<linkreplace _qfLabel>>
+			<<run $('#qf_claim_no').hide()>>
+			<<addhours 1>>
+			<<energy -20>>
+			You told him <<=_qfHis>> name. You told him twice, until he had written it down properly. Then you tore the tag off, and you carried <<=_qfHim>> up all those stairs into the daylight.
+			<<run setup.quietField.move(_qfBodies, 'home')>>
+			<br /><br />
+			<<link 'Carry on home'>>
+				<<goto 'Quiet field - burial'>>
+			<</link>>
+		<</linkreplace>>
+	</div>
+	<div id="qf_claim_no">
+		<<linkreplace 'Shake your head'>>
+			<<run $('#qf_claim_yes').hide()>>
+			"No," you said. He shrugged and let the sheet fall. It didn't cover <<=_qfHis>> hair.
+			<<run setup.quietField.abandon(_qfBodies)>>
+			<br /><br />
+			<<link 'Leave'>>
+				<<goto 'Streets'>>
+			<</link>>
+		<</linkreplace>>
+	</div>
+<</if>>

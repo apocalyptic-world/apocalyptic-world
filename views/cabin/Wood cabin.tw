@@ -30,6 +30,9 @@
     <<grid cabin shop 'Shop' 'Shop' false 1>>
   <</if>>
    <<grid cabin fireplace 'Fire place' 'Fire place'>>
+   <<if setup.quietField.open() && hasTime(0, 30)>>
+    <<grid cabin quiet_field_tile 'Quiet field' 'Quiet field' false 1>>
+   <</if>>
    <<if ($noticeBoard ?? false) && hasTime(0, 30)>>
     <<set _nbCount = $noticeBoard.posted.length>>
     <<set _nbTileLabel = (setup.noticeBoard.hasTownHall() ? 'Town hall' : 'Notice board') + (_nbCount ? ' (' + _nbCount + ')' : '')>>

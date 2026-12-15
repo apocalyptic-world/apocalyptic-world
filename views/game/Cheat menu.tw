@@ -415,6 +415,57 @@
 				<<goto 'Event - The long wait'>>
 				<<script>>Dialog.close();<</script>>
 			<</link>>
+			<<link 'Quiet field: someone dies next to you'>>
+				<<newgirl>>
+				<<run $guests.push(clone($tmpGirl))>>
+				<<unset $tmpGirl>>
+				<<set _cqN = $guests[$guests.length - 1]>>
+				<<set _cqF = $guests.find(function (g) { return g.id !== _cqN.id && setup.getAge(g) >= 18; })>>
+				<<if _cqF>>
+					<<run setup.quietField.cheatFriend(_cqF, _cqN)>>
+				<</if>>
+				<<run setup.quietField.cheatDeath(_cqN, 'here')>>
+				<<guestRemove `$guests.length - 1`>>
+				<<script>>Dialog.close();<</script>>
+				<<goto 'Outside'>>
+			<</link>>
+			<<link 'Quiet field: someone is dragged off by wolves'>>
+				<<newgirl>>
+				<<run $guests.push(clone($tmpGirl))>>
+				<<unset $tmpGirl>>
+				<<set _cqN = $guests[$guests.length - 1]>>
+				<<set _cqF = $guests.find(function (g) { return g.id !== _cqN.id && setup.getAge(g) >= 18; })>>
+				<<if _cqF>>
+					<<run setup.quietField.cheatFriend(_cqF, _cqN)>>
+				<</if>>
+				<<run setup.quietField.cheatDeath(_cqN, 'dragged')>>
+				<<guestRemove `$guests.length - 1`>>
+				<<script>>Dialog.close();<</script>>
+				<<goto 'Outside'>>
+			<</link>>
+			<<link 'Quiet field: someone never comes home'>>
+				<<newgirl>>
+				<<run $guests.push(clone($tmpGirl))>>
+				<<unset $tmpGirl>>
+				<<set _cqN = $guests[$guests.length - 1]>>
+				<<set _cqF = $guests.find(function (g) { return g.id !== _cqN.id && setup.getAge(g) >= 18; })>>
+				<<if _cqF>>
+					<<run setup.quietField.cheatFriend(_cqF, _cqN)>>
+				<</if>>
+				<<run setup.quietField.cheatDeath(_cqN, 'missing')>>
+				<<guestRemove `$guests.length - 1`>>
+				<<script>>Dialog.close();<</script>>
+				<<goto 'Outside'>>
+			<</link>>
+			<<link 'Quiet field: someone dies of old age'>>
+				<<newgirl>>
+				<<set $tmpGirl.birthDate = setup.getBirthDate(80)>>
+				<<run $guests.push(clone($tmpGirl))>>
+				<<unset $tmpGirl>>
+				<<run setup.quietField.oldAge($guests[$guests.length - 1].id)>>
+				<<script>>Dialog.close();<</script>>
+				<<goto 'Wood cabin'>>
+			<</link>>
 			<<link 'Event: Eve - Confession'>>
 				<<run delete $characters.eve.quests.confession_day>>
 				<<goto 'Eve - Confession'>>

@@ -1,0 +1,162 @@
+:: Quiet field - burial [Place]
+/* Buries everybody in $quietField.home. Nothing changes before the last step, so a reload starts the burial over. */
+<h1 class="ptitle">THE QUIET FIELD</h1>
+<br />
+<<set _qfState = setup.quietField.state()>>
+<<set _qfBodies = _qfState.home.slice()>>
+<<if !_qfBodies.length>>
+	<<goto 'Wood cabin'>>
+<<else>>
+	<<set _qfOne = _qfBodies.length === 1 ? _qfBodies[0] : null>>
+	<<set _qfHim = _qfOne ? setup.pronounceWho(_qfOne) : 'them'>>
+	<<set _qfHe = _qfOne ? setup.pronounceWhat(_qfOne) : 'they'>>
+	<<set _qfHis = _qfOne ? setup.pronounceWhos(_qfOne) : 'their'>>
+	<<set _qfByMc = _qfBodies.some(function (r) { return r.byMc; })>>
+	<<set _qfMourners = setup.quietField.mourners(_qfBodies)>>
+	<<set _qfThings = setup.quietField.thingsText(_qfBodies)>>
+	<<set _qfKeep = false>>
+	<<image 'places/cabin/quiet_field_burial.jpg' 'sfw'>>
+	<br />
+	<<if !_qfState.graves.length>>
+		There was no place for it. Nobody had ever said so out loud, but you had known for a while that one day you would need one.
+		<br /><br />
+		You walked around until you came to a strip of grass behind the cabin that nobody had ever found a use for. It was out of the wind. From there you could see the road, and whoever came along it. You put the shovel in.
+	<<else>>
+		You went out to the quiet field with the shovel. There was room next to <<=setup.quietField.names([_qfState.graves[_qfState.graves.length - 1]])>>.
+	<</if>>
+	<br /><br />
+	The top was soft and then it was roots and stones. You dug until you stood in it up to your hips<<if _qfBodies.length > 1>>, and then you climbed out and started on the next one<</if>>.
+	<br /><br />
+	<<if _qfByMc>>
+		Nobody offered to help. When you looked up at the windows, the curtains moved.
+	<<elseif _qfMourners.length>>
+		<<=setup.quietField.names(_qfMourners.slice(0, 4).map(function (m) { return { name: m.npc.name, cls: setup.genderClass(m.npc), color: m.npc.color }; }))>> came out of the house. You hadn't called <<=_qfMourners.length === 1 ? setup.pronounceWho(_qfMourners[0].npc) : 'anyone'>>.
+		<<if _qfMourners[0].tie === 'partner'>>
+			<<=_qfMourners[0].npc.name>> had brought a comb. <<=setup.pronounceWhat(_qfMourners[0].npc, true)>> knelt down, opened the blanket at the top and combed <<=_qfMourners[0].record.name>>'s hair, slowly, all the way through, as if there was somewhere <<=setup.pronounceWhat(_qfMourners[0].record)>> had to be.
+		<</if>>
+	<<else>>
+		You waited a while before you let <<=_qfHim>> down. You thought somebody might still come. Nobody came.
+	<</if>>
+	<br /><br />
+	<<if _qfBodies.some(function (r) { return r.basement; })>>
+		<<set _qfOthers = $guests.filter(function (g) { return setup.getAge(g) >= 18 && !(g.traits ?? []).includes('feral') && !_qfMourners.some(function (m) { return m.npc.id === g.id; }); })>>
+		<<if _qfOthers.length>>
+			<<set _qfWitness = setup.getRandomElement(_qfOthers)>>
+			<<sayNpc _qfWitness>>
+				<<if _qfByMc>>
+					So you kept <<=_qfHim>> down there in the dark, and now <<=_qfHe>> <<=_qfOne ? 'gets' : 'get'>> the sun. That's... No. Nothing. Forget it.
+				<<else>>
+					From the basement? And out here, under the sky? ... Good. I think that's good.
+				<</if>>
+			<</sayNpc>>
+			<br />
+		<</if>>
+	<</if>>
+	<<if _qfThings>>
+		<div id="qf_step_things">
+			<<=ucfirst(_qfHis)>> things lay next to you in the grass: <strong><<=_qfThings>></strong>.
+			<br /><br />
+			<<link 'Bury them too'>>
+				<<set _qfKeep = false>>
+				<<run $('#qf_step_things').hide(); $('#qf_step_words').show()>>
+				<<replace '#qf_things_text'>>You put everything in with <<=_qfHim>>. Somebody would have had a use for it. That was the point.<br /><br /><</replace>>
+			<</link>>
+			<<link 'Keep them for the living'>>
+				<<set _qfKeep = true>>
+				<<run $('#qf_step_things').hide(); $('#qf_step_words').show()>>
+				<<replace '#qf_things_text'>>You put the things aside. The dead don't get hungry, and the rest of you did.<br /><br /><</replace>>
+			<</link>>
+		</div>
+	<</if>>
+	<div id="qf_step_words" @style="_qfThings ? 'display:none' : ''">
+		<span id="qf_things_text"></span>
+		You let <<=_qfHim>> down as gently as two ropes allow. Then there was only the hole, and you, and nothing left to do with your hands.
+		<br /><br />
+		<<link 'Say a few words'>>
+			<<set _qfWords = 'mc'>>
+			<<run $('#qf_step_words').hide()>>
+			<<replace '#qf_step_end'>><<include 'Quiet field - burial end'>><</replace>>
+		<</link>>
+		<<if _qfMourners.length && !_qfByMc>>
+			<<set _qfLabel = 'Let ' + _qfMourners[0].npc.name + ' speak'>>
+			<<link _qfLabel>>
+				<<set _qfWords = 'npc'>>
+				<<run $('#qf_step_words').hide()>>
+				<<replace '#qf_step_end'>><<include 'Quiet field - burial end'>><</replace>>
+			<</link>>
+		<</if>>
+		<<link 'Stay silent'>>
+			<<set _qfWords = 'none'>>
+			<<run $('#qf_step_words').hide()>>
+			<<replace '#qf_step_end'>><<include 'Quiet field - burial end'>><</replace>>
+		<</link>>
+	</div>
+	<div id="qf_step_end"></div>
+<</if>>
+
+
+:: Quiet field - burial end
+/* needs the variables of Quiet field - burial, plus _qfWords and _qfKeep */
+<<if _qfThings && _qfKeep>>
+	You had put the things aside. The dead don't get hungry, and the rest of you did.
+	<br /><br />
+<<elseif _qfThings>>
+	Everything <<=_qfHe>> had owned went into the ground with <<=_qfHim>>.
+	<br /><br />
+<</if>>
+<<if _qfWords === 'mc'>>
+	<<if _qfByMc>>
+		You opened your mouth. There were things people say. You had known some of them once.
+		<br /><br />
+		<<you>>
+			<<=_qfOne ? _qfOne.name : 'I...'>>...
+		<</you>>
+		<br />
+		That was as far as you got. Behind you somebody closed a window, not loudly.
+	<<else>>
+		<<set _qfSpeech = _qfBodies.map(function (r) { return setup.quietField.speech(r); }).join(' ')>>
+		<<you>>
+			I don't know any prayers. <<=_qfSpeech>> I should have said it while <<=_qfHe>> could hear me. So I'm saying it now.
+		<</you>>
+		<br />
+		It wasn't much. It was true, at least.
+	<</if>>
+<<elseif _qfWords === 'npc'>>
+	<<set _qfM = _qfMourners[0]>>
+	<<set _qfMHe = setup.pronounceWhat(_qfM.record)>>
+	<<sayNpc _qfM.npc>>
+		<<if _qfM.tie === 'partner'>>
+			I had a whole speech. I practised it on the stairs. ... You never shut the door behind you. Every single day I said it, shut the door, it's cold. I left it open for you this morning. I'll leave it open.
+		<<elseif _qfM.tie === 'close'>>
+			When I couldn't sleep, <<=_qfMHe>> would lie there and count things with me. Tins. Windows. Stupid things. I got to two hundred last night and there was nobody to say two hundred and one.
+		<<else>>
+			I only wanted to say that <<=_qfMHe>> was here. That's all. Somebody should say it. <<=_qfM.record.name>> was here.
+		<</if>>
+	<</sayNpc>>
+	<br />
+	<<=setup.pronounceWhat(_qfM.npc, true)>> wanted to say more. <<=setup.pronounceWhos(_qfM.npc, true)>> mouth moved, and then <<=setup.pronounceWhat(_qfM.npc)>> just shook <<=setup.pronounceWhos(_qfM.npc)>> head and reached for the shovel.
+<<else>>
+	You didn't say anything. The wind went through the grass, and far off a dog barked, and after a while that was enough.
+<</if>>
+<br /><br />
+The first shovel of earth is the loud one. After that it's only work.
+<<run setup.quietField.finishBurial(_qfBodies, _qfMourners, { words: _qfWords, keep: _qfKeep, byMc: _qfByMc })>>
+<<addhours setup.quietField.BURY_HOURS>>
+<<energy `-setup.quietField.BURY_ENERGY`>>
+<br /><br />
+When it was done you pushed <<=_qfOne ? 'a board' : 'the boards'>> into the ground and burned <<=_qfOne ? 'the name' : 'the names'>> in with a hot nail, letter by letter, so the rain wouldn't take <<=_qfOne ? 'it' : 'them'>>.
+<br /><br />
+<<if _qfThings && _qfKeep>>
+	<strong>(You kept: <<=_qfThings>>)</strong>
+	<br /><br />
+<</if>>
+<<if _qfMourners.length>>
+	<strong>(Those who loved <<=_qfHim>> took some comfort from it<<=_qfByMc ? ', but less than they could have' : '. Relationship +5'>>.)</strong>
+	<br /><br />
+<</if>>
+<<link 'Go inside'>>
+	<<goto 'Wood cabin'>>
+<</link>>
+<<link 'Stay in the field'>>
+	<<goto 'Quiet field'>>
+<</link>>

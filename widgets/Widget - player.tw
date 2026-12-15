@@ -119,6 +119,7 @@
 	/* args[0] = index in guests list
 	   args[1] = why she left, a key of setup.relationshipBetween.departures (the numbers live there)
 	   only NPCs on good terms with her (their relationship > 0) are upset. Use guestRemove when nobody should react. */
+	<<run setup.quietField.departed($guests[_args[0]], _args[1])>> /* the dead and the missing */
 	<<run setup.relationshipBetween.reactToDeparture($guests[_args[0]], _args[1])>>
 	<<guestRemove _args[0]>>
 <</widget>>
@@ -149,6 +150,7 @@
 	/* args[0] = index in slaves list
 	   args[1] = why she left, a key of setup.relationshipBetween.departures (freed for an escape or release)
 	   only NPCs on good terms with her (their relationship > 0) are upset. Use slaveRemove when nobody should react. */
+	<<run setup.quietField.departed($slaves[_args[0]], _args[1])>> /* the dead and the missing */
 	<<run setup.relationshipBetween.reactToDeparture($slaves[_args[0]], _args[1])>>
 	<<slaveRemove _args[0]>>
 <</widget>>

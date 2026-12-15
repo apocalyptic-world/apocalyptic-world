@@ -66,6 +66,7 @@
   <<horny 5>>
   <<set $game.day += 1>>
   <<if ($game.streetsKilledNpc?._killedDay ?? 0) + 3 < $game.day>><<unset $game.streetsKilledNpc>><</if>>
+  <<run setup.quietField.oldAge()>> /* before the guests are processed, so no index into $guests goes stale */
   <<set _settleDaily = setup.settlements.dailyUpdateAll()>>
   <<for _sdi = 0; _sdi < (_settleDaily.destroyed ?? []).length; _sdi++>>
     <<run setup.sleepMessages.addMain(_settleDaily.destroyed[_sdi] + ' has gone quiet. Word is, they didn\'t make it.')>>
@@ -442,6 +443,7 @@
 <<run setup.fire.nightly($game.day, _isHeatWave)>>
 <<run setup.longWait.nightly($game.day)>>
 <<run setup.expedition.nightly($game.day)>>
+<<run setup.quietField.nightly($game.day)>>
 
 <<for _nurseryI to 0; _nurseryI lt ($nursery ?? []).length; _nurseryI++>>
 		<<set _npc = $nursery[_nurseryI]>>

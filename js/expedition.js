@@ -490,6 +490,8 @@ setup.expedition = {
                 g.expeditionStragglers = (g.expeditionStragglers ?? []).concat({ npc: m.npc, day: day + randomInteger(2, 5) });
             }
         }
+        for (const d of exp.dead) setup.quietField.departed(d.npc, 'killed', true);
+        for (const m of exp.missing) setup.quietField.departed(m.npc, 'lost', true);
         for (const d of exp.dead) setup.relationshipBetween.reactToDeparture(d.npc, 'killed');
         for (const m of exp.missing) setup.relationshipBetween.reactToDeparture(m.npc, 'lost');
         for (const c of exp.captured) setup.relationshipBetween.reactToDeparture(c.npc, 'captured');

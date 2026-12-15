@@ -415,6 +415,8 @@ setup.relationshipBetween = {
     departureWarningRedirect: function(destination) {
         const game = variables().game;
         if (!game?.departureWarnings?.length || destination === 'Departure warning' || State.turns < (game.departureWarningsDue ?? 0)) return;
+        // The dead come first: a burial may be all it takes to keep a friend here
+        if (destination.startsWith('Quiet field - ')) return;
         if (!this.flightRiskTexts().length) {
             delete game.departureWarnings;
             delete game.departureWarningsDue;
@@ -666,11 +668,16 @@ setup.relationshipBetween = {
 
 };
 
-/* previous(), looking past the 'Departure warning' interstitial: checks like previous() === 'Wood cabin' (entry encounters)
+/* previous(), looking past the interstitials ('Departure warning', the Quiet Field's choice about a body): checks like previous() === 'Wood cabin' (entry encounters)
    still see the passage the player left, not the warning shown on the way */
 setup.previousPassage = function() {
-    const prev = previous();
-    return prev === 'Departure warning' ? (variables().game?.departureWarningFrom ?? prev) : prev;
+    let prev = previous();
+    // One may have stood right after the other, in either order
+    for (let i = 0; i < 2; i++) {
+        if (prev === 'Departure warning') prev = variables().game?.departureWarningFrom ?? prev;
+        if (prev === 'Quiet field - the dead') prev = variables().quietField?.from ?? prev;
+    }
+    return prev;
 };
 
 /* Chain the departure warning interstitial onto the existing navigation override (Story JavaScript), whichever loaded first */

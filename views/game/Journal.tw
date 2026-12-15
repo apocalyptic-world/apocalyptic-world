@@ -55,6 +55,22 @@
 		<</if>>
 		<br />
 	<</if>>
+	<<set _jnBodies = setup.quietField.searchable()>>
+	<<set _jnStreets = setup.quietField.inStreets()>>
+	<<set _jnUnmarked = setup.quietField.markable()>>
+	<<if _jnBodies.length || _jnStreets.length || _jnUnmarked.length>>
+		<h2>The quiet field</h2>
+		<<for _jnDead range _jnBodies>>
+			<div>&bull; <strong><<=_jnDead.name>></strong> is still lying out there. Look for the body from Outside (<<=setup.quietField.daysLeftText(_jnDead)>>)</div>
+		<</for>>
+		<<for _jnDead range _jnStreets>>
+			<div>&bull; <strong><<=_jnDead.name>></strong> was found dead in the city. Claim the body in the Streets (<<=setup.quietField.daysLeftText(_jnDead)>>)</div>
+		<</for>>
+		<<for _jnDead range _jnUnmarked>>
+			<div>&bull; <strong><<=_jnDead.name>></strong> has no grave. You can put up an empty marker in the quiet field</div>
+		<</for>>
+		<br />
+	<</if>>
 	<<set _jnLeads = setup.interrogation.leads()>>
 	<<if _jnLeads.length>>
 		<h2>Leads</h2>

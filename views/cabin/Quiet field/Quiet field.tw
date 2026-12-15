@@ -1,0 +1,222 @@
+:: Quiet field [Place]
+<h1 class="ptitle">THE QUIET FIELD</h1>
+<br />
+<<set _qfState = setup.quietField.state()>>
+<<set _qfGraves = _qfState.graves.slice().reverse()>>
+<<set _qfMissing = setup.quietField.markable()>>
+<<image 'places/cabin/quiet_field.jpg' 'sfw'>>
+<br />
+<<if !_qfGraves.length>>
+	A strip of grass behind the cabin, out of the wind. There was nobody buried here yet. There was somebody who should have had a place.
+<<elseif _qfGraves.length === 1>>
+	A strip of grass behind the cabin, out of the wind. One board. It looked very small with all that room around it.
+<<elseif _qfGraves.length < 8>>
+	A strip of grass behind the cabin, out of the wind. <<=_qfGraves.length>> boards, not quite in a line. Somebody had pulled the weeds.
+<<else>>
+	The boards stood in rows now. <<=_qfGraves.length>> of them. There was a path worn into the grass between them, and you had helped to make it.
+<</if>>
+<br /><br />
+<<if _qfGraves.length>>
+	<<set _qfBuried = _qfGraves.filter(function (g) { return g.grave !== 'marker'; }).length>>
+	<<set _qfEmpty = _qfGraves.length - _qfBuried>>
+	<div class="qf-count">
+		<strong><<=_qfBuried>></strong> <<=_qfBuried === 1 ? 'person' : 'people'>> buried here<<if _qfEmpty>>, <strong><<=_qfEmpty>></strong> empty <<=_qfEmpty === 1 ? 'marker' : 'markers'>><</if>>
+	</div>
+	<<if _qfGraves.length >= 6>>
+		<br />
+		<<link 'Leave'>>
+			<<goto 'Wood cabin'>>
+		<</link>>
+	<</if>>
+	<br />
+	<div class="qf-graves">
+		<<for _qfGI, _qfG range _qfGraves>>
+			<<set _qfV = setup.quietField.visitor(_qfG)>>
+			<div @class="'qf-card' + (_qfG.grave === 'marker' ? ' qf-empty' : '') + (_qfGI >= setup.quietField.GRAVES_SHOWN ? ' qf-older' : '')" @data-grave="_qfG.id">
+				<div class="qf-card-name"><<=setup.quietField.nameHtml(_qfG)>></div>
+				<div class="qf-card-info"><<if _qfG.age !== null>><<=_qfG.age>> years<br /><</if>>Day <<=_qfG.day>></div>
+				<div class="qf-card-how"><<=setup.quietField.boardText(_qfG)>></div>
+				<<if (_qfG.gifts ?? []).length>>
+					<div class="qf-card-gift"><<=setup.quietField.giftsText(_qfG)>></div>
+				<</if>>
+				<<if _qfV>>
+					<div class="qf-card-visitor"><<=_qfV.npc.name>> is here</div>
+				<</if>>
+			</div>
+		<</for>>
+	</div>
+<</if>>
+<<if _qfGraves.length > setup.quietField.GRAVES_SHOWN>>
+	<div id="qf_older">
+		<<set _qfOlderLabel = 'Show ' + (_qfGraves.length - setup.quietField.GRAVES_SHOWN) + ' older graves'>>
+		<<link _qfOlderLabel>>
+			<<run $('.qf-older').css('display', 'block'); $('#qf_older').hide()>>
+		<</link>>
+		<br />
+	</div>
+<</if>>
+<<if _qfMissing.length>>
+	<div class="leads-list">
+		<strong>No grave</strong>
+		<<for _qfS range _qfMissing>>
+			<<capture _qfS>>
+				<div>
+					<<=setup.quietField.names([_qfS])>>, <<=_qfS.how>>, day <<=_qfS.day>>
+					<br />
+					<<link 'Put up an empty marker'>>
+						<<set setup.quietField.state().view = _qfS.id>>
+						<<goto 'Quiet field - marker'>>
+					<</link>>
+				</div>
+			<</capture>>
+		<</for>>
+	</div>
+<</if>>
+<<link 'Leave'>>
+	<<goto 'Wood cabin'>>
+<</link>>
+<<done>>
+	<<run setup.quietField.bindCards()>>
+<</done>>
+
+
+:: Quiet field - marker [Place]
+<h1 class="ptitle">THE QUIET FIELD</h1>
+<br />
+<<set _qfState = setup.quietField.state()>>
+<<set _qfR = setup.quietField.markable().find(function (r) { return String(r.id) === String(_qfState.view); })>>
+<<if !_qfR>>
+	<<goto 'Quiet field'>>
+<<else>>
+	<<set _qfM = setup.quietField.mourners(_qfR)[0] ?? null>>
+	<<image 'places/cabin/quiet_field_marker.jpg' 'sfw'>>
+	<br />
+	You didn't dig. There was nothing to dig for. You only made a hole for the post, and then you held the board straight with your knee while you burned <<=setup.quietField.names([_qfR])>> into it.
+	<br /><br />
+	<<if _qfM>>
+		<<sayNpc _qfM.npc>>
+			<<if _qfR.known>>
+				So that's all there is. A piece of wood. ... Thank you for the piece of wood.
+			<<elseif _qfM.tie === 'partner'>>
+				Don't press it in so deep. ... In case we have to take it out again.
+			<<else>>
+				Is this it, then? We just stop looking at the road?
+			<</if>>
+		<</sayNpc>>
+		<br />
+		You had no answer to that. The two of you stood there until it got cold.
+	<<else>>
+		It was the emptiest thing you had ever built. You stood in front of it for a while anyway.
+	<</if>>
+	<<addhours 1>>
+	<<energy -10>>
+	<<run setup.quietField.bury(_qfR, 'marker')>>
+	<br /><br />
+	<<link 'Back'>>
+		<<goto 'Quiet field'>>
+	<</link>>
+<</if>>
+
+
+:: Quiet field - grave [Place]
+<h1 class="ptitle">THE QUIET FIELD</h1>
+<br />
+<<set _qfState = setup.quietField.state()>>
+<<set _qfG = _qfState.graves.find(function (r) { return String(r.id) === String(_qfState.view); })>>
+<<if !_qfG>>
+	<<goto 'Quiet field'>>
+<<else>>
+	<<set _qfV = setup.quietField.visitor(_qfG)>>
+	<<set _qfHim = setup.pronounceWho(_qfG)>>
+	<div @class="'qf-board' + (_qfG.grave === 'marker' ? ' qf-empty' : '')">
+		<<if _qfG.src>>
+			<<set _qfSrc = (_qfG.src.includes('http') || _qfG.src.includes('packs/') ? _qfG.src : setup.ImagePath + 'custom_portraits/' + _qfG.src)>>
+			<img class="qf-face" @src="_qfSrc" alt="">
+		<</if>>
+		<div class="qf-board-name"><<=setup.quietField.nameHtml(_qfG)>></div>
+		<div><<if _qfG.age !== null>><<=_qfG.age>> years, <</if>><<=setup.quietField.boardText(_qfG)>></div>
+		<div class="qf-board-day"><<=setup.quietField.dateText(_qfG.day)>></div>
+	</div>
+	<div class="qf-story">
+		<<for _qfLine range setup.quietField.story(_qfG)>>
+			<div><<=_qfLine>></div>
+		<</for>>
+		<<if (_qfG.gifts ?? []).length>>
+			<div class="qf-gifts">Left here: <<=setup.quietField.giftsText(_qfG)>>.</div>
+		<</if>>
+	</div>
+	<br />
+	<<if _qfV>>
+		<<=setup.displayName(_qfV.npc)>> was standing there when you came. <<=setup.pronounceWhat(_qfV.npc, true)>> didn't turn around.
+		<br /><br />
+		<<sayNpc _qfV.npc>>
+			<<=setup.quietField.visitorLine(_qfG, _qfV)>>
+		<</sayNpc>>
+		<br />
+		<<if !_qfG.byMc && _qfG.by !== _qfV.npc.id>>
+			<div id="qf_stand">
+				<<if _qfV.npc.qfStoodDay === $game.day>>
+					You had already stood there with <<=setup.pronounceWho(_qfV.npc)>> tonight.
+					<br /><br />
+				<<else>>
+					<<set _qfLabel = 'Stand with ' + setup.pronounceWho(_qfV.npc)>>
+					<<linkreplace _qfLabel>>
+						<<addmins 20>>
+						<<set _qfV.npc.qfStoodDay = $game.day>>
+						<<set _qfV.npc.relationship = Math.min(100, (_qfV.npc.relationship ?? 0) + 3)>>
+						<<set _qfV.npc.happy = Math.min(100, (_qfV.npc.happy ?? 0) + 5)>>
+						You didn't say anything, and neither did <<=setup.pronounceWhat(_qfV.npc)>>. After some time <<=setup.pronounceWhos(_qfV.npc)>> shoulder came to rest against yours.
+						<br /><br />
+						<strong>(<<=_qfV.npc.name>>: relationship +3, happy +5)</strong>
+						<br /><br />
+					<</linkreplace>>
+				<</if>>
+			</div>
+		<</if>>
+	<</if>>
+	<div id="qf_sit">
+		<<if _qfState.satDay === $game.day>>
+			You had already sat in the field today.
+		<<elseif hasTime(0, 30)>>
+			<<linkreplace 'Sit a while'>>
+				<<addmins 30>>
+				<<energy 10>>
+				<<set _qfState.satDay = $game.day>>
+				<<if _qfG.byMc>>
+					You sat down because your legs wanted to. Nothing came. No anger, and no voice. The grass over <<=_qfHim>> was growing better than anywhere else.
+				<<elseif _qfG.grave !== 'home'>>
+					You sat down and watched the road, not the board. It felt like the right way round.
+				<<elseif $game.day - _qfG.buried < 7>>
+					The earth hadn't settled yet. You put your hand flat on it, and for one terrible second you waited for it to move.
+				<<else>>
+					You told <<=_qfHim>> what had happened lately. It took longer than you thought. When you got up there were two dents in the grass where your heels had been, and older ones beside them that weren't yours.
+				<</if>>
+				<br /><br />
+				<strong>(Energy +10)</strong>
+			<</linkreplace>>
+		<<else>>
+			It was too late to sit down.
+		<</if>>
+	</div>
+	<<set _qfItems = setup.quietField.giftItems()>>
+	<<if _qfItems.length>>
+		<br />
+		Leave something:
+		<br /><br />
+		<div class="qf-leave">
+			<<for _qfI range _qfItems>>
+				<<capture _qfI>>
+					<<set _qfLabel = _qfI.name + ' (' + _qfI.count + ')'>>
+					<<link _qfLabel>>
+						<<run setup.quietField.leaveGift(_qfG, _qfI.id)>>
+						<<goto 'Quiet field - grave'>>
+					<</link>>
+				<</capture>>
+			<</for>>
+		</div>
+	<</if>>
+	<br />
+	<<link 'Back'>>
+		<<goto 'Quiet field'>>
+	<</link>>
+<</if>>
