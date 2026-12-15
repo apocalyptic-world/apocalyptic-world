@@ -22,6 +22,25 @@
     <</if>>
 <</if>>
 <br />
+/* The librarian, while on duty, the same way as the mistress in the basement */
+<<set _librarianI = $guests.findIndex(g => g.assignedTo === 'librarian')>>
+<<if _librarianI !== -1 && setup.isAtWork($guests[_librarianI], $weather)>>
+    <<=setup.displayName($guests[_librarianI])>> is looking after the shelves.
+    <br />
+    <<link `'Approach ' + $guests[_librarianI].name`>>
+        <<set $tmpGirl = $guests[_librarianI]>>
+        <<set $tmpGirl.location = 'library'>>
+        <<set $tmpGirlBack = 'Library'>>
+        <<set $tmpGirlViewBack = 'NPC view - guest'>>
+        <<set $tmpGirlCapture to false>>
+        <<set $tmpGirlInvite to false>>
+        <<set $tmpGirl.rape to false>>
+        <<set $guestId = _librarianI>>
+        <<unset $slaveId, $charId, $childId>>
+        <<goto 'NPC view - guest'>>
+    <</link>>
+    <br /><br />
+<</if>>
 Unread books in your shelves: <strong><<=setup.cabinInventory.count('book')>></strong>
 
 <br /><br />

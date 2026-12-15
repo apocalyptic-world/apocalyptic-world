@@ -7,6 +7,8 @@
     <<set $tmpGirl.quests ??= {}>>
     <<set $tmpGirl.quests.lastInteractionDay = $game.day>>
     <<addmins 5>>
+    /* Lactation stimulation from her nipples counts once per scene (setup.lactation.sceneTick) */
+    <<run setup.lactation.sceneTick()>>
     <<energy `-setup.perks.sexEnergy(5)`>>
     <<if setup.conditionHas('drunk')>>
         <<energy `-setup.perks.sexEnergy(5)`>>
@@ -58,6 +60,14 @@
                 <<set $tmpGirl.horny = Math.min($tmpGirl.horny + _npcHornyGained, 100)>>
             <</if>>
         <</if>>
+        /* Licking the nipples of a woman producing milk: a chance of a mouthful (setup.lactation.nippleMilk).
+           Her horny gain goes up by half, and it counts as stimulation for milk left after a birth. */
+        <<set _nippleLick = setup.lactation.nippleAction($tmpGirl, $sexAction, _npcHornyIncreased ? _npcHornyGained : 0)>>
+        <<set _nippleMilk = _nippleLick.milk, _nippleMilkHorny = _nippleLick.horny>>
+        <<if _nippleMilk>>
+            <<energy 3>>
+            <<if $player.horny < 80>><<horny `Math.min(5, 80 - $player.horny)`>><</if>>
+        <</if>>
         <<set _npcHorny = clone($tmpGirl.horny)>>
         <<showmeter '$npcHornyBar' '_npcHorny / 100'>>
         <<updatemeter '$npcHornyBar' `_npcHorny / 100`>>
@@ -89,6 +99,10 @@
         /* Forced by a man: it sets back any curiosity about men (js/npc/biCurious.js) */
         <<if $sexForced>><<run setup.biCurious.forced($tmpGirl, $player)>><</if>>
          <br />
+        <<if _nippleMilk>>
+            <<=setup.pronounceWhos($tmpGirl, true)>> milk fills your mouth.<strong> (Your energy + 3)</strong>
+            <br />
+        <</if>>
     <</if>>
 
     <<if (_sexActions[$sexAction] ?? false) && $tmpGirl.corruption < _sexActions[$sexAction].maxCorruption>>
@@ -98,7 +112,7 @@
     <</if>>
 
     <<if (_sexActions[$sexAction] ?? false) && _sexActions[$sexAction].positive && _npcHornyIncreased>>
-		<<=setup.pronounceWhos($tmpGirl, true)>> body reacts positively to you. <strong>(Horny + <<=_npcHornyGained>>)</strong>
+		<<=setup.pronounceWhos($tmpGirl, true)>> body reacts positively to you. <strong>(Horny + <<=_npcHornyGained>><<if _nippleMilk && _nippleMilkHorny>> (+<<=_nippleMilkHorny>>)<</if>>)</strong>
 		<br />
     <</if>>
     /* her favourite / disliked acts (js/turnOns.js) */

@@ -140,8 +140,8 @@ setup.sleep.processNpc = function(npc, opts) {
         const tmp = State.temporary;
         let scavengerMissing = false;
 
-        // Kitchen: stat + cook skill
-        if (job === 'kitchen' && !isSick) {
+        // Kitchen: stat + cook skill (lost to a drunk xanax blackout, setup.xanaxBlackout)
+        if (job === 'kitchen' && !isSick && !setup.xanaxBlackout.lost(npc, 'kitchen work', 'kitchen', (npc.stats.kitchen ?? 0) > 100)) {
             npc.stats.kitchen = (npc.stats.kitchen ?? 0) + 1;
             if ((npc.skills ?? []).includes('teacher') && setup.percentageChance(30)) npc.stats.kitchen++;
             npc.stats.kitchen += setup.personality.learnBonus(npc) + setup.library.learnBonus();
@@ -159,14 +159,16 @@ setup.sleep.processNpc = function(npc, opts) {
             if (isHeatWave) {
                 npc.gardenDay = 0;
             } else if (!isGuest || !isDayOff) {
-                npc.stats.garden = (npc.stats.garden ?? 0) + 1;
-                if ((npc.skills ?? []).includes('teacher') && setup.percentageChance(30)) npc.stats.garden++;
-                npc.stats.garden += setup.personality.learnBonus(npc) + setup.library.learnBonus();
-                if (npc.stats.garden > 100 && !(npc.skills ?? []).includes('gardener')) {
-                    npc.skills = npc.skills || [];
-                    npc.skills.push('gardener');
-                    const label = isGuest ? 'gardening' : 'gardener';
-                    setup.sleepMessages.addJob('<span class="skill">' + npc.name + ' learned the ' + label + ' skill</span>', 'garden');
+                if (!setup.xanaxBlackout.lost(npc, 'garden work', 'garden', (npc.stats.garden ?? 0) > 100)) {
+                    npc.stats.garden = (npc.stats.garden ?? 0) + 1;
+                    if ((npc.skills ?? []).includes('teacher') && setup.percentageChance(30)) npc.stats.garden++;
+                    npc.stats.garden += setup.personality.learnBonus(npc) + setup.library.learnBonus();
+                    if (npc.stats.garden > 100 && !(npc.skills ?? []).includes('gardener')) {
+                        npc.skills = npc.skills || [];
+                        npc.skills.push('gardener');
+                        const label = isGuest ? 'gardening' : 'gardener';
+                        setup.sleepMessages.addJob('<span class="skill">' + npc.name + ' learned the ' + label + ' skill</span>', 'garden');
+                    }
                 }
                 npc.gardenDay = (npc.gardenDay ?? 0) + 1;
                 let foodGive = giveFood;
@@ -190,12 +192,15 @@ setup.sleep.processNpc = function(npc, opts) {
         }
 
         // Milk barn (slaves only in practice; no gate on isGuest since slaves don't have isDayOff gate)
+        let barnMilked = false;
         if (job === 'milk_barn' && !isDayOff && hasMilkwarden) {
             if (typeof npc.milkingDay === 'undefined') npc.milkingDay = 0;
-            if (npc.pregnancy < 7 && !(npc.traits ?? []).includes('milker')) {
+            // Producing: pregnant, a milker, or nursing after a birth (setup.lactation)
+            if (!setup.lactation.producing(npc)) {
                 delete npc.assignedTo;
                 setup.sleepMessages.addJob(npc.name + ' has dried out and produces no extra milk (for now). Unassigned from barn!', 'milk_barn');
             } else if (hasElectricity) {
+                barnMilked = true;
                 npc.milkingDay++;
                 npc.happy = Math.max(-100, (npc.happy ?? 0) - setup.personality.happyLoss(npc, 5));
                 // 1 night sooner with extra portions from the kitchen, 1 later after weeks of rationing (setup.kitchenManage)
@@ -209,6 +214,8 @@ setup.sleep.processNpc = function(npc, opts) {
                 setup.sleepMessages.addJob(npc.name + ' could not work as there was no electricity in the barn', 'milk_barn');
             }
         }
+        // Milk left after a birth: a night drier, or topped up by the barn
+        setup.lactation.nightly(npc, barnMilked);
 
         // Streets
         if (job === 'streets' && !isDayOff && !isSandStorm && (!isColdSnap || setup.npcInventoryHas(npc, 'coat_wolf'))) {
@@ -271,7 +278,10 @@ setup.sleep.processNpc = function(npc, opts) {
         if (job === 'church' && isGuest && !isSick && setup.churchEncounters.skipsWork(npc, day)) {
             setup.sleepMessages.addJob(npc.name + ' stayed hidden in the church all evening and did no work.', 'church');
         } else if (job === 'church' && isGuest && !isSick) {
-            npc.stats.church = (npc.stats.church ?? 0) + 1;
+            // Nights served raise her reconcile chance (setup.churchEncounters.reconcileChance); lost to a xanax blackout
+            if (!setup.xanaxBlackout.lost(npc, 'church work', 'church', setup.churchEncounters.experienceMaxed(npc))) {
+                npc.stats.church = (npc.stats.church ?? 0) + 1;
+            }
             const guests = sv.guests;
             // 1, shaded by her temperament (setup.churchEncounters.NUN_TRAITS: compassionate and friendly lift more, critical, sadistic and extravagant less)
             const fullLift = Math.max(0, 1 + setup.churchEncounters.nunBonus(npc, 'happy'));
@@ -434,13 +444,15 @@ setup.sleep.processNpc = function(npc, opts) {
         }
 
         if (job === 'scavenging' && isGuest && !isSick && !privilegeExempt && !isSandStorm && !scavengerStayedHome) {
-            npc.stats.scavenging = (npc.stats.scavenging ?? 0) + 1;
-            if ((npc.skills ?? []).includes('teacher') && setup.percentageChance(30)) npc.stats.scavenging++;
-            npc.stats.scavenging += setup.personality.learnBonus(npc) + setup.library.learnBonus();
-            if (npc.stats.scavenging > 100 && !(npc.skills ?? []).includes('scavenger')) {
-                npc.skills = npc.skills || [];
-                npc.skills.push('scavenger');
-                setup.sleepMessages.addJob('<span class="skill">' + npc.name + ' learned the scavenger skill</span>', 'scavenging');
+            if (!setup.xanaxBlackout.lost(npc, 'scavenging', 'scavenging', (npc.stats.scavenging ?? 0) > 100)) {
+                npc.stats.scavenging = (npc.stats.scavenging ?? 0) + 1;
+                if ((npc.skills ?? []).includes('teacher') && setup.percentageChance(30)) npc.stats.scavenging++;
+                npc.stats.scavenging += setup.personality.learnBonus(npc) + setup.library.learnBonus();
+                if (npc.stats.scavenging > 100 && !(npc.skills ?? []).includes('scavenger')) {
+                    npc.skills = npc.skills || [];
+                    npc.skills.push('scavenger');
+                    setup.sleepMessages.addJob('<span class="skill">' + npc.name + ' learned the scavenger skill</span>', 'scavenging');
+                }
             }
 
             let chanceNotHome = 10;

@@ -378,6 +378,7 @@ setup.eveningSchool = {
             if (!this.skillStats[cls] || !instructorId) continue; // undecided, or no instructor in class tonight
             const instructor = setup.getNpcById(instructorId);
             if (!instructor) continue;
+            if (setup.xanaxBlackout.lost(npc, cls + ' class', 'school')) continue; // drunk on xanax: tonight's lesson is gone
 
             const name = setup.displayName(npc);
             const teacherName = setup.displayName(instructor);

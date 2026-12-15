@@ -319,7 +319,8 @@ setup.noticeBoard = {
         },
         rations: {
             cat: 'wish', weight: 3, mode: 'give',
-            pick: nb => { const g = nb.rand(nb.adultGuests().filter(g => !nb.busy(g.id))); return g ? { giver: g } : null; },
+            /* not from someone already eating extra portions from the kitchen (setup.kitchenManage) */
+            pick: nb => { const g = nb.rand(nb.adultGuests().filter(g => !nb.busy(g.id) && !setup.kitchenManage.eatsExtra(g))); return g ? { giver: g } : null; },
             build: (nb, d) => ({ title: d.giver.name + ' asks for extra rations', note: 'I am always hungry. Could I get a little extra? Three rations would carry me through the week.', need: { food: 3 }, deadline: 3 }),
             reward: { rel: 3, happy: 8, rep: 2 },
             done: 'You left three rations on %G%\'s bed. %They% ate one on the spot, sitting on the floor, and hid the other two under %their% pillow.'

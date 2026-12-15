@@ -155,7 +155,7 @@
 <</if>>
 <<if $tmpGirl.location === 'basement'>>
 	<<set _girlGuest = setup.getPersonsForLocation($guests, 'mistress')>>
-	<<if !$tmpGirl.gender && !$tmpGirl.milked && $player.energy >= 10 && $backpack.has('breast_pump') && ($tmpGirl.pregnancy >= 60 || ($tmpGirl.traits ?? []).includes('milker'))>>
+	<<if !$tmpGirl.gender && !$tmpGirl.milked && $player.energy >= 10 && $backpack.has('breast_pump') && setup.lactation.canPump($tmpGirl)>>
 	  <<link 'Milk her'>>
 			<<set $tmpGirlViewBack = 'NPC view'>>
 		 	<<goto 'Girl milk'>> 

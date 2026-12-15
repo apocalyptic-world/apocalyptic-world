@@ -44,7 +44,7 @@ setup.foodForecast = {
         const giveFood = (v.game.location?.greenhouse ?? false) ? 2 + setup.greenhouse.foodBonus() : 1;
         const hasMilkwarden = setup.getPersonsForLocation(v.guests ?? [], 'milkwarden').length > 0;
         const hasElectricity = setup.baseManagement.electricity.hasElectricity();
-        const r = { garden: 0, hunters: 0, forest: 0, cheese: 0, allies: 0, sharpen: 0, pelts: 0,
+        const r = { garden: 0, hunters: 0, forest: 0, cheese: 0, allies: 0, sharpen: 0, pelts: 0, sharpenNights: 0,
             player: 1, household: 0, pregnant: 0, nursery: 0, extraEaters: 0, balance: km.balance() };
         let milk = 0;
 
@@ -72,7 +72,7 @@ setup.foodForecast = {
             // Forest workers, and bowless hunters sent to cut wood instead, find berries 10% of nights
             const toForest = job === 'forest' || (job === 'hunter' && !hasBow && (v.automatization?.hunter ?? false));
             if (toForest && !exempt) r.forest += 0.1;
-            if (job === 'milk_barn' && hasMilkwarden && hasElectricity && (npc.pregnancy >= 7 || (npc.traits ?? []).includes('milker'))) {
+            if (job === 'milk_barn' && hasMilkwarden && hasElectricity && setup.lactation.producing(npc)) {
                 milk += 1 / (3 - km.bonus(npc, 'milkDaysFaster', 'milk_barn'));
             }
 
@@ -94,7 +94,7 @@ setup.foodForecast = {
         // Sharpened equipment: a share of what the garden, hunters and berries bring in, while someone works the kitchen
         const sharp = km.settings()?.sharpen;
         if ((sharp?.nightsLeft ?? 0) > 0 && setup.relationshipBetween.household().some(npc => npc.assignedTo === 'kitchen')) {
-            r.sharpen = (r.garden + r.hunters + r.forest) * sharp.boost / 100;
+            r.sharpen = (r.garden + r.hunters + r.forest) * (sharp.boost ?? 0) / 100;
             r.sharpenNights = sharp.nightsLeft;
         }
 

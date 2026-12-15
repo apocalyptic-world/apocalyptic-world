@@ -81,7 +81,7 @@
 			<span>Age: <<=_age>></span>
 			<<if _isLegalAge>>
 				<span>Beauty score: <<=$tmpGirl.beauty>></span>
-				<span>Height: <<=setup.humans.heightOf($tmpGirl)>> cm</span>
+				<span>Height: <span data-balloon-pos="up" data-balloon-length="small" @aria-label="setup.heightImperial(setup.humans.heightOf($tmpGirl))"><<=setup.humans.heightOf($tmpGirl)>> cm</span></span>
 			<</if>>
 			<<if !$tmpGirlCapture>>
 				<span>Relationship: <<print $tmpGirl.relationship ?? 0>></span>
@@ -226,6 +226,15 @@
 								<<goto 'Girl - pregnancy potion'>>
 							<</link>>
 						<</if>>
+					</div>
+				<</if>>
+				<<if setup.lactation.showGauge($tmpGirl)>>
+					/* Milk left after a birth: a gauge only, out of the size's maximum (setup.lactation). Hidden once a new pregnancy makes milk. */
+					<div class="pregnancy-stage">
+						Lactating<<=setup.lactation.stage($tmpGirl)>>
+						<br />
+						<span @data-cursor-tip="setup.lactation.outlook($tmpGirl)"><progress class="lactation-gauge" @value="setup.lactation.days($tmpGirl)" @max="setup.lactation.range($tmpGirl)[1]" style="width:150px"></progress></span>
+						<br /><br />
 					</div>
 				<</if>>
 				<<if !_unknown && $player.int >= 50>>

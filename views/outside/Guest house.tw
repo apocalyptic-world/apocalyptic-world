@@ -225,8 +225,8 @@
 			<<if !_ghInMcRoom && setup.percentageChance(_sleepingChance)>>
 				<<set _guest.sleeping = true>>
 			<</if>>
-			<<if (timeBetween('20:00', '23:59') && setup.npcInventoryHas(_guest, 'alcohol') && !(_guest.pregnancy >= 7)  && !_guest.sleeping && _guest.drunk <= (_guest.happy >= 50 ? 55 : (_guest.happy >= 0 ? 60 : 70)) && setup.percentageChance(_guest.happy >= 50 ? 5 : (_guest.happy >= 0 ? 15 : 45)))>>
-				<<set _guest.drunk =  Math.min(99, _guest.drunk + randomInteger(20, 55))>>
+			<<if (timeBetween('20:00', '23:59') && setup.npcInventoryHas(_guest, 'alcohol') && !(_guest.pregnancy >= 7)  && !_guest.sleeping && (_guest.drunk ?? 0) <= (_guest.happy >= 50 ? 55 : (_guest.happy >= 0 ? 60 : 70)) && setup.percentageChance(_guest.happy >= 50 ? 5 : (_guest.happy >= 0 ? 15 : 45)))>>
+				<<set _guest.drunk =  Math.min(99, (_guest.drunk ?? 0) + setup.drunkGain(_guest, randomInteger(20, 55)))>>
 				<<set $guests[_realIdx].drunk =  _guest.drunk>>
 				<<set _guest.happy =  Math.min(100, _guest.happy + (_guest.drunk <= 50 ? 1 : (_guest.drunk <= 75 ? 2 : (_guest.drunk < 95 ? 0 : -5))))>>
 				<<set $guests[_realIdx].happy =  _guest.happy>>
@@ -234,7 +234,7 @@
 				<<if !_ghInMcRoom && setup.percentageChance(_guest.drunk - 10)>>
 					<<set _guest.sleeping = true>>
 				<</if>>
-				<<if setup.percentageChance(50)>>
+				<<if setup.bottleFinished(_guest)>>
 	            	<<run setup.npcInventoryRemove($guests[_realIdx], 'alcohol')>>
 				<</if>>
 			<</if>>

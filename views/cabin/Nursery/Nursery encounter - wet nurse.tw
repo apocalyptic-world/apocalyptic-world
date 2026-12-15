@@ -14,6 +14,8 @@
 <<set _hisOrHer = setup.pronounceWhos(_carer)>>
 <<set _himOrHer = setup.pronounceWho(_carer)>>
 <<set _ownBaby = _kid.family?.mother === _carer.id>>
+/* Nursing counts as stimulation, like milking by hand: the baby got milk, so the doubled gain (setup.lactation) */
+<<run setup.lactation.milked(_carer, true)>>
 <<set _offers = [
 	{ item: 'food', label: 'Bring ' + _himOrHer + ' something to eat (Uses 1 food)', text: 'You find some food and set it within reach. ' + _name + ' eats it one-handed, faster than ' + _heOrShe + ' would probably like to admit.' },
 	{ item: 'soda', label: 'Bring ' + _himOrHer + ' a soda (Uses 1 soda)', text: 'You open a soda and put it in ' + _hisOrHer + ' free hand. ' + _name + ' drinks half of it in one go, and sighs.' },

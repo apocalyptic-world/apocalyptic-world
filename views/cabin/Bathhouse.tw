@@ -211,11 +211,12 @@
 		</tr>
 	</thead>
 	<tbody>
-	<<for _bsJob, _bsData range setup.bathSchedule>>
-		<<set _bsActive = timeBetween(_bsData.from, _bsData.to)>>
+	/* One line for all instructors, sorted by start, end, then name (setup.bathScheduleRows) */
+	<<for _bsRow range setup.bathScheduleRows()>>
+		<<set _bsActive = timeBetween(_bsRow.from, _bsRow.to)>>
 		<tr @style="_bsActive ? 'background: rgba(255, 215, 0, 0.12); font-weight: bold;' : ''">
-			<td><<= _bsJob.charAt(0).toUpperCase() + _bsJob.slice(1).replace(/_/g, ' ')>><<if _bsActive>> ✓<</if>></td>
-			<td><<= _bsData.from>> – <<= _bsData.to>></td>
+			<td><<= _bsRow.label>><<if _bsActive>> ✓<</if>></td>
+			<td><<= _bsRow.from>> – <<= _bsRow.to>></td>
 		</tr>
 	<</for>>
 	</tbody>

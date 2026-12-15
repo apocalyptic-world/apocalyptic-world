@@ -7,6 +7,8 @@
     <<set $tmpGirl.quests ??= {}>>
     <<set $tmpGirl.quests.lastInteractionDay = $game.day>>
     <<addmins 5>>
+    /* Lactation stimulation from her nipples counts once per scene (setup.lactation.sceneTick) */
+    <<run setup.lactation.sceneTick()>>
     <<energy `-setup.perks.sexEnergy(5)`>>
     <<if setup.conditionHas('drunk')>>
         <<energy `-setup.perks.sexEnergy(5)`>>
@@ -61,6 +63,14 @@
             <<set _npcHornyGained2 = setup.sex.calcNpcHornyIncrease($tmpGirl2, (_sexActions[$sexAction].hornyGive2 ?? 20), $sexAction)>>
             <<set $tmpGirl2.horny = Math.min($tmpGirl2.horny + _npcHornyGained2, 100)>>
         <</if>>
+        /* Licking the nipples of a woman producing milk: a chance of a mouthful, her horny gain up by half, and more
+           stimulation for milk left after a birth than one-on-one (setup.lactation.nippleLick) */
+        <<set _nippleLick = setup.lactation.nippleAction($tmpGirl, $sexAction, _sexActions[$sexAction]?.positive ? _npcHornyGained : 0, true)>>
+        <<set _nippleMilk = _nippleLick.milk, _nippleMilkHorny = _nippleLick.horny>>
+        <<if _nippleMilk>>
+            <<energy 3>>
+            <<if $player.horny < 80>><<horny `Math.min(5, 80 - $player.horny)`>><</if>>
+        <</if>>
         <<set _npcHorny = clone($tmpGirl.horny)>>
         <<showmeter '$npcHornyBar' '_npcHorny / 100'>>
         <<updatemeter '$npcHornyBar' `_npcHorny / 100`>>
@@ -78,6 +88,10 @@
         <<set _groupClimaxBond = _groupBond.climax>>
         <<=setup.displayName($tmpGirl, true)>> and <<=setup.displayName($tmpGirl2, true)>> are enjoying themselves.<strong> (Happy / Relationship + 1<<if _groupBond.bond>>, with each other + <<=_groupBond.bond>><</if>>)</strong>
          <br />
+        <<if _nippleMilk>>
+            <<=setup.pronounceWhos($tmpGirl, true)>> milk fills your mouth.<strong> (Your energy + 3)</strong>
+            <br />
+        <</if>>
 
         <<if (_sexActions[$sexAction] ?? false) && $tmpGirl.corruption < _sexActions[$sexAction].maxCorruption && $tmpGirl2.corruption < _sexActions[$sexAction].maxCorruption>>
             <<set $tmpGirl.corruption = Math.min($tmpGirl.corruption + 1, 100)>>
@@ -95,7 +109,7 @@
         <</if>>
 
         <<if (_sexActions[$sexAction] ?? false) && _sexActions[$sexAction].positive && _sexActions[$sexAction].positive2 && $tmpGirl.horny < 100 && $tmpGirl2.horny < 100>>
-            <<=setup.displayName($tmpGirl, true)>> and <<=setup.displayName($tmpGirl2, true)>> are getting hornier and hornier. <strong>(Horny +<<=_npcHornyGained>> / +<<=_npcHornyGained2>>)</strong>
+            <<=setup.displayName($tmpGirl, true)>> and <<=setup.displayName($tmpGirl2, true)>> are getting hornier and hornier. <strong>(Horny +<<=_npcHornyGained>><<if _nippleMilkHorny>> (+<<=_nippleMilkHorny>>)<</if>> / +<<=_npcHornyGained2>>)</strong>
             <br />
         <<else>>
             <<if (_sexActions[$sexAction] ?? false) && _sexActions[$sexAction].positive>>
@@ -110,7 +124,7 @@
                     <<set $tmpGirl.orgasms++>>
                     <<run setup.sex.giveAfterglow($tmpGirl)>>
                 <<else>>
-                    <<=setup.displayName($tmpGirl, true)>>'s body reacts positively to you. <strong>(Horny + <<=_npcHornyGained>>)</strong>
+                    <<=setup.displayName($tmpGirl, true)>>'s body reacts positively to you. <strong>(Horny + <<=_npcHornyGained>><<if _nippleMilkHorny>> (+<<=_nippleMilkHorny>>)<</if>>)</strong>
                     <br />
                 <</if>>	
             <</if>>

@@ -206,6 +206,7 @@
 <<run setup.slumberParty.beginNight()>>
 <<run setup.kitchenManage.beginNight()>>
 <<run setup.hunterMishap.beginNight()>>
+<<run setup.xanaxBlackout.beginNight()>>
 <<set _sleepNpcOpts = { type: 'slave', day: $game.day, subDecayDisabled: ($player?.quests?.subDecayDisabled ?? false), isHeatWave: _isHeatWave, isSandStorm: _isSandStorm, isColdSnap: _isColdSnap, miscarriageChance: _miscarrieageChance, hasWorkingHospital: _hasWorkingHospital, hasMilkwarden: _hasMilkwarden, hasElectricity: _hasElectricity, giveFood: _giveFood, randomScavengingItems: _randomScavengingItems, pendingRemovals: [], shouldSkip: false }>>
 <<for _i to 0; _i lt $slaves.length; _i++>>
 		<<set _npc = $slaves[_i]>>
@@ -557,6 +558,8 @@
 				<</if>>
 			<</if>>
 		<</if>>
+		/* Milk left after a birth (setup.lactation) */
+		<<run setup.lactation.nightly($characters[_charI], false)>>
 	<</if>>
 <</for>>
 <<if _afterglowNames.length>>
@@ -674,6 +677,8 @@
 <<if $game.location.school>>
 	<<sleepSchool>>
 <</if>>
+/* Xanax blackout notices go last in their job sections, after the day's results */
+<<run setup.xanaxBlackout.flush()>>
 <<if $args[0]>>
 	<<set $morningMessages = []>>
 	<<set $dailyUpdate = setup.sleepMessages.get()>>

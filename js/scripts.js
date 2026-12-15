@@ -1005,6 +1005,7 @@ setup.drink = function (person, glass = 1, alcohol = 25) {
     var tolerance = Math.min((person.drinkCount ?? 0) / 30, 1.0);
     var resistance = 1 + likesAlcohol + tolerance;
     person.drunk = (person.drunk ?? 0) + Math.round(glass * alcohol / resistance);
+    if (glass > 0) person.drunk += setup.xanaxDrunkBonus(person); // on xanax, it hits harder (js/npc/inventory.js)
     person.drinkCount = (person.drinkCount ?? 0) + glass;
 
 	return person;

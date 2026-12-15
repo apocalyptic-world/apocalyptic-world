@@ -81,7 +81,7 @@
 			<<goto 'Strip poker'>>
 		<</link>><<if $backpack.has('alcohol') && ($tmpGirl.pregnancy ?? -1) < 7 && ($tmpGirl.drunk ?? 0) < 90>><<link 'Pour her a drink'>>
 			<<drop $backpack 'alcohol' 1>>
-			<<set $tmpGirl.drunk = Math.min(99, ($tmpGirl.drunk ?? 0) + randomInteger(15, 30))>>
+			<<set $tmpGirl.drunk = Math.min(99, ($tmpGirl.drunk ?? 0) + setup.drunkGain($tmpGirl, randomInteger(15, 30)))>>
 			<<set $poker.herLimit = Math.max($poker.herLimit, setup.poker.limit($tmpGirl))>>
 			<<set $poker.note = _She + ' knocked it back in one go and slapped the glass down on the table.'>>
 			<<goto 'Strip poker'>>
