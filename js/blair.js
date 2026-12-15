@@ -279,3 +279,29 @@ setup.blair.motherTalkReady = function () {
     const sanctuaryDone = v.characters?.vincent?.quests?.sanctuary_done;
     return !!sanctuaryDone && (npc.relationship ?? 0) >= 90 && v.game.day >= 10 + (v.characters.vincent.quests.sanctuary_done_day ?? v.game.day - 10);
 };
+
+/**
+ * Under the Tree (0.94): some days after her mother's story, Vincent drinks one evening and tells the player
+ * where he buried Marian. State: $characters.vincent.quests.under_tree_day, then one of
+ * $characters.blair.quests.mother_grave_tell_day (player tells her), mother_grave_vincent_day (Vincent will)
+ * or mother_grave_secret_day (kept; stored for a later update, nothing reads it yet), and mother_grave_visit_day
+ * once she has been to the tree.
+ */
+setup.blair.underTreeReady = function () {
+    const v = variables();
+    const q = setup.blair.npc()?.quests;
+    const vq = v.characters?.vincent?.quests;
+    if (!q || !vq || !setup.blair.livesHere() || typeof q.mother_talk_day === 'undefined') return false;
+    if (typeof vq.under_tree_day !== 'undefined' || v.game.day < q.mother_talk_day + 5) return false;
+    return !setup.companions.has('blair') && timeBetween('18:00', '22:59');
+};
+
+/** Who tells her: 'mc' (straight away) or 'vincent' (he goes to her himself, she comes to you two days later). */
+setup.blair.motherGraveVisitVariant = function () {
+    const v = variables();
+    const q = setup.blair.npc()?.quests;
+    if (!q || !setup.blair.livesHere() || typeof q.mother_grave_visit_day !== 'undefined') return null;
+    if (typeof q.mother_grave_tell_day !== 'undefined') return 'mc';
+    if (typeof q.mother_grave_vincent_day !== 'undefined' && v.game.day >= q.mother_grave_vincent_day + 2) return 'vincent';
+    return null;
+};

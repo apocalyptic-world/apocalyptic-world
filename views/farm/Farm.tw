@@ -13,12 +13,23 @@
 	<<set $game.location.slave_market = true>>
 	<<goto 'Farm - slave market'>>
 <</if>>
+<<if setup.blair.underTreeReady()>>
+	<<goto 'Vincent [Event] - Under the tree'>>
+<</if>>
 
 <<if !$characters.vincent.first_time>>
 <<vincent>>So, let me make something perfectly clear, son. The name's Vincent, and I don't take kindly to someone else trying to touch what's mine. If I catch you trying to put your hands on my girl back there again, I'll shoot you. Now, with that nice and clear...if you want something honestly, I run a little shop from my farm. I'm open to buying, as well as selling. Keep yourself in my good graces, and this could be a mutually beneficial relationship. Now what will it be, son?<</vincent>>
 	<<set $characters.vincent.first_time to true>>
 <<else>>
 <<vincent>>Hey! How can I help you?<</vincent>>
+<</if>>
+<<if typeof $characters.blair?.quests?.mother_grave_visit_day !== 'undefined'>>
+	<br /><br />
+	<<if _charactersInLocation['farm'].includes('blair')>>
+		Blair was sitting under the old oak behind the barn, her back against the trunk. Above her, the scrap of blue cloth moved on the lowest branch.
+	<<else>>
+		Behind the barn, a scrap of blue cloth moved on the lowest branch of the old oak.
+	<</if>>
 <</if>>
 
 <br /><br />
