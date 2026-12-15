@@ -25,6 +25,10 @@
 </style>
 <<if _isOpen>>
 	Some Isabel's girls are dancing at the dance poles
+	<<if typeof $characters.isabel.quests.back_table_seal_day !== 'undefined'>>
+		<br /><br />
+		Above the corner table by the back wall hung a small brass plate with forty-one names on it.
+	<</if>>
 	<br /><br />
 	<div id="strip_club_list">
 		<<set _images = ["dancing1", "dancing2", "dancing3", "dancing4"].shuffle()>>
@@ -117,6 +121,9 @@
 		<<unset $charId, $slaveId, $guestId, $childId>>
 		<<set $locationEvents.strip_club = true>>
 		<<goto 'Strip Club - casting'>>
+	<<elseif _isOpen && typeof $characters.isabel.quests.back_table_day === 'undefined' && setup.percentageChance(15)>>
+		<<unset $charId, $slaveId, $guestId, $childId>>
+		<<goto 'Isabel [Event] - The Back Table'>>
 	<</if>>
 <</if>>
 <<link 'Office'>>
