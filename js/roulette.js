@@ -1,8 +1,11 @@
 /**
  * Roulette in the Underground City bar, next to blackjack (views/underground_city/Roulette.tw).
- * European wheel (single 0), one bet per spin, 5-500 caps, normal payouts:
- * even-money bets 1:1, dozens 2:1, a single number 35:1. 0 loses every outside bet.
- * Per-visit state lives in $roulette { bet, pick, last, history }, deleted on leaving like $blackjack.
+ * European wheel (single 0), normal payouts: even-money bets 1:1, dozens and columns 2:1, a single number 35:1,
+ * group bets on neighbouring numbers: split 17:1, street 11:1, corner 8:1, six line 5:1. 0 loses every outside bet.
+ * Several bets per spin (0.94): tap spots on the table to put the chosen chip on them; all bets of one spin together
+ * stay within MIN_BET-MAX_BET caps. The bets stay on the table after a spin, so the next spin can repeat them.
+ * Per-visit state lives in $roulette { chip, bets: { pick: caps }, stack: [{ pick, caps }], last, history },
+ * deleted on leaving like $blackjack.
  */
 setup.roulette = {
     MIN_BET: 5,
@@ -19,7 +22,38 @@ setup.roulette = {
         high:   { label: '19-36',   pays: 1, wins: (n) => n >= 19 },
         dozen1: { label: '1st 12',  pays: 2, wins: (n) => n >= 1 && n <= 12 },
         dozen2: { label: '2nd 12',  pays: 2, wins: (n) => n >= 13 && n <= 24 },
-        dozen3: { label: '3rd 12',  pays: 2, wins: (n) => n >= 25 }
+        dozen3: { label: '3rd 12',  pays: 2, wins: (n) => n >= 25 },
+        col1:   { label: 'Column 1', pays: 2, wins: (n) => n > 0 && n % 3 === 1 },
+        col2:   { label: 'Column 2', pays: 2, wins: (n) => n > 0 && n % 3 === 2 },
+        col3:   { label: 'Column 3', pays: 2, wins: (n) => n > 0 && n % 3 === 0 }
+    },
+
+    /** Group bets by how many numbers they cover: name and payout (x:1) */
+    GROUPS: { 2: { name: 'Split', pays: 17 }, 3: { name: 'Street', pays: 11 }, 4: { name: 'Corner', pays: 8 }, 6: { name: 'Six line', pays: 5 } },
+
+    /** The numbers of a group pick 'g1-2-4-5', or null when it is not a group pick */
+    groupNumbers(pick) {
+        if (typeof pick !== 'string' || !/^g\d+(-\d+)+$/.test(pick)) return null;
+        return pick.slice(1).split('-').map(Number);
+    },
+
+    /**
+     * Group pick for these numbers ('g' + sorted numbers), or null when they are not a bet on the table:
+     * 2 side by side (split), a whole street of 3 across, a square of 4 (corner) or two streets side by side (six line).
+     * With 0: 0 and 1, 2 or 3 (split), 0-1-2 or 0-2-3 (street), 0-1-2-3 (corner).
+     */
+    groupPick(numbers) {
+        const ns = [...new Set(numbers.map(Number))].sort((a, b) => a - b);
+        if (!this.GROUPS[ns.length] || ns.some((n) => !Number.isInteger(n) || n < 0 || n > 36)) return null;
+        const pick = 'g' + ns.join('-');
+        const key = ns.join(',');
+        if (ns[0] === 0) return ['0,1', '0,2', '0,3', '0,1,2', '0,2,3', '0,1,2,3'].includes(key) ? pick : null;
+        const col = (n) => Math.floor((n - 1) / 3), row = (n) => (n - 1) % 3;
+        const cols = [...new Set(ns.map(col))].sort((a, b) => a - b), rows = [...new Set(ns.map(row))].sort((a, b) => a - b);
+        const together = (list) => list.every((v, i) => i === 0 || v === list[i - 1] + 1);
+        if (!together(cols) || !together(rows) || cols.length * rows.length !== ns.length) return null;
+        const shape = cols.length + 'x' + rows.length;   /* columns of the table x numbers across a street */
+        return ['1x2', '2x1', '1x3', '2x2', '2x3'].includes(shape) ? pick : null;
     },
 
     color(n) {
@@ -32,52 +66,109 @@ setup.roulette = {
     },
 
     valid(pick) {
+        if (this.groupNumbers(pick)) return this.groupPick(this.groupNumbers(pick)) === pick;
         return this.isNumberPick(pick) || Object.prototype.hasOwnProperty.call(this.BETS, pick);
     },
 
     pays(pick) {
+        const group = this.groupNumbers(pick);
+        if (group) return this.GROUPS[group.length]?.pays ?? 0;
         return this.isNumberPick(pick) ? 35 : (this.BETS[pick]?.pays ?? 0);
     },
 
     label(pick) {
         if (this.isNumberPick(pick)) return 'Number ' + pick.slice(1);
+        const group = this.groupNumbers(pick);
+        if (group) return (this.GROUPS[group.length]?.name ?? 'Group') + ' ' + ([3, 6].includes(group.length) && group[0] > 0 ? group[0] + '-' + group[group.length - 1] : group.join('/'));
         return this.BETS[pick]?.label ?? '';
     },
 
     wins(pick, n) {
         if (this.isNumberPick(pick)) return Number(pick.slice(1)) === n;
+        const group = this.groupNumbers(pick);
+        if (group) return group.includes(n);
         return !!this.BETS[pick]?.wins(n);
     },
 
-    /** Bet error text for the page, or '' when the bet is fine. */
-    betError(bet, pick, money) {
-        if (!this.valid(pick)) return 'Pick a bet on the table first.';
-        if (!Number.isInteger(bet)) return 'Invalid bet.';
-        if (bet < this.MIN_BET) return 'The smallest bet is ' + this.MIN_BET + ' caps.';
-        if (bet > this.MAX_BET) return 'The table limit is ' + this.MAX_BET + ' caps.';
-        if (bet > money) return "You don't have enough caps.";
+    /** Makes the per-visit state usable (a save from 0.93 had one bet: { bet, pick }). */
+    init(state) {
+        state.bets ??= {};
+        state.stack ??= [];
+        state.chip ??= state.bet ?? 10;
+        delete state.bet;
+        delete state.pick;
+        return state;
+    },
+
+    /** All caps on the table */
+    total(state) {
+        return Object.values(state.bets ?? {}).reduce((sum, caps) => sum + caps, 0);
+    },
+
+    /** Error text for the chip value, or '' */
+    chipError(chip) {
+        if (!Number.isInteger(chip) || chip < 1) return 'Set a chip value first.';
+        return '';
+    },
+
+    /** Puts the chosen chip on a spot. Returns an error text, or '' when it went on. */
+    place(state, pick) {
+        if (!this.valid(pick)) return '';
+        const chip = Number(state.chip);
+        const error = this.chipError(chip);
+        if (error) return error;
+        const total = this.total(state) + chip;
+        if (total > this.MAX_BET) return 'The table limit is ' + this.MAX_BET + ' caps for all your bets together.';
+        if (total > variables().player.money) return "You don't have enough caps for that.";
+        state.bets[pick] = (state.bets[pick] ?? 0) + chip;
+        state.stack.push({ pick, caps: chip });
+        return '';
+    },
+
+    /** Takes the last chip back */
+    undo(state) {
+        const last = state.stack.pop();
+        if (!last) return;
+        state.bets[last.pick] -= last.caps;
+        if (state.bets[last.pick] <= 0) delete state.bets[last.pick];
+    },
+
+    clear(state) {
+        state.bets = {};
+        state.stack = [];
+    },
+
+    /** Error text for spinning with these bets, or '' when they are fine */
+    spinError(state, money) {
+        const total = this.total(state);
+        if (!total) return 'Put a chip on the table first.';
+        if (total < this.MIN_BET) return 'The smallest stake is ' + this.MIN_BET + ' caps.';
+        if (total > this.MAX_BET) return 'The table limit is ' + this.MAX_BET + ' caps.';
+        if (total > money) return "You don't have enough caps.";
         return '';
     },
 
     /**
-     * Takes the bet, spins and pays out. Returns the result for the page:
-     * { n, color, pick, bet, won, payout } (payout = caps handed back, stake included).
+     * Takes the bets, spins and pays out. The bets stay on the table. Returns the result for the page:
+     * { n, color, stake, payout, wins: [{ pick, caps, payout }] } (payout = caps handed back, stakes included).
      */
     spin(state) {
         const v = variables();
-        const bet = Number(state.bet), pick = state.pick;
-        v.player.money -= bet;
+        const stake = this.total(state);
+        v.player.money -= stake;
         const n = randomInteger(0, 36);
-        const won = this.wins(pick, n);
-        const payout = won ? bet * (this.pays(pick) + 1) : 0;
+        const wins = Object.entries(state.bets).filter(([pick]) => this.wins(pick, n))
+            .map(([pick, caps]) => ({ pick, caps, payout: caps * (this.pays(pick) + 1) }));
+        const payout = wins.reduce((sum, w) => sum + w.payout, 0);
         v.player.money += payout;
         v.player.gambler = (v.player.gambler ?? 0) + 1;
-        if (won && this.isNumberPick(pick)) {
+        if (wins.some((w) => this.isNumberPick(w.pick))) {
             v.player.stats ??= {};
             v.player.stats.roulette_numbers = (v.player.stats.roulette_numbers ?? 0) + 1;
         }
         state.history = [n].concat(state.history ?? []).slice(0, 12);
-        state.last = { n, color: this.color(n), pick, bet, won, payout };
+        state.last = { n, color: this.color(n), stake, payout, wins };
+        state.stack = Object.entries(state.bets).map(([pick, caps]) => ({ pick, caps })); /* undo takes whole spots off now */
         state.animate = true; /* the page plays the wheel once, then shows the result */
         return state.last;
     },
@@ -178,12 +269,32 @@ setup.roulette = {
         requestAnimationFrame(frame);
     },
 
-    /** Marks the chosen bet on the table and updates the "Your bet" line (no page reload). */
-    markPick(pick) {
-        $('.rl-cell').removeClass('rl-picked');
-        $('.rl-cell[data-pick="' + pick + '"]').addClass('rl-picked');
-        $('#rl-pick').html(this.valid(pick)
-            ? 'Your bet: <strong>' + this.label(pick) + '</strong> (pays ' + this.pays(pick) + ':1)'
-            : 'Tap a number or a box on the table to place your bet.');
+    /** Shows the chips on the table and the "Your bets" line (no page reload). */
+    showBets(state) {
+        $('.rl-cell').removeClass('rl-picked rl-in-group').find('.rl-stake').remove();
+        for (const [pick, caps] of Object.entries(state.bets ?? {})) {
+            const group = this.groupNumbers(pick);
+            if (group) group.forEach((n) => $('.rl-cell[data-pick="n' + n + '"]').addClass('rl-in-group'));
+            else $('.rl-cell[data-pick="' + pick + '"]').addClass('rl-picked').append('<span class="rl-stake">' + caps + '</span>');
+        }
+        const total = this.total(state), count = Object.keys(state.bets ?? {}).length;
+        $('#rl-pick').html(total
+            ? 'Your bets: <strong>' + total + ' caps</strong> on ' + count + (count === 1 ? ' spot' : ' spots')
+                + ' <span class="rl-bet-list">(' + Object.entries(state.bets).map(([pick, caps]) => this.label(pick) + ' ' + caps).join(', ') + ')</span>'
+            : 'Choose a chip, then tap numbers or boxes on the table. Every tap puts one more chip there.');
+        $('#rl-undo, #rl-clear').toggleClass('rl-off', !total);
+    },
+
+    /** Group bet mode: numbers tapped so far (not saved, the page's own) */
+    selected: [],
+
+    /** Shows the numbers picked for a group bet and what bet they make */
+    showGroup() {
+        $('.rl-cell').removeClass('rl-selected');
+        this.selected.forEach((n) => $('.rl-cell[data-pick="n' + n + '"]').addClass('rl-selected'));
+        const pick = this.groupPick(this.selected);
+        $('#rl-group-place').toggleClass('rl-off', !pick).text(pick ? 'Bet on ' + this.label(pick) + ' (' + this.pays(pick) + ':1)' : 'Bet on the group');
+        $('#rl-group-help').text(!this.selected.length ? 'Tap 2, 3, 4 or 6 numbers next to each other.'
+            : pick ? '' : 'Not a bet yet: 2 side by side, 3 across, a square of 4 or two rows of 3.');
     }
 };

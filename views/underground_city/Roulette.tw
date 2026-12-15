@@ -1,8 +1,10 @@
 :: Roulette
-/* roulette next to blackjack (js/roulette.js). One bet per spin, 5-500 caps, European wheel. Tap a table cell = pick (no reload), Spin = take the bet + new moment. */
+/* roulette next to blackjack (js/roulette.js). Several bets per spin, 5-500 caps together, European wheel.
+   Tap a table cell = one more chip there (no reload), Spin = take the bets + new moment; the bets stay on the table. */
 <<if typeof $roulette === 'undefined'>>
-	<<set $roulette = { bet: 10, pick: null, history: [] }>>
+	<<set $roulette = { chip: 10, history: [] }>>
 <</if>>
+<<run setup.roulette.init($roulette)>>
 <h1 class="ptitle">BAR</h1>
 <br />
 <<if timeBetween('17:00', '02:00')>>
@@ -14,10 +16,19 @@
 				<<set _rlLast = $roulette.last>>
 				The ball rattled around the wheel and dropped into <span @class="'rl-dot rl-' + _rlLast.color"><<= _rlLast.n>></span> <strong><<= _rlLast.color>></strong>.
 				<br />
-				<<if _rlLast.won>>
-					<strong class="rl-won">You won <<= _rlLast.payout - _rlLast.bet>> caps!</strong>
+				<<if _rlLast.wins && _rlLast.wins.length>>
+					<<for _rlW range _rlLast.wins>>
+						<<= setup.roulette.label(_rlW.pick)>> paid <<= _rlW.payout - _rlW.caps>> on <<= _rlW.caps>>.
+						<br />
+					<</for>>
+				<</if>>
+				<<set _rlNet = _rlLast.payout - (_rlLast.stake ?? _rlLast.bet)>>
+				<<if _rlNet > 0>>
+					<strong class="rl-won">You won <<= _rlNet>> caps!</strong>
+				<<elseif _rlNet === 0>>
+					<strong>You got your <<= _rlLast.stake ?? _rlLast.bet>> caps back. No win, no loss.</strong>
 				<<else>>
-					<strong class="rl-lost">You lost <<= _rlLast.bet>> caps.</strong>
+					<strong class="rl-lost">You lost <<= -_rlNet>> caps.</strong>
 				<</if>>
 			<<else>>
 				The roulette wheel stood at the back of the bar under a single bulb. The croupier, a thin man in a waistcoat with no shirt under it, spun it for anyone with caps to lose. The house kept the zero.
@@ -27,6 +38,10 @@
 	<<if $roulette.history.length>>
 		<div class="rl-history">Last spins: <<for _rlH range $roulette.history>><span @class="'rl-dot rl-' + setup.roulette.color(_rlH)"><<= _rlH>></span><</for>></div>
 	<</if>>
+	<div class="rl-bet-row">
+		Chip: <<textbox "$roulette.chip" `$roulette.chip`>>
+		<span class="rl-chips"><<for _rlChip range [5, 25, 100, 500]>><button type="button" class="rl-chip" @data-chip="_rlChip"><<= _rlChip>></button><</for>></span>
+	</div>
 	<div class="rl-table">
 		<div class="rl-zero">
 			<button type="button" class="rl-cell rl-green" data-pick="n0">0</button>
@@ -37,6 +52,11 @@
 					<<set _rlN = _rlCol * 3 + _rlRow>>
 					<button type="button" @class="'rl-cell rl-' + setup.roulette.color(_rlN)" @data-pick="'n' + _rlN"><<= _rlN>></button>
 				<</for>>
+			<</for>>
+		</div>
+		<div class="rl-outside rl-columns">
+			<<for _rlKey range ['col3', 'col2', 'col1']>>
+				<button type="button" class="rl-cell rl-out" @data-pick="_rlKey" @title="setup.roulette.BETS[_rlKey].label">2:1</button>
 			<</for>>
 		</div>
 		<div class="rl-outside rl-dozens">
@@ -51,20 +71,21 @@
 		</div>
 	</div>
 	<div id="rl-pick"></div>
-	<div class="rl-bet-row">
-		Bet: <<textbox "$roulette.bet" `$roulette.bet`>>
-		<span class="rl-chips"><<for _rlChip range [5, 25, 100, 500]>><button type="button" class="rl-chip" @data-chip="_rlChip"><<= _rlChip>></button><</for>></span>
+	<div class="rl-bet-tools">
+		<button type="button" id="rl-undo" class="rl-tool">Undo</button><button type="button" id="rl-clear" class="rl-tool">Clear bets</button><button type="button" id="rl-group" class="rl-tool">Group bet: off</button>
 	</div>
-	<div class="rl-limits">Table limits: <<= setup.roulette.MIN_BET>>-<<= setup.roulette.MAX_BET>> caps. Red/black, odd/even and 1-18/19-36 pay 1:1, dozens 2:1, a single number 35:1.</div>
+	<div id="rl-group-box" style="display:none">
+		<span id="rl-group-help"></span>
+		<button type="button" id="rl-group-place" class="rl-tool rl-off">Bet on the group</button>
+	</div>
+	<div class="rl-limits">Table limits: <<= setup.roulette.MIN_BET>>-<<= setup.roulette.MAX_BET>> caps for all bets together. Red/black, odd/even and 1-18/19-36 pay 1:1, dozens and columns 2:1, a single number 35:1. Group bets: split 17:1, street 11:1, corner 8:1, six line 5:1.</div>
 	<div id="rl-error"></div>
 	<br />
 	<<link 'Spin'>>
-		<<set _rlBet = parseInt($roulette.bet)>>
-		<<set _rlError = setup.roulette.betError(_rlBet, $roulette.pick, $player.money)>>
+		<<set _rlError = setup.roulette.spinError($roulette, $player.money)>>
 		<<if _rlError>>
 			<<replace '#rl-error'>><<= _rlError>><</replace>>
 		<<else>>
-			<<set $roulette.bet = _rlBet>>
 			<<addmins 5>>
 			<<run setup.roulette.spin($roulette)>>
 			<<goto 'Roulette'>>
@@ -72,17 +93,53 @@
 	<</link>>
 	<<done>>
 		<<script>>
-			setup.roulette.markPick(State.variables.roulette.pick);
-			setup.roulette.showSpin(State.variables.roulette);
+			const rl = State.variables.roulette;
+			setup.roulette.showBets(rl);
+			setup.roulette.showSpin(rl);
+			setup.roulette.selected = [];
+			let rlGroup = false;
 			$('.rl-cell').on('click', function () {
-				State.variables.roulette.pick = this.dataset.pick;
-				setup.roulette.markPick(this.dataset.pick);
-				$('#rl-error').empty();
+				if (rlGroup && this.dataset.pick.startsWith('n')) {
+					const n = Number(this.dataset.pick.slice(1)), sel = setup.roulette.selected;
+					setup.roulette.selected = sel.includes(n) ? sel.filter((x) => x !== n) : sel.concat(n);
+					setup.roulette.showGroup();
+					return;
+				}
+				rl.chip = parseInt($('#textbox-roulettechip').val());
+				$('#rl-error').text(setup.roulette.place(rl, this.dataset.pick));
+				setup.roulette.showBets(rl);
 			});
 			$('.rl-chip').on('click', function () {
-				State.variables.roulette.bet = Number(this.dataset.chip);
-				$('#textbox-roulettebet').val(this.dataset.chip);
+				rl.chip = Number(this.dataset.chip);
+				$('#textbox-roulettechip').val(this.dataset.chip);
 				$('#rl-error').empty();
+			});
+			$('#rl-undo').on('click', function () {
+				setup.roulette.undo(rl);
+				$('#rl-error').empty();
+				setup.roulette.showBets(rl);
+			});
+			$('#rl-group').on('click', function () {
+				rlGroup = !rlGroup;
+				setup.roulette.selected = [];
+				$(this).text('Group bet: ' + (rlGroup ? 'on' : 'off')).toggleClass('rl-on', rlGroup);
+				$('#rl-group-box').toggle(rlGroup);
+				setup.roulette.showGroup();
+			});
+			$('#rl-group-place').on('click', function () {
+				const pick = setup.roulette.groupPick(setup.roulette.selected);
+				if (!pick) return;
+				rl.chip = parseInt($('#textbox-roulettechip').val());
+				const error = setup.roulette.place(rl, pick);
+				$('#rl-error').text(error);
+				if (!error) setup.roulette.selected = [];
+				setup.roulette.showGroup();
+				setup.roulette.showBets(rl);
+			});
+			$('#rl-clear').on('click', function () {
+				setup.roulette.clear(rl);
+				$('#rl-error').empty();
+				setup.roulette.showBets(rl);
 			});
 		<</script>>
 	<</done>>

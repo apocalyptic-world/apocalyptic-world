@@ -769,7 +769,7 @@ ul.simple-inventory-list{margin:0 auto;padding:0}.simple-inventory-listing{list-
 }
 
 /* roulette (views/underground_city/Roulette.tw) */
-.rl-table { background: #0f4d2a; border: 3px solid #5a3a1a; border-radius: 8px; padding: 6px; display: grid; grid-template-columns: 44px 1fr; grid-template-areas: "zero nums" ". doz" ". even"; gap: 4px; margin: 10px 0; }
+.rl-table { background: #0f4d2a; border: 3px solid #5a3a1a; border-radius: 8px; padding: 6px; display: grid; grid-template-columns: 44px 1fr 40px; grid-template-areas: "zero nums cols" ". doz ." ". even ."; gap: 4px; margin: 10px 0; }
 .rl-zero { grid-area: zero; display: flex; }
 .rl-zero .rl-cell { flex: 1; }
 .rl-numbers { grid-area: nums; display: grid; grid-template-rows: repeat(3, 38px); grid-auto-flow: column; gap: 3px; }
@@ -784,7 +784,20 @@ ul.simple-inventory-list{margin:0 auto;padding:0}.simple-inventory-listing{list-
 .rl-cell.rl-out.rl-red { background: #a3161a; }
 .rl-cell.rl-out.rl-black { background: #1b1b1b; }
 .rl-cell:hover { filter: brightness(1.25); }
+.rl-cell { position: relative; }
 .rl-cell.rl-picked { outline: 3px solid #f2c94c; outline-offset: -3px; box-shadow: 0 0 8px #f2c94c; }
+.rl-stake { position: absolute; top: -7px; right: -5px; z-index: 1; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; border: 2px dashed #fff; background: #7d0101; color: #fff; font-size: 11px; line-height: 16px; text-align: center; direction: ltr; pointer-events: none; }
+.rl-bet-list { font-size: 13px; opacity: 0.8; }
+.rl-bet-tools { display: flex; gap: 8px; }
+.rl-tool { font-family: inherit; font-weight: 600; color: #fff; background: #4a3a28; border: 1px solid #7a6245; border-radius: 4px; padding: 6px 10px; white-space: nowrap; cursor: pointer; }
+.rl-tool:hover { filter: brightness(1.25); }
+.rl-tool.rl-off { opacity: 0.4; pointer-events: none; }
+.rl-tool.rl-on { background: #1f5f8b; border-color: #6fb3e0; }
+.rl-cell.rl-in-group { box-shadow: inset 0 0 0 2px #f2c94c; }
+.rl-cell.rl-selected { outline: 3px solid #6fb3e0; outline-offset: -3px; box-shadow: 0 0 8px #6fb3e0; }
+#rl-group-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; }
+.rl-columns { grid-area: cols; grid-auto-flow: row; grid-template-rows: repeat(3, 38px); }
+.rl-columns .rl-cell { font-size: 12px; }
 #rl-pick { margin: 6px 0; }
 .rl-bet-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .rl-bet-row input { width: 90px !important; min-width: 0 !important; flex: 0 0 auto; }
@@ -810,7 +823,8 @@ ul.simple-inventory-list{margin:0 auto;padding:0}.simple-inventory-listing{list-
 .rl-dot.rl-green { background: #157a3c; }
 @media (max-width: 800px) {
   /* table lengthwise: 3 columns, 12 rows, reading 1 2 3 / 4 5 6 (DOM order is 3 2 1, so rtl) */
-  .rl-table { grid-template-columns: 1fr; grid-template-areas: "zero" "nums" "doz" "even"; }
+  .rl-table { grid-template-columns: 1fr; grid-template-areas: "zero" "nums" "cols" "doz" "even"; }
+  .rl-columns { grid-auto-flow: column; grid-template-rows: none; direction: rtl; }
   #rl-wheel-box { width: 230px; height: 230px; }
   .rl-zero .rl-cell { min-height: 32px; }
   .rl-numbers { grid-template-rows: none; grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 30px; direction: rtl; }
