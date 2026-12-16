@@ -1,0 +1,227 @@
+:: Car explore event - The Full Village
+/* The Full Village (0.94): once, car explore (Car - Explore.tw). Ezra, the last man alive in his village, made life-size dolls
+   of his dead neighbours with their own hair and teeth and still lives among them. One meeting only; he never joins and the
+   village can't be found again. Flag: $player.quests.full_village_day. Ezra is kept in $tmpEvent.ezra across the passages. */
+<<set $player.quests.full_village_day = $game.day>>
+<<newguy>>
+<<set $tmpGuy.name = 'Ezra'>>
+<<set $tmpGuy.birthDate = setup.getBirthDate(76)>>
+<<set $tmpGuy.portrait = "/people/ezra/avatar.png">>
+<<set _fvCompKeys = setup.companions.ids()>>
+<<set $tmpEvent = {ezra: clone($tmpGuy), comp: _fvCompKeys.length ? either(_fvCompKeys) : null}>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+<center>
+	<<image 'places/explore_car/full_village_road.jpg' sfw>>
+</center>
+The road came over a hill, and below it lay a village that was still alive.
+<br /><br />
+You slowed down without meaning to. You hadn't seen anything like it in years. A woman was pegging sheets on a line in a front garden. Two children were sitting on a swing under an oak. Old men sat on the bench outside the shop with their hats on, and somebody stood in the church doorway as if waiting for the bell.
+<br /><br />
+Nobody looked up at the sound of the engine. Nobody moved at all.
+<br /><br />
+<<link 'Drive down into the village'>>
+	<<goto 'Car explore event - The Full Village #2'>>
+<</link>>
+<<link 'Keep driving'>>
+	<<unset $tmpEvent>>
+	<<goto 'Garage'>>
+<</link>>
+
+:: Car explore event - The Full Village #2
+<<set _fvEzra = $tmpEvent.ezra>>
+<<addmins 20>>
+<h1 class="ptitle">THE VILLAGE</h1>
+<br />
+<center>
+	<<image 'places/explore_car/full_village_porch.jpg' sfw>>
+</center>
+You stopped beside the bench. The old men on it were dolls.
+<br /><br />
+Life-size, sewn from sacking and stuffed hard with straw, dressed in real clothes gone grey with years of rain. Mould crept up the sacking, a seam on one shoulder had split and let the straw out, and the one at the end had lost a hand somewhere and never had it replaced. The faces were stitched leather, painted with great care: the crow's feet, the broken veins on a nose, a mole on one cheek. The hair was real. You could tell, because it was grey at the roots and thinning at the crown, exactly as hair does. And when you bent closer to the nearest one, its painted lips were parted a little, and inside, set in a ridge of yellow wax, were teeth. Real ones. Worn down, with a gold crown at the back.
+<br /><br />
+The woman at the washing line was a doll. The children on the swing were dolls, small enough that you looked away. Somewhere a screen door banged, and an old man came down the path from the nearest house, in a clean shirt buttoned up to the neck, wiping his hands on a cloth.
+<br /><br />
+<<sayNpc _fvEzra>>
+	A visitor! Well, would you look at that. Don't mind them, they don't get up for strangers anymore.
+<</sayNpc>>
+<br />
+He shook your hand with both of his. His grip was dry and light, like paper.
+<br /><br />
+<<sayNpc _fvEzra>>
+	I'm Ezra. You'll stay for supper. Everyone's here tonight.
+<</sayNpc>>
+<br />
+He walked you down the street as if showing off his garden. He knew every one of them by name. Mrs. Halloran, who had been hanging those same sheets since the spring the well went bad. The Pike boys on the swing. Father Dunne in the church door. Sixty-one people, he said, and he had buried every one of them himself, in the field behind the church.
+<br /><br />
+<center>
+	<<image 'places/explore_car/full_village_rosie.jpg'>>
+</center>
+In the bakery window sat a doll that was not like the others. A woman of thirty or so, plump and pink-cheeked, with real blonde curls pinned up and a white blouse buttoned over a bust so large the buttons strained. Her face was the only one in the village without a single crooked stitch. Somebody had spent a very long time on her.
+<br /><br />
+<<sayNpc _fvEzra>>
+	That's Rosie. She had the bakery. Prettiest girl in the valley, every boy here was sweet on her.
+<</sayNpc>>
+<br />
+He looked at her bust for a moment longer than he needed to, and cleared his throat.
+<br /><br />
+<<sayNpc _fvEzra>>
+	I may have been a little... generous, here and there. Well. She can't complain, can she.
+<</sayNpc>>
+<br />
+He laughed, and touched the glass in front of her, and you noticed the window was the only clean one on the street.
+<br /><br />
+<<sayNpc _fvEzra>>
+	I kept what I could. A bit of hair. Their teeth, the good ones.
+<</sayNpc>>
+<br />
+He said it the way another man would talk about saving seeds.
+<br /><br />
+<<sayNpc _fvEzra>>
+	It didn't seem right, putting all of them in the ground. Somebody has to remember what they looked like.
+<</sayNpc>>
+<br />
+<<if $tmpEvent.comp>>
+	<<set _fvComp = setup.companionGet($tmpEvent.comp)>>
+	<<if _fvComp>>
+		<<sayNpc _fvComp>>
+			<<if (_fvComp.traits ?? []).includes('feral')>>*stays close behind you and won't look at the swing*<<else>>Their teeth. He said their teeth. Please tell me we're not staying for supper.<</if>>
+		<</sayNpc>>
+		<br />
+	<</if>>
+<</if>>
+<<link 'Go with him to supper'>>
+	<<goto 'Car explore event - The Full Village #3'>>
+<</link>>
+<<link 'Make an excuse and leave'>>
+	<<goto 'Car explore event - The Full Village #6'>>
+<</link>>
+
+:: Car explore event - The Full Village #3
+<<set _fvEzra = $tmpEvent.ezra>>
+<<set $tmpEvent.supper = true>>
+<<addhours 1>>
+<h1 class="ptitle">THE VILLAGE</h1>
+<br />
+<center>
+	<<image 'places/explore_car/full_village_supper.jpg' sfw>>
+</center>
+Supper was laid in the church hall. One long table under an old stained cloth, patched where it had worn through, and a doll in every chair but two: the one at the head, and the one he pulled out for you.
+<br /><br />
+Every place had a plate, a spoon and a folded napkin. Ezra went round the table with a pot and ladled stew onto every plate, one by one, and said a word to each of them as he did. <em>Not too much for you, Margaret, I know.</em> <em>There's more if you want it, Tom.</em> The stew was real. It smelled of onions and rabbit, and it was the best thing you had smelled in weeks.
+<br /><br />The last three chairs at the far end held something else. Blow-up dolls, the cheapest kind from a truck-stop shop: thin pink vinyl gone yellow and blotchy, patched with brown tape where it had split, crude faces printed on flat with smudged red lips and painted lashes, nylon wigs matted like old dogs, round mouths open in permanent surprise. Each had a cardigan or a jacket pulled on over it and a paper name pinned to its chest. <em>Mr. Abbott.</em> <em>The Wren girl.</em> <em>Gran Pike.</em>
+<br /><br />
+<<sayNpc _fvEzra>>
+	Keeping their seats warm. I haven't got to their faces yet.
+<</sayNpc>>
+<br />
+He set a plate in front of Gran Pike and straightened her name tag.
+<br /><br />
+<<sayNpc _fvEzra>>
+	Found a whole box of those in a lorry on the bypass.
+<</sayNpc>>
+<br />
+He chuckled and shook his head.
+<br /><br />
+<<sayNpc _fvEzra>>
+	Took me a while to work out what they were for.
+<</sayNpc>>
+<br />
+
+He said grace. Then he read the names, all sixty-one, slowly, the way you would read a register, and after each one he waited a moment, as if somebody might answer.
+<br /><br />
+<<sayNpc _fvEzra>>
+	There. Now we can eat.
+<</sayNpc>>
+<br />
+After supper he wanted to show you his workshop. It was behind the hall: needles and sacking, jars of glass eyes sorted by colour, a row of wigs on wooden heads. In the corner stood two more of the blow-up dolls from the lorry, naked, waiting their turn: a pale one with a black wig and a red mouth open in an O, and a flat tan one gone soft and wrinkled, both stained and patched with tape, with everything a cheap sex doll comes with printed on where you could not miss it. On the bench lay one more doll, finished except for the face. The sacking over the head was blank and smooth. A paper tag was tied round its wrist with string.
+<br /><br />
+<center>
+	<<image 'places/explore_car/full_village_workshop.jpg'>>
+</center>
+The tag said <em>The traveller.</em> Under it, in pencil, he had written your height, near enough. He must have measured you with his eyes while you walked down the street.
+<br /><br />
+<<sayNpc _fvEzra>>
+	Oh, don't look like that. That's not for now. That's for afterwards, whenever afterwards is.
+<</sayNpc>>
+<br />
+He patted the blank face, gently, the way you would pat a dog.
+<br /><br />
+<<sayNpc _fvEzra>>
+	Everybody comes back here in the end, one way or another. I like to be ready.
+<</sayNpc>>
+<br />
+<<link 'Thank him for supper'>>
+	<<goto 'Car explore event - The Full Village #4'>>
+<</link>>
+<<link 'Tell him they are dead'>>
+	<<goto 'Car explore event - The Full Village #5'>>
+<</link>>
+<<link 'Slip out while he tidies up'>>
+	<<goto 'Car explore event - The Full Village #6'>>
+<</link>>
+
+:: Car explore event - The Full Village #4
+<<set _fvEzra = $tmpEvent.ezra>>
+<<addmins 30>>
+<h1 class="ptitle">THE VILLAGE</h1>
+<br />
+You thanked him for supper, and you meant it. He went red and waved it away, then went down to his cellar and came back with a sack of jars and tins, far more than he could spare.
+<br /><br />
+<<sayNpc _fvEzra>>
+	For the road. No, take it. It's nice to cook for somebody who eats it.
+<</sayNpc>>
+<br />
+<<set _fvFood = random(6, 10)>>
+<<pickup $backpack 'food' _fvFood>>
+<strong>You received <<= _fvFood>> <strong class="iitem">food</strong></strong>
+<br /><br />
+He walked you to the car and stood by the bench with the old men to wave you off. In the mirror you watched him sit down between two of them, put his arm along the back of the bench, and start to talk.
+<br /><br />
+<<link 'Drive home'>>
+	<<unset $tmpEvent>>
+	<<goto 'Garage'>>
+<</link>>
+
+:: Car explore event - The Full Village #5
+<<set _fvEzra = $tmpEvent.ezra>>
+<<addmins 20>>
+<h1 class="ptitle">THE VILLAGE</h1>
+<br />
+You said it as gently as you could. That they were gone. That he had buried them himself, that there was nobody at this table but the two of you.
+<br /><br />
+Ezra put his spoon down. For a while he looked at the doll beside him, a woman in a blue cardigan, the only one at the table whose hair had been brushed that morning.
+<br /><br />
+<<sayNpc _fvEzra>>
+	I know, son. I dug every hole. I know better than anyone.
+<</sayNpc>>
+<br />
+He smoothed the napkin by his plate.
+<br /><br />
+<<sayNpc _fvEzra>>
+	<<= either(['But somebody has to set the table.', 'But the evenings are very long.'])>>
+<</sayNpc>>
+<br />
+He asked you to go, quite politely, and you went. At the door you looked back. He had already cleared your plate and was setting it again, a clean spoon, a fresh napkin, for whoever came next.
+<br /><br />
+<<link 'Drive home'>>
+	<<unset $tmpEvent>>
+	<<goto 'Garage'>>
+<</link>>
+
+:: Car explore event - The Full Village #6
+<<addmins 15>>
+<h1 class="ptitle">THE VILLAGE</h1>
+<br />
+<<if $tmpEvent.supper>>You left him talking to the table.<<else>>You told him you had to get back before dark, and he nodded as if he had heard it many times before.<</if>> His voice followed you down the street, cheerful, telling somebody about the weather, and nobody answered him.
+<br /><br />
+You didn't run, but you walked fast past the bench and the washing line and the swing, and you didn't look at any of the faces. When you reached the car there was something tucked under the wiper. A paper tag on a loop of string, in the same pencil.
+<br /><br />
+<em>The traveller. <<= $tmpEvent.supper ? 'Left before dessert.' : 'Could not stay for supper.'>> Come back any time.</em>
+<br /><br />
+You drove for a long time before you could make yourself throw it out of the window. When you looked for the village again, weeks later, you could not find the road.
+<br /><br />
+<<link 'Drive home'>>
+	<<unset $tmpEvent>>
+	<<goto 'Garage'>>
+<</link>>
