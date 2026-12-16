@@ -1,0 +1,131 @@
+:: Bedroom event - photo session [bg-bedroom]
+/* The Photographer's Bunker (0.94): evening, a guest finds Walt's prints over the bed and wants one taken of her. js/photoStudio.js, trigger in Bedroom.tw */
+<<set $tmpGirl = $guests[$guestId]>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+When you came in, <<= setup.displayName($tmpGirl)>> was already there, standing on your bed in her socks to get a closer look at the prints pinned over it. She didn't jump down when she saw you.
+<br /><br />
+<<include 'NPC info'>>
+<br />
+<<sayNpc $tmpGirl>>
+	Where did you even find these? Look at her. And her. They're not even pretty in the magazine way, they just look like they know exactly what they're doing.
+<</sayNpc>>
+<br />
+She looked at the old camera on your shelf, then back at you.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Does that thing still work? Take one of me. Like them. I want to see what I look like when somebody looks at me like that.
+<</sayNpc>>
+<br />
+<<link 'Get the camera'>>
+	<<goto 'Bedroom event - photo session #2'>>
+<</link>>
+<<link 'Not tonight'>>
+	<<run setup.photoStudio.snooze()>>
+	<<goto 'Bedroom event - photo session #4'>>
+<</link>>
+
+:: Bedroom event - photo session #2 [bg-bedroom]
+<<set $tmpGirl = $guests[$guestId]>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+You took the camera down and wound on the film. She jumped off the bed and went along the prints with her finger, one by one.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	You pick. Which one do you want me to be?
+<</sayNpc>>
+<br />
+<<for _psKey, _psPose range setup.photoStudio.POSES>>
+	<<capture _psKey>>
+		<<link _psPose.label>>
+			<<set $tmpEvent = {pose: _psKey}>>
+			<<goto 'Bedroom event - photo session #3'>>
+		<</link>>
+	<</capture>>
+<</for>>
+
+:: Bedroom event - photo session #3 [bg-bedroom]
+<<set $tmpGirl = $guests[$guestId]>>
+<<set _psPose = setup.photoStudio.POSES[$tmpEvent.pose]>>
+<<addmins 45>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+<center>
+	<<image _psPose.image>>
+</center>
+<<if $tmpEvent.pose === 'bed'>>
+	You dug the stockings out of the box you had brought back from a dead woman's dresser months ago and threw them to her. She sat on the edge of the bed and rolled them up her legs slowly, because the girl in the print had done it slowly, and she wanted it right. Then the rest of her clothes went on the floor.
+	<br /><br />
+	She lay back across the blanket, her arms up behind her head, and turned her face to the lamp the way the print showed. Only her face was nervous. The rest of her wasn't at all.
+<<elseif $tmpEvent.pose === 'window'>>
+	She pulled the sheet off your bed and went behind it to undress, which was funny, given what came next. Then she sat on the end of the bed by the window with the last of the light on her, the sheet gathered around her hips in both hands.
+	<br /><br />
+	It didn't cover much. It wasn't meant to. She let it slip off one shoulder, then a little lower, and watched you the whole time to see if you'd noticed.
+<<elseif $tmpEvent.pose === 'chair'>>
+	She took one of your shirts off the hook, went behind the door with it and came back in nothing else, the shirt hanging open and the sleeves rolled up because they were far too long for her.
+	<br /><br />
+	She dropped into the old chair by the wall, leaned back with her arms folded under her breasts and her bare legs stretched out across the floorboards, and smiled up at you. She didn't button the shirt. It fell open whenever she moved, and she moved quite a lot.
+<<else>>
+	You dragged the old fur rug into the middle of the floor and turned the lamp down low. She undressed in the dark corner, then knelt on the fur with her back to you, leaning forward on her hands, and looked back at you over her bare shoulder.
+	<br /><br />
+	The lamp did the rest. It painted her back gold and made a long shadow of her on the floor, and her hair kept falling in her eyes until she gave up and left it there.
+<</if>>
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Like this? Don't laugh. Is it like the picture?
+<</sayNpc>>
+<br />
+It was better than the picture. You told her to hold still, and she did, barely breathing, and the old shutter went off with a click that sounded far too loud in the quiet room.
+<br /><br />
+<<run setup.photoStudio.shoot($tmpGirl, $tmpEvent.pose)>>
+<<sayNpc $tmpGirl>>
+	That's it? One? <<if setup.photoStudio.film() > 0>>Then it had better be a good one.<<else>>That was the last roll? Then I'm the last girl in his collection. I like that.<</if>>
+<</sayNpc>>
+<br />
+She didn't get up. She stayed exactly where she was and looked at you, and it was the same look as the girls on the wall. You understood now what had been on the other side of the camera.
+<br /><br />
+<<set _psLink = 'Put the camera down and go to ' + $tmpGirl.name>>
+<<link _psLink>>
+	<<unset $charId, $slaveId, $tmpEvent>>
+	<<set $tmpGirl.location = 'bedroom'>>
+	<<set $tmpGirl.rape to false>>
+	<<set $tmpGirlCapture to false>>
+	<<set $tmpGirlInvite to false>>
+	<<set $tmpGirlViewBack = 'Bedroom'>>
+	<<set $tmpGirlBack = 'Bedroom'>>
+	<<fuck $tmpGirl>>
+<</link>>
+<<link 'Let her get dressed'>>
+	<<unset $tmpEvent>>
+	<<goto 'Bedroom event - photo session #5'>>
+<</link>>
+
+:: Bedroom event - photo session #4 [bg-bedroom]
+<<set $tmpGirl = $guests[$guestId]>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+<<sayNpc $tmpGirl>>
+	Fine. But I'm not going to ask twice. Well. Maybe twice.
+<</sayNpc>>
+<br />
+She climbed down off your bed and went back to her own room.
+<br /><br />
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Bedroom event - photo session #5 [bg-bedroom]
+<<set $tmpGirl = $guests[$guestId]>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+You turned around while she dressed, which made her laugh. At the door she stopped.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	When you develop it, I get to see it first. Before anyone.
+<</sayNpc>>
+<br />
+You put the roll aside to develop in the morning. The print would go up on the line with the others.
+<br /><br />
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>

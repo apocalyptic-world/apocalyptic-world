@@ -738,6 +738,43 @@ ul.simple-inventory-list{margin:0 auto;padding:0}.simple-inventory-listing{list-
 .mag-slot.missing { background: #151210; border: 1px dashed #3a332c; display: flex; align-items: center; justify-content: center; }
 .mag-slot.missing.gold { border-color: #5a4a1c; background: linear-gradient(160deg, #1d1808, #120f06); }
 .mag-slot.owned.gold { box-shadow: 0 0 0 2px #c9a227; }
+/* Photo box (js/photoStudio.js): sepia prints pegged to a twine line, like a darkroom drying line */
+.photo-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 10px; margin-bottom: 14px; }
+.photo-print { position: relative; padding-top: 16px; }
+.photo-print::before { content: ""; position: absolute; top: 7px; left: -9px; right: -9px; height: 2px; background: repeating-linear-gradient(90deg, #a8875a 0 5px, #7d6240 5px 8px); box-shadow: 0 1px 1px rgba(0,0,0,.5); }
+.photo-print-card { position: relative; background: radial-gradient(ellipse at 50% 45%, #f4ecda 55%, #e6d6b2 85%, #cdb88c 100%); padding: 8px 8px 6px; border-radius: 2px; box-shadow: 0 4px 10px rgba(0,0,0,.6); color: #3a2f22; transform: rotate(-1.5deg); transform-origin: 50% 0; }
+.photo-print:nth-child(2n) .photo-print-card { transform: rotate(1.8deg); }
+.photo-print:nth-child(3n) .photo-print-card { transform: rotate(-.6deg); }
+.photo-print-card::before { content: ""; position: absolute; top: -14px; left: 50%; width: 10px; height: 26px; margin-left: -5px; background: linear-gradient(90deg, #c9a46c, #e3c38c 45%, #a9824c); border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.5); z-index: 1; }
+.photo-print-card img { width: 100%; height: auto; display: block; filter: grayscale(.45) sepia(1) contrast(.95) brightness(.97) saturate(.85); }
+.photo-print-card center { display: block; position: relative; overflow: hidden; }
+.photo-print-card img { width: 100%; height: auto; display: block; filter: grayscale(.45) sepia(1) contrast(.95) brightness(.97) saturate(.85); }
+.photo-print-card center { display: block; position: relative; overflow: hidden; }
+/* age: faded light patches, darker edges, a crease, a few spots; each nth print wears differently */
+.photo-print-card center::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(97deg, transparent 61.6%, rgba(255,248,230,.35) 62%, rgba(90,70,40,.18) 62.5%, transparent 63%),
+    radial-gradient(circle at 18% 78%, rgba(255,246,225,0.85) 0, rgba(255,246,225,.25) 18%, rgba(255,246,225,0) 33%),
+    radial-gradient(ellipse at 86% 14%, rgba(255,246,225,0.75) 0, rgba(255,246,225,.25) 21%, rgba(255,246,225,0) 39%),
+    radial-gradient(circle at 70% 64%, rgba(80,55,25,.35) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 33% 22%, rgba(80,55,25,.3) 0 1px, transparent 1.8px),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(60,40,15,0.60) 100%);
+  mix-blend-mode: normal; }
+.photo-print:nth-child(2n) .photo-print-card center::after { background:
+    linear-gradient(176deg, transparent 37.6%, rgba(255,248,230,.3) 38%, rgba(90,70,40,.15) 38.5%, transparent 39%),
+    radial-gradient(ellipse at 12% 18%, rgba(255,246,225,0.80) 0, rgba(255,246,225,.25) 20%, rgba(255,246,225,0) 38%),
+    radial-gradient(circle at 78% 86%, rgba(255,246,225,0.70) 0, rgba(255,246,225,.25) 16%, rgba(255,246,225,0) 30%),
+    radial-gradient(circle at 58% 30%, rgba(80,55,25,.3) 0 1.2px, transparent 2px),
+    radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(60,40,15,0.65) 100%); }
+.photo-print:nth-child(3n) .photo-print-card center::after { background:
+    radial-gradient(ellipse at 92% 70%, rgba(255,246,225,0.85) 0, rgba(255,246,225,.25) 22%, rgba(255,246,225,0) 42%),
+    radial-gradient(circle at 25% 12%, rgba(255,246,225,0.65) 0, rgba(255,246,225,.25) 14%, rgba(255,246,225,0) 27%),
+    radial-gradient(circle at 15% 60%, rgba(80,55,25,.32) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 44% 82%, rgba(80,55,25,.28) 0 1px, transparent 1.8px),
+    radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(60,40,15,0.57) 100%); }
+.photo-print-card .safe-placeholder { margin: 0; }
+.photo-print-caption { font-size: .85em; line-height: 1.3; margin-top: 6px; }
+@media (max-width: 600px) { .photo-box { grid-template-columns: 1fr; } }
 .mag-missing-no { color: #5a5046; font-size: 0.85em; font-weight: bold; }
 .mag-badge { position: absolute; right: 4px; top: 4px; background: #c9a227; color: #111; font-weight: bold; font-size: 0.8em; border-radius: 10px; padding: 0 6px; }
 .mag-sfw { height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.75em; background: #222; }
@@ -745,6 +782,8 @@ ul.simple-inventory-list{margin:0 auto;padding:0}.simple-inventory-listing{list-
 .mag-view .mag-big { width: 45%; max-width: 360px; border-radius: 4px; }
 .mag-big { max-width: 100%; max-height: 70vh; border-radius: 4px; }
 .mag-found { max-width: 260px; width: 60%; border-radius: 4px; }
+.mag-found-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.mag-found-row img { width: calc(33.3% - 4px); max-width: 150px; border-radius: 3px; }
 .mag-issue { font-size: 0.8em; opacity: 0.7; margin: 2px 0 6px; }
 .mag-title { font-style: italic; font-size: 1.1em; }
 .mag-line { font-size: 0.9em; opacity: 0.85; }

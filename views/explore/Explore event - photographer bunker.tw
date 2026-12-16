@@ -1,0 +1,97 @@
+:: Explore event - photographer bunker
+/* The Photographer's Bunker (0.94), once, ~3% on-foot explore find from day 20 (Explore.tw). js/photoStudio.js */
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+Behind a row of burned-out houses stood a garage that had folded in on itself. You almost walked past it. Then you saw the steel hatch in the concrete beside it, half hidden under a sheet of roofing, with a padlock that had rusted through.
+<br /><br />
+You pried it open. Narrow steps went down into the dark, and a smell came up that was not rot for once: vinegar and old chemicals.
+<br /><br />
+<<link 'Go down'>>
+	<<goto 'Explore event - photographer bunker #2'>>
+<</link>>
+<<link 'Leave it'>>
+	<<goto 'Outside'>>
+<</link>>
+
+:: Explore event - photographer bunker #2
+<<set _pbCompKeys = setup.companions.ids()>>
+<<set _pbComp = _pbCompKeys.length ? setup.companionGet(either(_pbCompKeys)) : null>>
+<<addmins 30>>
+<<set _pbBroken = setup.percentageChance(50)>>
+<h1 class="ptitle">THE BUNKER</h1>
+<br />
+<center>
+	<<image 'places/explore/photo_bunker.jpg'>>
+</center>
+It had been built as a shelter, but nobody had ever hidden here from the bombs. Someone had made it a studio. There was a red bulb over a sink full of dried trays, a bed with a velvet throw, a painted backdrop of a sunset that was flaking off the wall, and a tripod still standing in the middle of the room.
+<br /><br />
+And the walls. Every inch of them was covered in prints, pinned edge to edge. Women, one after another, all photographed in this same room: lying on that bed in stockings, standing against the sunset with a sheet slipping off them, kneeling on a fur rug and smiling back over a bare shoulder. Some of the prints were signed in the corner by the women themselves. <em>For Walt. Love, June.</em>
+<br /><br />
+Walt was in the chair by the enlarger. What was left of him, in a cardigan, with a camera in his lap. He had come down here when it started, locked the hatch, and stayed with his pictures.
+<br /><br />
+<<if _pbComp>>
+	<<sayNpc _pbComp>>
+		<<if _pbComp.likesGirls>>Look at all of them. He was good, you know. They look like they're having fun.<<else>>So this is what he did with his life. And then he sat down here with it until the end.<</if>>
+	<</sayNpc>>
+	<br />
+<</if>>
+<<if _pbBroken>>The camera was an old folding one, all leather and brass. When you lifted it from his lap the bellows frame was bent, and the shutter was jammed and would not fire. Nothing a few hours at a workbench couldn't fix, probably.<<else>>The camera was an old folding one, all leather and brass, and it still worked when you wound it.<</if>> In a tin box under the bench you found six rolls of film, still sealed in their foil, and under them a little stack of magazines, kept flat and dry like something precious.
+<br /><br />
+<<link 'Take the camera, the film and some prints'>>
+	<<run setup.photoStudio.take(_pbBroken)>>
+	<<set $tmpEvent = {gold: [setup.magazines.find(true), setup.magazines.find(true)].concat(setup.percentageChance(50) ? [setup.magazines.find(true)] : []), mags: [setup.magazines.find(false), setup.magazines.find(false)]}>>
+	<<goto 'Explore event - photographer bunker #3'>>
+<</link>>
+<<link 'Leave everything with him'>>
+	<<run setup.photoStudio.leave()>>
+	<<goto 'Explore event - photographer bunker #4'>>
+<</link>>
+
+:: Explore event - photographer bunker #3
+<h1 class="ptitle">THE BUNKER</h1>
+<br />
+You put the camera in your pack with the film, then took down a handful of prints, the ones that were least faded. It felt like stealing from him, so you left his chair as it was and pulled the hatch shut behind you.
+<br /><br />
+At home you pinned the prints up over your bed. <<if setup.photoStudio.broken()>>The camera went on the shelf to wait until you had time for it at the workbench. Six rolls, once the shutter fired again.<<else>>The camera went on the shelf. Six rolls. Six pictures worth taking.<</if>>
+<br /><br />
+<<if ($tmpEvent?.gold ?? []).length>>
+	Then you went through the magazines from the tin box. Most were well thumbed. But at the bottom were Gold Editions, the sealed collector copies, still in their cellophane. Walt had never even opened them.
+	<br /><br />
+	<<if settings.SFWmode>>
+		<div class="safe-placeholder">SAFE MODE ON</div>
+	<<else>>
+		<div class="mag-found-row">
+			<<for _pbMag range $tmpEvent.gold.concat($tmpEvent.mags)>>
+				<img @src="setup.magazines.cover(_pbMag.id)" alt="">
+			<</for>>
+		</div>
+	<</if>>
+	<br />
+	You found <<= $tmpEvent.gold.concat($tmpEvent.mags).map(m => m.text).join(', ')>>. They all went into the stash under your mattress.
+	<br /><br />
+<</if>>
+<<link 'Back'>>
+	<<unset $tmpEvent>>
+	<<goto 'Outside'>>
+<</link>>
+
+:: Explore event - photographer bunker #4
+<h1 class="ptitle">THE BUNKER</h1>
+<br />
+It was his. You left the camera in his lap, climbed out and laid the roofing back over the hatch.
+<br /><br />
+<<link 'Back'>>
+	<<goto 'Outside'>>
+<</link>>
+
+:: Workbench - camera repaired [bg-workbench]
+/* The Photographer's Bunker (0.94): the broken camera from the bunker, fixed at the workbench (Workbench items.tw, old_camera) */
+<h1 class="ptitle">WORKBENCH</h1>
+<br />
+It took most of the afternoon. You bent the bellows frame back with pliers a little at a time, took the shutter apart on a rag, cleaned the grit out of it and oiled it with a drop from the gun kit.
+<br /><br />
+When you put it back together and pressed the release, it went off with a clean, small click. Walt's camera worked again. You put it back on the shelf in your bedroom, under his prints.
+<br /><br />
+<<link 'Back'>>
+	<<goto 'Workbench'>>
+<</link>>

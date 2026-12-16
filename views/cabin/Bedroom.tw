@@ -139,6 +139,11 @@
 		<<goto 'Magazine stash'>>
 	<</link>>
 <</if>>
+<<if setup.photoStudio.photos().length>>
+	<<link 'Photo line'>>
+		<<goto 'Photo line'>>
+	<</link>>
+<</if>>
 <<if ($game.cabinName ?? false)>>
 	<<link 'Settlement management'>>
 		<<goto 'Settlement management'>>
@@ -157,6 +162,11 @@
 		<<goto 'Blair [Event] - Her mother'>>
 	<<elseif _charactersInLocation['bedroom'].includes('blair') && timeBetween('22:00','23:59') && setup.blair.smallHoursVariant() && setup.percentageChance(5)>>
 		<<goto 'Blair [Event] - The small hours'>>
+	<<elseif timeBetween('19:00', '23:30') && setup.photoStudio.film() > 0 && setup.percentageChance(25) && setup.photoStudio.candidates().length>>
+		<<set $guestId = setup.photoStudio.candidates().random()>>
+		<<unset $charId, $slaveId>>
+		<<set $locationEvents.bedroom = true>>
+		<<goto 'Bedroom event - photo session'>>
 	<<elseif timeBetween('20:00', '23:00') && setup.percentageChance(10)>>
 		<<set _hornyGuests = (setup.filterNPCs($guests, {gender: 0, horny_gte: 51, likesGuys: true, relationship_gte: 70, chastityBelt_not: [true]})[0] ?? []).filter(i => setup.Tangle.eligible($guests[i]))>>
 		<<if _hornyGuests.length>>

@@ -78,6 +78,19 @@
 			},
 			goto: 'Greenhouse'
 		},
+		old_camera: {
+			show: setup.photoStudio.broken(),
+			title: "Walt's camera",
+			description: "Straighten the bent bellows frame and free the jammed shutter of the camera from the bunker.",
+			required: {
+				metal: 2,
+			},
+			energy: 30,
+			goto: "Workbench - camera repaired",
+			after: function() {
+				setup.photoStudio.repair();
+			},
+		},
 		hot_shower: {
 			show: $backpack.has('blueprint_hot_shower') && !$game.hotShower,
 			title: 'Hot shower',

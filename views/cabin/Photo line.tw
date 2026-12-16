@@ -1,0 +1,21 @@
+:: Photo line [Place]
+/* The Photographer's Bunker (0.94): the prints taken with Walt's camera (js/photoStudio.js). Opened from the Bedroom once there is one. */
+<h1 class="ptitle">
+	<<backButton 'Bedroom'>>
+	PHOTO LINE
+</h1>
+<br />
+Across the wall beside the old camera you had strung a line, the way Walt had in his darkroom, and pegged your own prints to it. <<if setup.photoStudio.film() > 0>><<= setup.photoStudio.film()>> <<= setup.photoStudio.film() === 1 ? 'roll' : 'rolls'>> of film left.<<else>>The film was all used up.<</if>>
+<br /><br />
+<div class="photo-box">
+	<<for _pbPhoto range setup.photoStudio.photos()>>
+		<<set _pbPose = setup.photoStudio.POSES[_pbPhoto.pose]>>
+		<div class="photo-print"><div class="photo-print-card">
+			<<image _pbPose.image>>
+			<div class="photo-print-caption"><strong><<= _pbPhoto.name>></strong>, day <<= _pbPhoto.day>><br /><em><<= _pbPose.print>></em></div>
+		</div></div>
+	<</for>>
+</div>
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
