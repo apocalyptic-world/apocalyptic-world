@@ -11,7 +11,9 @@ You push deeper into the treeline, following broken branches and scattered tools
 You break into a clearing and find <<=setup.displayName(_npc)>> backed against a fallen log, bleeding from the arm, with three wolves circling slowly. One lunges and <<=setup.pronounceWhat(_npc)>>'s barely keeping it off with a branch.
 <br /><br />
 
+<div id="wolves-fight">
 <<linkreplace 'Fight the wolves'>>
+	<<run $('#wolves-shot, #wolves-leave').hide()>>
 	<<set _fightChance = 35>>
 	<<set _fightChance += ($player.strength >= 30 ? 30 : 0)>>
 	<<set _fightChance += ($backpack.has('knife') ? 20 : 0)>>
@@ -40,32 +42,38 @@ You break into a clearing and find <<=setup.displayName(_npc)>> backed against a
 		<</link>>
 	<</if>>
 <</linkreplace>>
+</div>
 
 <<if ($backpack.has('revolver') && $backpack.has('bullet_revolver')) || ($backpack.has('shotgun') && $backpack.has('shotgun_shell'))>>
-	<<link 'Fire a warning shot'>>
-		<<if $backpack.has('revolver') && $backpack.has('bullet_revolver')>>
-			<<drop $backpack 'bullet_revolver' 1>>
-		<<else>>
-			<<drop $backpack 'shotgun_shell' 1>>
-		<</if>>
-		<<set _npc.sick = {
-			days: randomInteger(4, 8),
-			desc: 'Wolf bites',
-			id: 'animal_wounds'
-		}>>
-		The gunshot cracks through the air and the wolves scatter instantly into the undergrowth.
-		<br /><br />
-		<<=setup.displayName(_npc)>> collapses to the ground in exhaustion. <<=setup.pronounceWhat(_npc, true)>>'s bleeding, but alive. You help <<=setup.pronounceWho(_npc)>> up and start the walk back.
-		<br /><br />
-		<<link 'Head home'>>
-			<<unset $scavengingDidntReturn>>
-			<<goto 'Wood cabin'>>
-		<</link>>
+<div id="wolves-shot">
+<<linkreplace 'Fire a warning shot'>>
+	<<run $('#wolves-fight, #wolves-leave').hide()>>
+	<<if $backpack.has('revolver') && $backpack.has('bullet_revolver')>>
+		<<drop $backpack 'bullet_revolver' 1>>
+	<<else>>
+		<<drop $backpack 'shotgun_shell' 1>>
+	<</if>>
+	<<set _npc.sick = {
+		days: randomInteger(4, 8),
+		desc: 'Wolf bites',
+		id: 'animal_wounds'
+	}>>
+	The gunshot cracks through the air and the wolves scatter instantly into the undergrowth.
+	<br /><br />
+	<<=setup.displayName(_npc)>> collapses to the ground in exhaustion. <<=setup.pronounceWhat(_npc, true)>>'s bleeding, but alive. You help <<=setup.pronounceWho(_npc)>> up and start the walk back.
+	<br /><br />
+	<<link 'Head home'>>
+		<<unset $scavengingDidntReturn>>
+		<<goto 'Wood cabin'>>
 	<</link>>
+<</linkreplace>>
+</div>
 <</if>>
 
+<div id="wolves-leave">
 <<link 'Leave'>>
 	<<guestLeft $scavengingDidntReturn 'killed'>>
 	<<unset $scavengingDidntReturn>>
 	<<goto 'Wood cabin'>>
 <</link>>
+</div>
