@@ -1298,6 +1298,10 @@ setup.settlements = {
 		const tributeOffers       = [];
 		const births              = [];
 		const childrenLost        = [];
+		/* threats are answered on the World page in the Garage: none start before the MC can get there
+		   (a captive can give up a hostile settlement long before the car is fixed) */
+		const loc       = (variables().game && variables().game.location) || {};
+		const canAnswer = !!(loc.garage && loc.world);
 
 		for (let i = 0; i < list.length; i++) {
 			const s = list[i];
@@ -1335,7 +1339,7 @@ setup.settlements = {
 					s.ultimatumCooldown = day + 21;
 					s.settlementRaidDay = 0;
 					expiredUltimatums.push({ id: s.id, name: s.name });
-				} else if (!s.ultimatumActive && day >= (s.ultimatumCooldown || 0) &&
+				} else if (canAnswer && !s.ultimatumActive && day >= (s.ultimatumCooldown || 0) &&
 				           setup.settlements.isHostile(s) &&
 				           setup.settlements.getDefenseStrength(s) > 150 &&
 				           window.randomInteger(1, 100) <= 2) {
@@ -1359,7 +1363,7 @@ setup.settlements = {
 					s.womanDemandCooldown = day + 30;
 					s.settlementRaidDay   = 0;
 					expiredWomanDemands.push({ id: s.id, name: s.name });
-				} else if (!s.womanDemandActive && day >= (s.womanDemandCooldown || 0) &&
+				} else if (canAnswer && !s.womanDemandActive && day >= (s.womanDemandCooldown || 0) &&
 				           setup.settlements.isHostile(s) && s.relationship < -70 &&
 				           setup.settlements.getDefenseStrength(s) > 200 &&
 				           window.randomInteger(1, 100) <= 1) {
@@ -1373,7 +1377,7 @@ setup.settlements = {
 					s.blackmailActive   = false;
 					s.blackmailCooldown = day + 30;
 					expiredBlackmails.push({ id: s.id, name: s.name });
-				} else if (!s.blackmailActive && day >= (s.blackmailCooldown || 0) &&
+				} else if (canAnswer && !s.blackmailActive && day >= (s.blackmailCooldown || 0) &&
 				           s.relationship > -60 && s.relationship < 40 &&
 				           window.randomInteger(1, 100) <= 1) {
 					s.blackmailActive = true;
@@ -1382,7 +1386,7 @@ setup.settlements = {
 				}
 
 				// Targeted abduction (1% chance, strong hostile)
-				if (!s.abductionAttempt && day >= (s.abductionCooldown || 0) &&
+				if (canAnswer && !s.abductionAttempt && day >= (s.abductionCooldown || 0) &&
 				    setup.settlements.isHostile(s) && s.relationship < -60 &&
 				    window.randomInteger(1, 100) <= 1) {
 					s.abductionAttempt = true;

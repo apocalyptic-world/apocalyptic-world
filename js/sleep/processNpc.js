@@ -425,7 +425,8 @@ setup.sleep.processNpc = function(npc, opts) {
         // Scavenging: stat tick + full return logic (guests only)
         // People hunter: roams the same land as the scavengers, so hostile settlements may take her (js/peopleHunter.js)
         if (job === 'people_hunter' && isGuest && !isDayOff && !isSandStorm && npc.gender === 0 && !(sv.game.capturedGuest ?? false)) {
-            const phHostiles = setup.settlements.getAll().filter(function (s) {
+            /* a rescue goes through the World page in the Garage: no captures before the MC can get there */
+            const phHostiles = !(sv.game.location?.garage && sv.game.location?.world) ? [] : setup.settlements.getAll().filter(function (s) {
                 return s.discovered && !s.destroyed && setup.settlements.isHostile(s);
             });
             if (phHostiles.length && setup.percentageChance(2)) {
@@ -469,7 +470,8 @@ setup.sleep.processNpc = function(npc, opts) {
             chanceNotHome += setup.personality.scavengingRisk(npc);
             chanceNotHome = Math.max(1, chanceNotHome);
 
-            const hostiles = setup.settlements.getAll().filter(function(s) {
+            /* a rescue goes through the World page in the Garage: no captures before the MC can get there */
+            const hostiles = !(sv.game.location?.garage && sv.game.location?.world) ? [] : setup.settlements.getAll().filter(function(s) {
                 return s.discovered && !s.destroyed && setup.settlements.isHostile(s);
             });
             if (hostiles.length && !(sv.game.capturedGuest ?? false) && setup.percentageChance(2) && npc.gender === 0) {
