@@ -144,6 +144,11 @@
 		<<goto 'Radio'>>
 	<</link>>
 <</if>>
+<<if setup.sexEvents.hanging()>>
+	<<link 'The painting'>>
+		<<goto 'Bedroom painting'>>
+	<</link>>
+<</if>>
 <<if setup.photoStudio.photos().length>>
 	<<link 'Photo line'>>
 		<<goto 'Photo line'>>
@@ -172,6 +177,17 @@
 		<<unset $charId, $slaveId>>
 		<<set $locationEvents.bedroom = true>>
 		<<goto 'Bedroom event - photo session'>>
+	<<elseif timeBetween('20:00', '23:30') && setup.percentageChance(8) && setup.sexEvents.watchingReady()>>
+		<<unset $charId, $slaveId>>
+		<<set $locationEvents.bedroom = true>>
+		<<set _swPick = setup.sexEvents.watchingPick()>>
+		<<if setup.sexEvents.watcherIndex() >= 0 && (!_swPick || setup.percentageChance(50))>>
+			<<set $guestId = setup.sexEvents.watcherIndex()>>
+			<<goto 'Event - Her turn at the door'>>
+		<<elseif _swPick>>
+			<<set $tmpEvent = _swPick>>
+			<<goto 'Event - She is watching'>>
+		<</if>>
 	<<elseif timeBetween('20:00', '23:00') && setup.percentageChance(10)>>
 		<<set _hornyGuests = (setup.filterNPCs($guests, {gender: 0, horny_gte: 51, likesGuys: true, relationship_gte: 70, chastityBelt_not: [true]})[0] ?? []).filter(i => setup.Tangle.eligible($guests[i]))>>
 		<<if _hornyGuests.length>>

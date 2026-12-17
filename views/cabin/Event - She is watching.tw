@@ -1,0 +1,213 @@
+:: Event - She is watching [bg-bedroom]
+/* She's Watching (0.94): another guest at the bedroom door while the MC is with a woman; next time the MC is the one at the door (Event - Her turn at the door). Repeatable. js/sexEvents.js, trigger in Bedroom.tw */
+<<set $guestId = $tmpEvent.partner>>
+<<set $tmpGirl = $guests[$tmpEvent.partner]>>
+<<set _swWatcher = $guests[$tmpEvent.watcher]>>
+<<run setup.sexEvents.mark('watching')>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+<<= setup.displayName($tmpGirl)>> had come to your room after supper and hadn't left. By the time the lamp was low, her clothes were on the floor and she was naked astride you on the bed, riding you slowly with her back to you, her eyes closed.
+<br /><br />
+<<include 'NPC info'>>
+<br />
+<center>
+	<<image 'places/bedroom/she_watching_sex.jpg'>>
+</center>
+Past her, you saw the door. You had shut it. Now it stood open a hand's width, and in the dark gap, there was a face. <<= _swWatcher.name>>. She was holding her breath, watching the two of you, and she didn't move away.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	What? Why did you stop?
+<</sayNpc>>
+<br />
+<<link 'Ignore her'>>
+	<<run setup.sexEvents.addHorny(_swWatcher, 10)>>
+	<<run setup.sexEvents.rememberWatcher(_swWatcher)>>
+	<<goto 'Event - She is watching ignore'>>
+<</link>>
+<<link 'Put on a show for her'>>
+	<<run setup.sexEvents.addHorny(_swWatcher, 25)>>
+	<<run setup.sexEvents.addRel(_swWatcher, 2)>>
+	<<run setup.sexEvents.addHorny($tmpGirl, 15)>>
+	<<run setup.sexEvents.rememberWatcher(_swWatcher)>>
+	<<goto 'Event - She is watching show'>>
+<</link>>
+<<link 'Call her in'>>
+	<<goto 'Event - She is watching call'>>
+<</link>>
+
+:: Event - She is watching ignore [bg-bedroom]
+<<set $tmpGirl = $guests[$tmpEvent.partner]>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+<<you>>Nothing. Come here.<</you>>
+<br />
+You took hold of <<= $tmpGirl.name>>'s hips and pulled her down onto you again, and you didn't look at the door again. You didn't have to. You could hear the floorboard outside, every time it creaked.
+<br /><br />
+<<link 'Continue'>>
+	<<include 'Event - She is watching fuck'>>
+<</link>>
+
+:: Event - She is watching show [bg-bedroom]
+<<set $tmpGirl = $guests[$tmpEvent.partner]>>
+<<set _swWatcher = $guests[$tmpEvent.watcher]>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+You sat up behind <<= $tmpGirl.name>> and slid your hands up over her bare breasts slowly, where the gap could see. She opened her eyes.
+<br /><br />
+She went stiff when she saw <<= _swWatcher.name>>. Then she laughed under her breath and leaned back against you.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Oh, you dirty... Fine. Let's give her something to think about.
+<</sayNpc>>
+<br />
+She started to move again, slower, without taking her eyes off the door. In the gap, <<= _swWatcher.name>> bit her lip and didn't leave.
+<br /><br />
+<<link 'Continue'>>
+	<<include 'Event - She is watching fuck'>>
+<</link>>
+
+:: Event - She is watching call [bg-bedroom]
+<<set $tmpGirl = $guests[$tmpEvent.partner]>>
+<<set _swWatcher = $guests[$tmpEvent.watcher]>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+<<you>><<= _swWatcher.name>>. Don't stand in the cold. Come in.<</you>>
+<br />
+<<if (_swWatcher.likesGuys ?? false) && (_swWatcher.relationship ?? 0) >= 50 && (_swWatcher.horny ?? 0) >= 30>>
+	The door opened the rest of the way. She came in barefoot in her long shirt and shut the door behind her, her cheeks burning.
+	<br /><br />
+	<<sayNpc _swWatcher>>
+		I wasn't spying. I heard you, and... okay, I was spying.
+	<</sayNpc>>
+	<br />
+	<<sayNpc $tmpGirl>>
+		Shut up and get on the bed, then.
+	<</sayNpc>>
+	<br />
+	<<run setup.sexEvents.forgetWatcher()>>
+	<<run setup.sexEvents.addRel(_swWatcher, 3)>>
+	<<link 'Take them both'>>
+		<<set $tmpGirl = $guests[$tmpEvent.partner]>>
+		<<set $guestId = $tmpEvent.partner>>
+		<<set $guestId2 = $tmpEvent.watcher, $tmpGirl2 = $guests[$tmpEvent.watcher]>>
+		<<unset $charId, $slaveId, $childId, $charId2, $slaveId2>>
+		<<set $tmpGirl.location = 'bedroom', $tmpGirl2.location = 'bedroom'>>
+		<<set $tmpGirl.rape to false>>
+		<<set $tmpGirlCapture to false>>
+		<<set $tmpGirlInvite to false>>
+		<<set $tmpGirlViewBack = 'Bedroom'>>
+		<<set $tmpGirlBack = 'Bedroom'>>
+		<<threesome $tmpGirl $tmpGirl2>>
+	<</link>>
+<<else>>
+	The gap went dark. You heard her bare feet go fast down the hall, and a door slammed.
+	<br /><br />
+	<<sayNpc $tmpGirl>>
+		Was somebody there? Oh god. Who was it?
+	<</sayNpc>>
+	<br />
+	You told her. She hid her face in your neck and laughed until she shook, and then she pulled you down on top of her anyway.
+	<br /><br />
+	<<run setup.sexEvents.addRel(_swWatcher, -1)>>
+	<<run setup.sexEvents.rememberWatcher(_swWatcher)>>
+	<<link 'Continue'>>
+		<<include 'Event - She is watching fuck'>>
+	<</link>>
+<</if>>
+
+:: Event - She is watching fuck
+<<set $tmpGirl = $guests[$tmpEvent.partner]>>
+<<set $guestId = $tmpEvent.partner>>
+<<set $tmpGirl.location = 'bedroom'>>
+<<set $tmpGirl.rape to false>>
+<<set $tmpGirlCapture to false>>
+<<set $tmpGirlInvite to false>>
+<<set $tmpGirlViewBack = 'Bedroom'>>
+<<set $tmpGirlBack = 'Bedroom'>>
+<<unset $charId, $slaveId, $childId>>
+<<fuck $tmpGirl>>
+
+:: Event - Her turn at the door [bg-bedroom]
+/* She's Watching, second half: the guest who watched last time is alone in her room, and this time the MC is at the door */
+<<set $tmpGirl = $guests[$guestId]>>
+<<run setup.sexEvents.mark('watching')>>
+<<run setup.sexEvents.forgetWatcher()>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+On your way to bed you passed the room where <<= setup.displayName($tmpGirl)>> slept. Her door wasn't shut. Lamplight came out through the gap, and a sound you knew.
+<br /><br />
+<<include 'NPC info'>>
+<br />
+<center>
+	<<image 'places/bedroom/her_turn_door.jpg'>>
+</center>
+She was lying on her bed in nothing but an open shirt, one hand sliding slowly down her belly, her head turned towards the door. Towards you. She had seen you. She didn't stop, and she didn't cover herself. She only smiled a little, like she had been waiting for this.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Your turn to stand in the hall. How does it feel?
+<</sayNpc>>
+<br />
+<<link 'Stay at the door and watch'>>
+	<<run setup.sexEvents.addHorny($tmpGirl, 15)>>
+	<<run setup.sexEvents.addRel($tmpGirl, 2)>>
+	<<goto 'Event - Her turn at the door watch'>>
+<</link>>
+<<link 'Go in'>>
+	<<goto 'Event - Her turn at the door in'>>
+<</link>>
+<<link 'Close her door and walk on'>>
+	<<goto 'Event - Her turn at the door close'>>
+<</link>>
+
+:: Event - Her turn at the door watch [bg-bedroom]
+<<set $tmpGirl = $guests[$guestId]>>
+<<addmins 15>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+You leaned in the doorway and watched her hand go lower, and she watched you watching. She didn't hurry. When she came, she did it with her eyes open and on yours, her heels pushing into the blanket.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Now we're even. Goodnight.
+<</sayNpc>>
+<br />
+She rolled over, pulled the blanket up and turned the lamp down, and that was the end of it.
+<br /><br />
+<<link 'Go to bed'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Event - Her turn at the door in [bg-bedroom]
+<<set $tmpGirl = $guests[$guestId]>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+You went in and shut the door behind you. She didn't sit up. She only moved over on the narrow bed and took your hand and put it where hers had been.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Took you long enough.
+<</sayNpc>>
+<br />
+<<link 'Continue'>>
+	<<run setup.sexEvents.addHorny($tmpGirl, 20)>>
+	<<set $tmpGirl.location = 'bedroom'>>
+	<<set $tmpGirl.rape to false>>
+	<<set $tmpGirlCapture to false>>
+	<<set $tmpGirlInvite to false>>
+	<<set $tmpGirlViewBack = 'Bedroom'>>
+	<<set $tmpGirlBack = 'Bedroom'>>
+	<<unset $charId, $slaveId, $childId>>
+	<<fuck $tmpGirl>>
+<</link>>
+
+:: Event - Her turn at the door close [bg-bedroom]
+<<set $tmpGirl = $guests[$guestId]>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+You reached in and pulled her door shut, gently. Through the wood you heard her laugh.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Coward.
+<</sayNpc>>
+<br />
+<<link 'Go to bed'>>
+	<<goto 'Bedroom'>>
+<</link>>

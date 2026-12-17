@@ -1,0 +1,188 @@
+:: Event - Rivals [Place]
+/* Rivals (0.94): two guests want the MC the same evening. Pick one, make them compete or try for both; the one turned down holds a grudge for a while (setup.sexEvents.grudge). Repeatable. js/sexEvents.js, trigger in Wood cabin.tw */
+<<set _rvA = $guests[$tmpEvent.a]>>
+<<set _rvB = $guests[$tmpEvent.b]>>
+<<run setup.sexEvents.mark('rivals')>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+<center>
+	<<image 'places/cabin/rivals.jpg'>>
+</center>
+After supper, the others had gone to bed early, and you found <<= _rvA.name>> and <<= _rvB.name>> still at the table, one at each end. Neither of them was going anywhere. Neither of them was talking to the other, either.
+<br /><br />
+<<if setup.sexEvents.grudge(_rvA)>>
+	<<sayNpc _rvA>>
+		Don't. Don't you dare look at her. You picked her last time.
+	<</sayNpc>>
+	<br />
+	She didn't take her eyes off you.
+	<br /><br />
+	<<sayNpc _rvA>>
+		I went to bed alone and listened to the two of you through the wall. Tonight it's me.
+	<</sayNpc>>
+<<else>>
+	<<sayNpc _rvA>>
+		There you are. I was waiting for you. I've been waiting all evening, actually, only some people can't take a hint.
+	<</sayNpc>>
+<</if>>
+<br />
+<<sayNpc _rvB>>
+	Funny, I was going to say the same thing. He can decide for himself, can't he?
+<</sayNpc>>
+<br />
+They both looked at you.
+<br /><br />
+<<set _rvLinkA = 'Take ' + _rvA.name + ' to bed'>>
+<<set _rvLinkB = 'Take ' + _rvB.name + ' to bed'>>
+<<link _rvLinkA>>
+	<<set $tmpEvent.win = $tmpEvent.a, $tmpEvent.lose = $tmpEvent.b>>
+	<<goto 'Event - Rivals chosen'>>
+<</link>>
+<<link _rvLinkB>>
+	<<set $tmpEvent.win = $tmpEvent.b, $tmpEvent.lose = $tmpEvent.a>>
+	<<goto 'Event - Rivals chosen'>>
+<</link>>
+<<link 'Make them compete for it'>>
+	<<goto 'Event - Rivals compete'>>
+<</link>>
+<<link 'Try for both of them'>>
+	<<goto 'Event - Rivals both'>>
+<</link>>
+
+:: Event - Rivals chosen [Place]
+<<set _rvWin = $guests[$tmpEvent.win]>>
+<<set _rvLose = $guests[$tmpEvent.lose]>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+<<if setup.sexEvents.grudge(_rvWin)>>
+	<<= _rvWin.name>> stood up slowly and took your hand, and as she passed <<= _rvLose.name>> she gave her a smile that said everything.
+	<br /><br />
+	<<sayNpc _rvWin>>
+		See? That wasn't so hard. I forgive you. Nearly.
+	<</sayNpc>>
+<<else>>
+	<<= _rvWin.name>> was out of her chair before you'd finished saying her name.
+	<br /><br />
+	<<sayNpc _rvWin>>
+		Goodnight, <<= _rvLose.name>>. Don't wait up.
+	<</sayNpc>>
+<</if>>
+<br />
+<<= _rvLose.name>> didn't say anything. She took her cup to the basin, washed it much too carefully and went to bed. You heard her door shut. Hard.
+<br /><br />
+<<run setup.sexEvents.clearGrudge(_rvWin)>>
+<<run setup.sexEvents.setGrudge(_rvLose)>>
+<<run setup.sexEvents.addRel(_rvWin, 3)>>
+<<run setup.sexEvents.addRel(_rvLose, -5)>>
+<<link 'Continue'>>
+	<<set $guestId = $tmpEvent.win>>
+	<<include 'Event - Rivals fuck'>>
+<</link>>
+
+:: Event - Rivals compete [Place]
+<<set _rvA = $guests[$tmpEvent.a]>>
+<<set _rvB = $guests[$tmpEvent.b]>>
+<<if typeof $tmpEvent.win === 'undefined'>>
+	<<set _rvAWins = setup.percentageChance(50)>>
+	<<set $tmpEvent.win = _rvAWins ? $tmpEvent.a : $tmpEvent.b, $tmpEvent.lose = _rvAWins ? $tmpEvent.b : $tmpEvent.a>>
+<</if>>
+<<set _rvWin = $guests[$tmpEvent.win]>>
+<<set _rvLose = $guests[$tmpEvent.lose]>>
+<<addmins 20>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+<<you>>You both want it, so win it. Arm wrestle. Best of three.<</you>>
+<br />
+They stared at you, then at each other. Then <<= _rvB.name>> rolled up her sleeve and put her elbow on the table, and <<= _rvA.name>> swept the cups out of the way.
+<br /><br />
+It was closer than you expected. The first round went one way, the second the other. In the third, the table creaked and the lamp shook, and they were both red in the face and swearing at each other through their teeth. Then <<= _rvLose.name>>'s wrist went down on the wood with a bang.
+<br /><br />
+<<sayNpc _rvWin>>
+	Ha! Yes! Mine. Sorry, sweetheart, them's the rules.
+<</sayNpc>>
+<br />
+<<sayNpc _rvLose>>
+	You cheated. You had your foot on the chair. ...Fine. Enjoy him. I hope he's worth the elbow.
+<</sayNpc>>
+<br />
+She went to bed rubbing her arm, but at the door she looked back at you a moment too long.
+<br /><br />
+<<run setup.sexEvents.clearGrudge(_rvWin)>>
+<<run setup.sexEvents.setGrudge(_rvLose)>>
+<<run setup.sexEvents.addRel(_rvWin, 2)>>
+<<run setup.sexEvents.addRel(_rvLose, -2)>>
+<<run setup.sexEvents.addHorny(_rvWin, 20)>>
+<<run setup.sexEvents.addHorny(_rvLose, 15)>>
+<<link 'Collect the winner'>>
+	<<set $guestId = $tmpEvent.win>>
+	<<include 'Event - Rivals fuck'>>
+<</link>>
+
+:: Event - Rivals both [Place]
+<<set _rvA = $guests[$tmpEvent.a]>>
+<<set _rvB = $guests[$tmpEvent.b]>>
+<<if typeof $tmpEvent.both === 'undefined'>>
+	<<set _rvKeen = (_rvA.relationship ?? 0) >= 70 && (_rvB.relationship ?? 0) >= 70 && ((_rvA.horny ?? 0) + (_rvB.horny ?? 0)) >= 80>>
+	<<set $tmpEvent.both = _rvKeen || setup.percentageChance(30)>>
+<</if>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+<<you>>Why does it have to be one of you?<</you>>
+<br />
+There was a long silence.
+<br /><br />
+<<if $tmpEvent.both>>
+	<<sayNpc _rvB>>
+		...Is he serious?
+	<</sayNpc>>
+	<br />
+	<<= _rvA.name>> looked at her across the table for a long moment. Then she shrugged, got up and held out her hand to her.
+	<br /><br />
+	<<sayNpc _rvA>>
+		Come on, then. But I'm on top first.
+	<</sayNpc>>
+	<br />
+	<<run setup.sexEvents.clearGrudge(_rvA)>>
+	<<run setup.sexEvents.clearGrudge(_rvB)>>
+	<<run setup.sexEvents.addRel(_rvA, 3)>>
+	<<run setup.sexEvents.addRel(_rvB, 3)>>
+	<<link 'Take them both to bed'>>
+		<<set $guestId = $tmpEvent.a, $tmpGirl = $guests[$tmpEvent.a]>>
+		<<set $guestId2 = $tmpEvent.b, $tmpGirl2 = $guests[$tmpEvent.b]>>
+		<<unset $charId, $slaveId, $childId, $charId2, $slaveId2>>
+		<<set $tmpGirl.location = 'bedroom', $tmpGirl2.location = 'bedroom'>>
+		<<set $tmpGirl.rape to false>>
+		<<set $tmpGirlCapture to false>>
+		<<set $tmpGirlInvite to false>>
+		<<set $tmpGirlViewBack = 'Wood cabin'>>
+		<<set $tmpGirlBack = 'Wood cabin'>>
+		<<threesome $tmpGirl $tmpGirl2>>
+	<</link>>
+<<else>>
+	<<sayNpc _rvA>>
+		Unbelievable.
+	<</sayNpc>>
+	<br />
+	<<sayNpc _rvB>>
+		For once, I agree with her. Goodnight.
+	<</sayNpc>>
+	<br />
+	They went off to bed together, side by side, both of them furious with you instead of with each other. You were left alone at the table with the lamp.
+	<br /><br />
+	<<run setup.sexEvents.addRel(_rvA, -3)>>
+	<<run setup.sexEvents.addRel(_rvB, -3)>>
+	<<link 'Back'>>
+		<<goto 'Wood cabin'>>
+	<</link>>
+<</if>>
+
+:: Event - Rivals fuck
+<<set $tmpGirl = $guests[$guestId]>>
+<<set $tmpGirl.location = 'bedroom'>>
+<<set $tmpGirl.rape to false>>
+<<set $tmpGirlCapture to false>>
+<<set $tmpGirlInvite to false>>
+<<set $tmpGirlViewBack = 'Wood cabin'>>
+<<set $tmpGirlBack = 'Wood cabin'>>
+<<unset $charId, $slaveId, $childId>>
+<<fuck $tmpGirl>>

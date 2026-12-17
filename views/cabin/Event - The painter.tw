@@ -1,0 +1,204 @@
+:: Event - The painter [Place]
+/* The Painter (0.94): Odile, a travelling painter, paints a nude of the guest the MC picks; the painting hangs in the bedroom (Bedroom painting). Repeatable. js/sexEvents.js, trigger in Wood cabin.tw */
+<<set _ptOdile = setup.ImagePath + '/people/odile/avatar.png'>>
+<<run setup.sexEvents.mark('painter')>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+<<if setup.sexEvents.paintings().length>>
+	A handcart came up the road around noon, and you knew it before you could see who was pulling it. Odile was back, with her paint box and her rolled canvases and her terrible hat.
+	<br /><br />
+	<<say 'Odile' _ptOdile>>
+		I was passing. That is a lie, I came the long way round on purpose.
+	<</say>>
+	<br />
+	She pushed the hat back and looked past you at the house.
+	<br /><br />
+	<<say 'Odile' _ptOdile>>
+		Have you got anyone new for me? Or the same one, I don't mind. A body is different every time you look at it.
+	<</say>>
+<<else>>
+	A handcart came up the road around noon, pulled by an old woman with long grey hair, in a man's coat and a hat with a paintbrush stuck through the band. She stopped well back from the gate and held up both hands to show they were empty.
+	<br /><br />
+	<<say 'Odile' _ptOdile>>
+		My name is Odile. I paint. Portraits, mostly. For a meal and a dry corner to sleep in, I'll paint whoever you like.
+	<</say>>
+	<br />
+	<<say 'Odile' _ptOdile>>
+		I should tell you now, so nobody is surprised: I only paint nudes. Landscapes are all burned and ugly now. People are still beautiful.
+	<</say>>
+<</if>>
+<br />
+<<link 'Let her in to paint'>>
+	<<goto 'Event - The painter model'>>
+<</link>>
+<<link 'Send her on her way'>>
+	<<goto 'Event - The painter send'>>
+<</link>>
+
+:: Event - The painter send [Place]
+<<set _ptOdile = setup.ImagePath + '/people/odile/avatar.png'>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+You gave her a cup of water at the gate and told her you had no room. She didn't argue.
+<br /><br />
+<<say 'Odile' _ptOdile>>
+	Another time, then. I come round again, like the weather.
+<</say>>
+<br />
+<<link 'Back'>>
+	<<goto 'Wood cabin'>>
+<</link>>
+
+:: Event - The painter model [Place]
+<<set _ptOdile = setup.ImagePath + '/people/odile/avatar.png'>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+She looked at the women who came out to see the stranger, one after another, the way a butcher looks at a side of beef, only kinder.
+<br /><br />
+<<say 'Odile' _ptOdile>>
+	You choose. It is your house. And you're the one who'll have to look at it.
+<</say>>
+<br />
+<<set _ptList = setup.sexEvents.women(40)>>
+<<if _ptList.length>>
+	<<for _ptIdx range _ptList>>
+		<<capture _ptIdx>>
+			<<set _ptLabel = $guests[_ptIdx].name>>
+			<<link _ptLabel>>
+				<<set $guestId = _ptIdx>>
+				<<unset $charId, $slaveId>>
+				<<goto 'Event - The painter pose'>>
+			<</link>>
+		<</capture>>
+	<</for>>
+<<else>>
+	Nobody was home but you.
+	<br /><br />
+<</if>>
+<<link 'Nobody today'>>
+	<<goto 'Event - The painter send'>>
+<</link>>
+
+:: Event - The painter pose [Place]
+<<set $tmpGirl = $guests[$guestId]>>
+<<set _ptOdile = setup.ImagePath + '/people/odile/avatar.png'>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+<<= setup.displayName($tmpGirl)>> went pink when you said her name. Then she looked at the old woman's paint-stained hands, and something in her face changed.
+<br /><br />
+<<include 'NPC info'>>
+<br />
+<<sayNpc $tmpGirl>>
+	Nobody's ever painted me. Not once, my whole life. ...Where do you want me?
+<</sayNpc>>
+<br />
+<<say 'Odile' _ptOdile>>
+	Ask him. He'll be the one looking at it.
+<</say>>
+<br />
+<<for _ptKey, _ptPose range setup.sexEvents.PAINT_POSES>>
+	<<capture _ptKey>>
+		<<link _ptPose.label>>
+			<<set $tmpEvent = {pose: _ptKey}>>
+			<<goto 'Event - The painter session'>>
+		<</link>>
+	<</capture>>
+<</for>>
+
+:: Event - The painter session [bg-bedroom]
+<<set $tmpGirl = $guests[$guestId]>>
+<<set _ptOdile = setup.ImagePath + '/people/odile/avatar.png'>>
+<<set _ptPose = setup.sexEvents.PAINT_POSES[$tmpEvent.pose]>>
+<<addhours 4>>
+<<if $storage.count('food') > 0>>
+	<<drop $storage 'food' 1>>
+<</if>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+<center>
+	<<image 'places/bedroom/painter_session.jpg'>>
+</center>
+Odile set up her easel in your bedroom by the window. <<= $tmpGirl.name>> undressed behind the door and came out with her arms folded over her breasts, and Odile only clicked her tongue and arranged her like a vase of flowers: <<= _ptPose.text>>.
+<br /><br />
+You sat in the corner and watched. For the first hour <<= $tmpGirl.name>> was stiff and giggled whenever the brush scratched. By the second, she had forgotten to be shy. By the third, she was looking past the canvas at you, and not at the painter.
+<br /><br />
+<<say 'Odile' _ptOdile>>
+	Don't move. Stay just like that. That face. That is the face I wanted. Whatever you are thinking about, keep thinking it.
+<</say>>
+<br />
+<<sayNpc $tmpGirl>>
+	I'm not thinking about anything.
+<</sayNpc>>
+<br />
+She was, though, and you both knew what.
+<br /><br />
+<<run setup.sexEvents.paint($tmpGirl, $tmpEvent.pose)>>
+<<run setup.sexEvents.addRel($tmpGirl, 3)>>
+<<run setup.sexEvents.addHorny($tmpGirl, 25)>>
+<<link 'Continue'>>
+	<<goto 'Event - The painter done'>>
+<</link>>
+
+:: Event - The painter done [bg-bedroom]
+<<set $tmpGirl = $guests[$guestId]>>
+<<set _ptOdile = setup.ImagePath + '/people/odile/avatar.png'>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+<center>
+	<<image 'places/bedroom/painting_wall.jpg'>>
+</center>
+By evening, it was done. Odile hammered a nail into the wall over your bed with the heel of her boot and hung it there herself, still wet, smelling of linseed oil.
+<br /><br />
+<<= $tmpGirl.name>> stood in front of it in your shirt for a long time without saying anything.
+<br /><br />
+<<say 'Odile' _ptOdile>>
+	There. Now she's in this house twice. I'm going to sleep in your shed. Don't wake me unless it's on fire.
+<</say>>
+<br />
+When the old woman had gone, <<= $tmpGirl.name>> was still looking at the painting. Then she looked at you, and she undid the top button of your shirt.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Is that really how I look to you? ...Show me.
+<</sayNpc>>
+<br />
+<<link 'Show her'>>
+	<<set $tmpGirl.location = 'bedroom'>>
+	<<set $tmpGirl.rape to false>>
+	<<set $tmpGirlCapture to false>>
+	<<set $tmpGirlInvite to false>>
+	<<set $tmpGirlViewBack = 'Bedroom'>>
+	<<set $tmpGirlBack = 'Bedroom'>>
+	<<unset $charId, $slaveId, $childId>>
+	<<fuck $tmpGirl>>
+<</link>>
+<<link 'Say goodnight'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Bedroom painting [Place bg-bedroom]
+/* The Painter (0.94): the newest painting hangs over the bed, older ones lean against the wall (js/sexEvents.js) */
+<<set _bpHang = setup.sexEvents.hanging()>>
+<h1 class="ptitle">
+	<<backButton 'Bedroom'>>
+	THE PAINTING
+</h1>
+<br />
+<<if _bpHang>>
+	<center>
+		<<image 'places/bedroom/painting_wall.jpg'>>
+	</center>
+	Over the bed hung Odile's painting of <strong><<= _bpHang.name>></strong> from day <<= _bpHang.day>>: <<= setup.sexEvents.PAINT_POSES[_bpHang.pose]?.text ?? ''>>. The lamplight caught the oil paint at night, so she always seemed to be about to move.
+	<br /><br />
+	<<if setup.sexEvents.paintings().length > 1>>
+		Against the wall underneath, the older canvases leaned face-in:
+		<<for _bpI, _bpP range setup.sexEvents.paintings()>>
+			<<if _bpI < setup.sexEvents.paintings().length - 1>>
+				<br />&bull; <<= _bpP.name>>, day <<= _bpP.day>>
+			<</if>>
+		<</for>>
+		<br /><br />
+	<</if>>
+<</if>>
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>

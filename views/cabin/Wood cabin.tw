@@ -246,6 +246,19 @@
 	<<elseif setup.getPersonsForLocation($guests, 'guard').length && setup.percentageChance(3) && timeBetween('08:00', '11:00') && setup.baseIntruderChance()>>
 		<<set $locationEvents.cabin = true>>
 		<<goto 'Event: guard caught intruder'>>
+	<<elseif timeBetween('22:00', '04:00') && setup.percentageChance(6) && setup.sexEvents.nightShiftReady()>>
+		<<set $guestId = setup.sexEvents.nightShiftGuards().random()>>
+		<<unset $charId, $slaveId>>
+		<<set $locationEvents.cabin = true>>
+		<<goto 'Event - Night shift'>>
+	<<elseif timeBetween('19:00', '22:00') && setup.percentageChance(5) && setup.sexEvents.rivalsReady()>>
+		<<set $tmpEvent = setup.sexEvents.rivalsPick()>>
+		<<unset $charId, $slaveId>>
+		<<set $locationEvents.cabin = true>>
+		<<goto 'Event - Rivals'>>
+	<<elseif $game.cabinName && timeBetween('10:00', '16:00') && setup.percentageChance(2) && setup.sexEvents.painterReady()>>
+		<<set $locationEvents.cabin = true>>
+		<<goto 'Event - The painter'>>
 	<<elseif !$locationEvents.cabin && (setup.getAvailablePersons18yo($guests)[0] ?? []).length >= 1 && setup.percentageChance(30) && recall($suppCode) && timeBetween('22:00', '00:00')>>
 		<<set _npcs = setup.filterNPCs($guests, { gender: 0, horny_gte: 50, 'virgin': false, chasityBelt: 0, race_in: ['white', 'latina']})>>
 		<<set _npcs[0] = (_npcs[0] ?? []).filter(i => setup.Tangle.eligible($guests[i]))>>

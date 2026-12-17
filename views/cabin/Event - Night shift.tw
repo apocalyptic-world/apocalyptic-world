@@ -1,0 +1,243 @@
+:: Event - Night shift [Place]
+/* Night Shift (0.94): a woman on guard duty at night, the MC keeps her company. Repeatable. js/sexEvents.js, trigger in Wood cabin.tw */
+<<set $tmpGirl = $guests[$guestId]>>
+<<run setup.sexEvents.mark('nightShift')>>
+<<run setup.sexEvents.state().nightShiftId = $tmpGirl.id>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+<center>
+	<<image 'places/cabin/night_shift.jpg'>>
+</center>
+You couldn't sleep, so you went out with a blanket over your shoulders. <<= setup.displayName($tmpGirl)>> was on watch by the gate, sitting on the woodpile with her back to the wall and her eyes on the treeline. She kept the little fire beside her low, so it lit the yard and not her.
+<br /><br />
+<<include 'NPC info'>>
+<br />
+She didn't look round when you came, but she moved over on the logs to make room.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Quiet tonight. Too quiet, if you ask me. You can sit, but if you talk, talk low.
+<</sayNpc>>
+<br />
+<<link 'Sit with her'>>
+	<<goto 'Event - Night shift #2'>>
+<</link>>
+<<link 'Leave her to her watch'>>
+	<<run setup.sexEvents.addRel($tmpGirl, 1)>>
+	<<goto 'Event - Night shift leave'>>
+<</link>>
+
+:: Event - Night shift #2 [Place]
+<<set $tmpGirl = setup.sexEvents.nightShiftGirl()>>
+<<if !$tmpGirl>><<goto 'Wood cabin'>><</if>>
+<<addmins 30>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+You sat down next to her and pulled the blanket over both your knees. For a while neither of you said anything. She kept turning her head slowly from the road to the trees and back, the way you'd taught them all.
+<br /><br />
+When she got cold, she leaned into you without asking. After a while her hand found your thigh under the blanket and stayed there.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Don't get ideas. I'm on watch.
+<</sayNpc>>
+<br />
+Her hand didn't move, though, and her eyes didn't leave the trees.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	...If you're quiet about it. And I keep looking. Deal?
+<</sayNpc>>
+<br />
+<<link 'Take her right there, quietly'>>
+	<<if setup.percentageChance(30)>>
+		<<goto 'Event - Night shift noise'>>
+	<<else>>
+		<<goto 'Event - Night shift fuck'>>
+	<</if>>
+<</link>>
+<<link 'Just keep her warm'>>
+	<<run setup.sexEvents.addRel($tmpGirl, 3)>>
+	<<goto 'Event - Night shift warm'>>
+<</link>>
+
+:: Event - Night shift fuck [Place]
+<<set $tmpGirl = setup.sexEvents.nightShiftGirl()>>
+<<if !$tmpGirl>><<goto 'Wood cabin'>><</if>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+She opened her trousers under the blanket and turned in your lap, so she was facing the road over your shoulder. She never once closed her eyes. Every time a branch moved, she went still, and she started again only when it was nothing.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Shh. Slower. I can't hear anything over you.
+<</sayNpc>>
+<br />
+<<link 'Continue'>>
+	<<run setup.sexEvents.addHorny($tmpGirl, 20)>>
+	<<set $tmpGirl.rape to false>>
+	<<set $tmpGirlCapture to false>>
+	<<set $tmpGirlInvite to false>>
+	<<set $tmpGirlViewBack = 'Event - Night shift after'>>
+	<<set $tmpGirlBack = 'Event - Night shift after'>>
+	<<unset $charId, $slaveId, $childId>>
+	<<fuck $tmpGirl>>
+<</link>>
+
+:: Event - Night shift noise [Place]
+<<set $tmpGirl = setup.sexEvents.nightShiftGirl()>>
+<<if !$tmpGirl>><<goto 'Wood cabin'>><</if>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+<center>
+	<<image 'places/cabin/night_shift_noise.jpg'>>
+</center>
+She was halfway out of her trousers when she froze and put her hand flat over your mouth.
+<br /><br />
+Out past the fence a twig snapped. Then another, closer. Something was moving along the treeline, slowly, and it was keeping to the dark.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Two of them. Maybe three. They've been there a while, I think. Watching the gate.
+<</sayNpc>>
+<br />
+She was already reaching for the crossbow leaning on the woodpile.
+<br /><br />
+<<link 'Go out and meet them'>>
+	<<if setup.percentageChance(60)>>
+		<<generateEnemies 2>>
+		<<fight $enemies 'Event - Night shift won' 'Event - Night shift lost'>>
+	<<else>>
+		<<goto 'Event - Night shift false alarm'>>
+	<</if>>
+<</link>>
+<<link 'Stay down and wait'>>
+	<<goto 'Event - Night shift wait'>>
+<</link>>
+
+:: Event - Night shift false alarm [Place]
+<<set $tmpGirl = setup.sexEvents.nightShiftGirl()>>
+<<if !$tmpGirl>><<goto 'Wood cabin'>><</if>>
+<<addmins 20>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+You went out through the gate with your knife and she covered you from the wall. Halfway to the trees something big crashed off into the undergrowth. A deer. It had been eating the bark off the young birches.
+<br /><br />
+When you came back, she was sitting on the woodpile with her face in her hands, shaking, and it took you a moment to see she was laughing.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	A deer. I nearly shot you over a deer. Come here. I'm not finished with you.
+<</sayNpc>>
+<br />
+<<link 'Pick up where you left off'>>
+	<<run setup.sexEvents.addRel($tmpGirl, 2)>>
+	<<goto 'Event - Night shift fuck'>>
+<</link>>
+
+:: Event - Night shift wait [Place]
+<<set $tmpGirl = setup.sexEvents.nightShiftGirl()>>
+<<if !$tmpGirl>><<goto 'Wood cabin'>><</if>>
+<<addmins 40>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+You both lay flat behind the woodpile with the blanket over you and waited. The shapes came as far as the fence. One of them tried the gate, slowly, and found the chain. After a long time they went back into the trees.
+<br /><br />
+<<if setup.percentageChance(50) && $storage.count('food') > 0>>
+	<<drop $storage 'food' 1>>
+	In the morning you found the sack of food that had been drying by the shed gone, and boot prints in the mud by the fence.
+<<else>>
+	In the morning there were boot prints in the mud by the fence, and nothing missing.
+<</if>>
+<br /><br />
+She didn't want to finish what you'd started. She sat up the rest of the night with the crossbow in her lap and didn't say much.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Thank you for staying. Go to bed. I've got it.
+<</sayNpc>>
+<br />
+<<run setup.sexEvents.addRel($tmpGirl, 2)>>
+<<link 'Go back inside'>>
+	<<goto 'Wood cabin'>>
+<</link>>
+
+:: Event - Night shift won [Place]
+<<set $tmpGirl = setup.sexEvents.nightShiftGirl()>>
+<<if !$tmpGirl>><<goto 'Wood cabin'>><</if>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+It was over fast. One of them ran, and the other two didn't get up again. You dragged them out past the fence before the sun came up.
+<br /><br />
+She found you by the water butt afterwards, washing your hands. She was still breathing hard, and she kissed you before you'd finished.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	They were right there. Right there, the whole time. I need... I need you. Now. Don't argue.
+<</sayNpc>>
+<br />
+<<run setup.sexEvents.addRel($tmpGirl, 4)>>
+<<run setup.sexEvents.addHorny($tmpGirl, 30)>>
+<<link 'Take her against the shed'>>
+	<<set $tmpGirl.rape to false>>
+	<<set $tmpGirlCapture to false>>
+	<<set $tmpGirlInvite to false>>
+	<<set $tmpGirlViewBack = 'Event - Night shift after'>>
+	<<set $tmpGirlBack = 'Event - Night shift after'>>
+	<<unset $charId, $slaveId, $childId>>
+	<<fuck $tmpGirl>>
+<</link>>
+<<link 'Send her back to the gate'>>
+	<<goto 'Wood cabin'>>
+<</link>>
+
+:: Event - Night shift lost [Place]
+<<set $tmpGirl = setup.sexEvents.nightShiftGirl()>>
+<<if !$tmpGirl>><<goto 'Wood cabin'>><</if>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+They knocked you down in the mud by the fence. A crossbow bolt hissed past, then another, and they ran for the trees.
+<br /><br />
+She helped you back inside and sat with you until it was light, her crossbow on her knees.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	You shouldn't have gone out there alone. Next time you wait for me.
+<</sayNpc>>
+<br />
+<<link 'Go back inside'>>
+	<<goto 'Wood cabin'>>
+<</link>>
+
+:: Event - Night shift warm [Place]
+<<set $tmpGirl = setup.sexEvents.nightShiftGirl()>>
+<<if !$tmpGirl>><<goto 'Wood cabin'>><</if>>
+<<addmins 60>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+You put your arm round her and kept her warm, and nothing else. She took your hand off her thigh and held it instead. When the sky started to go grey, she fell asleep against your shoulder for a few minutes, and you watched the trees for her.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Don't tell anyone I slept on watch.
+<</sayNpc>>
+<br />
+<<link 'Go back inside'>>
+	<<goto 'Wood cabin'>>
+<</link>>
+
+:: Event - Night shift leave [Place]
+<<set $tmpGirl = setup.sexEvents.nightShiftGirl()>>
+<<if !$tmpGirl>><<goto 'Wood cabin'>><</if>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+You told her not to let the fire go out and went back in. She lifted a hand without looking round.
+<br /><br />
+<<link 'Back'>>
+	<<goto 'Wood cabin'>>
+<</link>>
+
+:: Event - Night shift after [Place]
+<<set $tmpGirl = setup.sexEvents.nightShiftGirl()>>
+<<if !$tmpGirl>><<goto 'Wood cabin'>><</if>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+Afterwards she pulled her clothes straight, picked the crossbow back up and went back to watching the trees as if nothing had happened. Only her cheeks were still red.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Best watch I've had. Now go. If anyone comes over that fence while you're standing here grinning, it's your fault.
+<</sayNpc>>
+<br />
+<<link 'Go back inside'>>
+	<<goto 'Wood cabin'>>
+<</link>>
