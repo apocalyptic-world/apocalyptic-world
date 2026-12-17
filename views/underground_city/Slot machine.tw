@@ -1,0 +1,75 @@
+:: Slot machine
+/* one-armed bandit next to the roulette (js/slots.js). The reels show pin-up girls; three of the same girl pays caps. */
+<<if typeof $slots === 'undefined'>>
+	<<set $slots = { bet: 5 }>>
+<</if>>
+<<run setup.slots.init($slots)>>
+<h1 class="ptitle">BAR</h1>
+<br />
+<<if !$slots.last>>
+	Beside the roulette wheel stood an old one-armed bandit, its chrome worn down to brass. Someone had pasted old pin-up pictures over the reel drums, cut from magazines nobody printed anymore. Three of the same girl in a row paid out, and the more she wore, the less she was worth. The ones nobody ever saw lined up had XXX scratched next to them.
+	<br /><br />
+<</if>>
+<div class="sl-cabinet">
+	<div class="sl-marquee">LUCKY LADY</div>
+	<div class="sl-window">
+		<div class="sl-reels">
+			<div class="sl-reel"></div><div class="sl-reel"></div><div class="sl-reel"></div>
+		</div>
+		<div class="sl-payline"></div>
+	</div>
+	<div class="sl-display sl-hide">
+		<<if $slots.last>>
+			<<set _slLast = $slots.last>>
+			<<if _slLast.tier>>
+				<div @class="'sl-tier sl-tier-' + _slLast.tier"><<= setup.slots.TIER_NAMES[_slLast.tier]>></div>
+				<span class="rl-won">You won <<= _slLast.payout - _slLast.bet>> caps!</span>
+			<<else>>
+				<span class="rl-lost">No luck. You lost <<= _slLast.bet>> caps.</span>
+			<</if>>
+		<<else>>
+			<span class="sl-insert">INSERT CAPS - PULL THE LEVER</span>
+		<</if>>
+	</div>
+	<div class="sl-paytable"><span class="sl-pay-head">Three of the same girl pays:</span><<for _slLine range setup.slots.LINES.slice().reverse()>><span @class="'sl-line sl-line-' + _slLine.tier"><<if settings.SFWmode>><<= setup.slots.SFW_GLYPHS[_slLine.tier]>><<else>><img @src="setup.slots.symbol(_slLine.girl)" alt="" /><</if>>x<<= _slLine.mult>></span><</for>></div>
+	<div class="sl-bets">
+		<<for _slBet range setup.slots.BETS>>
+			<button type="button" @class="'rl-chip sl-bet' + (_slBet === $slots.bet ? ' sl-bet-on' : '')" @data-bet="_slBet"><<= _slBet>></button>
+		<</for>>
+	</div>
+	<div class="sl-tray"></div>
+	<button type="button" class="sl-lever" title="Pull the lever"><span class="sl-arm"></span><span class="sl-knob"></span><span class="sl-hub"></span></button>
+</div>
+<div id="sl-error"></div>
+<br />
+<<link 'Pull the lever'>>
+	<<set _slError = setup.slots.pullError($slots, $player.money)>>
+	<<if _slError>>
+		<<replace '#sl-error'>><<= _slError>><</replace>>
+	<<else>>
+		<<addmins 2>>
+		<<run setup.slots.pull($slots)>>
+		<<goto 'Slot machine'>>
+	<</if>>
+<</link>>
+<<link 'Leave'>>
+	<<run delete $slots>>
+	<<goto 'Bar'>>
+<</link>>
+<<done>>
+	<<script>>
+		const sl = State.variables.slots;
+		setup.slots.showPull(sl);
+		$('.sl-lever').on('click', function () {
+			$(this).addClass('sl-pulled');
+			setup.slots.sound.tone(90, 0, 0.2, 'triangle', 0.8);
+			setTimeout(() => $('#passages a').filter((i, a) => a.textContent.trim() === 'Pull the lever').first().trigger('click'), 350);
+		});
+		$('.sl-bet').on('click', function () {
+			sl.bet = Number(this.dataset.bet);
+			$('.sl-bet').removeClass('sl-bet-on');
+			$(this).addClass('sl-bet-on');
+			$('#sl-error').empty();
+		});
+	<</script>>
+<</done>>
