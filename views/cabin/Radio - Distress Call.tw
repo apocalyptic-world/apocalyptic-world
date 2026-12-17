@@ -1,0 +1,189 @@
+:: Radio - Distress Call [bg-bedroom]
+/* The Distress Call (0.94), radio 103.3, any hour. Lena Hart's message on a loop from a grain silo at Barrow Farm.
+   How long the MC waits after first hearing it decides the trip ('Radio - Barrow Farm'): within DISTRESS_ALL days all
+   three live, within DISTRESS_ONE days only Lena, later nobody. After the trip 103.3 is silent.
+   State $player.radio.distress = { first_day, went_day, outcome, people: { lena, ruth, sam } }. js/radio.js */
+<<set _rd = setup.radio.distress()>>
+<<if !_rd.people>>
+	<<newgirl>>
+	<<set $tmpGirl.name = 'Lena'>>
+	<<set $tmpGirl.birthDate = setup.getBirthDate(22)>>
+	<<set _rdLena = clone($tmpGirl)>>
+	<<newgirl>>
+	<<set $tmpGirl.name = 'Ruth'>>
+	<<set $tmpGirl.birthDate = setup.getBirthDate(47)>>
+	<<set _rdRuth = clone($tmpGirl)>>
+	<<newguy>>
+	<<set $tmpGuy.name = 'Sam'>>
+	<<set $tmpGuy.birthDate = setup.getBirthDate(26)>>
+	<<set _rd.people = {lena: _rdLena, ruth: _rdRuth, sam: clone($tmpGuy)}>>
+	<<unset $tmpGirl>>
+<</if>>
+<<set _rdFirst = _rd.first_day === undefined>>
+<<run setup.radio.distressHeard()>>
+<<set _rdLena = _rd.people.lena>>
+<<addmins 15>>
+<h1 class="ptitle">103.3</h1>
+<br />
+<<if _rdFirst>>
+	A young woman's voice, very close to the microphone, talking quickly and quietly as if she was afraid of wasting the battery.
+<<else>>
+	The same voice. The same words, the same breath in the same places.
+<</if>>
+<br /><br />
+<<sayNpc _rdLena>>
+	This is Lena Hart. We're in the grain silo at Barrow Farm, off the old north road, past the red water tower.
+<</sayNpc>>
+<br />
+She swallowed, loud in the microphone.
+<br /><br />
+<<sayNpc _rdLena>>
+	The ladder came down. There are three of us.
+<</sayNpc>>
+<br />
+A breath. Somebody groaned in the background, far off and hollow, like at the bottom of a well.
+<br /><br />
+<<sayNpc _rdLena>>
+	My mum's leg is broken. We've got rain water but no food. If anybody hears this, please. Please come.
+<</sayNpc>>
+<br />
+Then a click, and a little hiss, and the same voice again: <em>This is Lena Hart.</em> It was a recording, played round and round, so the battery would last longer than her voice could.
+<br /><br />
+<<if _rdFirst>>
+	You had no way of knowing how long it had been going.
+	<br /><br />
+<</if>>
+<<link 'Go to Barrow Farm'>>
+	<<goto 'Radio - Barrow Farm'>>
+<</link>>
+<<link 'Turn the dial'>>
+	<<goto 'Radio'>>
+<</link>>
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Radio - Barrow Farm [bg-outside]
+<<set _rd = setup.radio.distress()>>
+<<set _rdOut = setup.radio.distressGo()>>
+<<set _rdLena = _rd.people.lena>>
+<<set _rdRuth = _rd.people.ruth>>
+<<set _rdSam = _rd.people.sam>>
+<<addhours 3>>
+<h1 class="ptitle">BARROW FARM</h1>
+<br />
+<center>
+	<<image 'places/explore/radio_silo.jpg' sfw>>
+</center>
+You found the red water tower first, and then the farm: a yard full of nettles, a collapsed barn, and the silo standing over all of it, tall and grey and rusted at the seams. The ladder lay in the weeds at its foot, torn off at the top bolts. An old aerial had been lashed to the top of it, and a wire ran down the side and in through a gap near the roof.
+<br /><br />
+<<if _rdOut === 'late'>>
+	You shouted. Nothing answered. Only, very faintly, from somewhere inside the steel, a voice: <em>This is Lena Hart.</em>
+	<br /><br />
+	It took you an hour to get in through the hatch at the bottom. They were all three there, on the grain, close together under one coat. They had been dead a long time. Beside Lena lay a little cassette player wired to a car battery and a CB set, still turning, still sending.
+	<br /><br />
+	The counter on the cassette player said 0418. You did the sums without wanting to. Round and round, every few minutes, for weeks.
+	<br /><br />
+	<<link 'Bury them by the water tower'>>
+		<<run setup.radio.distressBury()>>
+		<<goto 'Radio - Barrow Farm #buried'>>
+	<</link>>
+	<<link 'Switch it off and leave them'>>
+		<<goto 'Radio - Barrow Farm #left'>>
+	<</link>>
+<<else>>
+	You shouted. For a moment there was nothing. Then a voice came down from the dark at the top, cracked and weak and very much alive.
+	<br /><br />
+	<<sayNpc _rdLena>>
+		Hello? Hello! We're here! We're here!
+	<</sayNpc>>
+	<br />
+	<<if $backpack.count('rope') > 0>>
+		You climbed the outside of the silo by the old bolts, tied your rope to the roof rail and let it down inside. It took a long time.
+	<<else>>
+		You had no rope. You pulled the old conveyor belt off its frame in the barn, cut it into strips and knotted them together, and it took the rest of the morning before it reached the bottom.
+		<<addhours 1>>
+	<</if>>
+	<br /><br />
+	<<if _rdOut === 'all'>>
+		One by one they came up. Lena first, thin as a rake, then Sam, a young man with a bad cough, and between the two of you, slowly, Lena's mother Ruth with her leg tied up in splints made from a broom handle.
+		<br /><br />
+		<<sayNpc _rdRuth>>
+			Nineteen days. She said somebody would hear. I told her to save her breath. Thank you. Thank you.
+		<</sayNpc>>
+		<br />
+	<<else>>
+		Only Lena came up. She sat in the nettles at the foot of the silo and did not say anything for a long time.
+		<br /><br />
+		<<sayNpc _rdLena>>
+			Mum went on Tuesday. Sam two days ago. I kept the tape going anyway. I didn't know what else to do.
+		<</sayNpc>>
+		<br />
+		You went down and brought them up too, and buried them by the water tower, and Lena said their names over them.
+		<br /><br />
+	<</if>>
+	<<sayNpc _rdLena>>
+		We can't go back to the farm. There's nothing left there.
+	<</sayNpc>>
+	<br />
+	<<if setup.guestRoom.hasRoom()>>
+		<<link 'Offer them a place with you'>>
+			<<run setup.radio.distressTake()>>
+			<<goto 'Radio - Barrow Farm #home'>>
+		<</link>>
+	<</if>>
+	<<link 'Give them food and point them to a settlement'>>
+		<<goto 'Radio - Barrow Farm #road'>>
+	<</link>>
+<</if>>
+
+:: Radio - Barrow Farm #home [bg-outside]
+<<set _rd = setup.radio.distress()>>
+<<set _rdLena = setup.radio.distressTaken()[0] ?? _rd.people.lena>>
+<h1 class="ptitle">BARROW FARM</h1>
+<br />
+<<= setup.radio.distressTaken().map(n => n.name).join(' and ')>> came home with you<<if setup.radio.distressTaken().length < setup.radio.distressAlive().length>>. There was not room for everyone, and the others went on to find a settlement<</if>>.
+<br /><br />
+<<sayNpc _rdLena>>
+	We heard nothing but our own voice for weeks. It'll be strange, hearing other people.
+<</sayNpc>>
+<br />
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Radio - Barrow Farm #road [bg-outside]
+<<set _rdLena = setup.radio.distress().people.lena>>
+<<set _rdFood = Math.min(3, $backpack.count('food'))>>
+<<if _rdFood > 0>><<drop $backpack 'food' _rdFood>><</if>>
+<h1 class="ptitle">BARROW FARM</h1>
+<br />
+<<if _rdFood > 0>>You gave them what food you had on you, <<= _rdFood>> portions, and<<else>>You had no food on you, so you<</if>> drew them a map to the nearest settlement you knew in the dirt by the water tower.
+<br /><br />
+<<sayNpc _rdLena>>
+	If you ever hear that tape again, it's not us. We'll have turned it off.
+<</sayNpc>>
+<br />
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Radio - Barrow Farm #buried [bg-outside]
+<h1 class="ptitle">BARROW FARM</h1>
+<br />
+You dug one wide grave by the water tower and laid them in it together, under the same coat. Then you switched the cassette player off. The silence afterwards was enormous.
+<br /><br />
+At home you put up a board for them in the Quiet Field, with the farm's name on it, so somebody would know.
+<br /><br />
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Radio - Barrow Farm #left [bg-outside]
+<h1 class="ptitle">BARROW FARM</h1>
+<br />
+You switched the cassette player off and left them as they were, together under the one coat, and closed the hatch. That night at 103.3 there was nothing at all.
+<br /><br />
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>

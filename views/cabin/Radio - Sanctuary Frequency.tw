@@ -1,0 +1,68 @@
+:: Radio - Sanctuary Frequency [bg-bedroom]
+/* Sanctuary Frequency (0.94), radio 106.9, Sundays 18:00-20:00, only after Rusk told the MC about the weekly call
+   (Himari - One Hand, setup.himari.done('onehand')). The MC overhears the client's man asking Negan "Is she still clean?".
+   On the second Sunday the client says when they come for her (information only; sets up a later Himari/Negan move).
+   If Himari already lives at the cabin, Negan lies. State $player.radio.sanctuary = { heard: [days], told_day }. js/radio.js */
+<<set _rsx = setup.radio.sanctuaryListen()>>
+<<set _rsxNegan = setup.ImagePath + '/people/negan/avatar.png'>>
+<<set _rsxClient = setup.ImagePath + '/people/anonguy.png'>>
+<<set _rsxHere = setup.himari.where() === 'cabin'>>
+<<addmins 30>>
+<h1 class="ptitle">106.9</h1>
+<br />
+Two short beeps, a burst of noise, and then a man's voice, unhurried, with a foreign edge to it you could not place. Behind him, very faint, an engine idling.
+<br /><br />
+<<say 'The client' _rsxClient>>
+	Sanctuary. Sanctuary. Is she still clean?
+<</say>>
+<br />
+A long hiss. Then a voice you knew from the deck of the ship, a little too loud, a little too cheerful.
+<br /><br />
+<<if _rsxHere>>
+	<<say 'Negan' _rsxNegan>>
+		Clean as the day she came. Nobody's laid a finger on her. You have my word.
+	<</say>>
+	<br />
+	He said it fast. He was lying, and he was a good liar, and he was scared. Himari was asleep in your cabin while he said it.
+<<else>>
+	<<say 'Negan' _rsxNegan>>
+		Clean as the day she came. Nobody's laid a finger on her. You have my word.
+	<</say>>
+	<br />
+	He said it the way a man says a thing he has said every week for a long time.
+<</if>>
+<br /><br />
+<<if _rsx.tellNow>>
+	This time the client did not sign off.
+	<br /><br />
+	<<say 'The client' _rsxClient>>
+		Good. We come for her at the first thaw. Have her washed and ready at the bow.
+	<</say>>
+	<br />
+	A pause. The engine behind him revved once.
+	<br /><br />
+	<<say 'The client' _rsxClient>>
+		If she is not what you promised, Negan, we will take it out of your ship.
+	<</say>>
+	<br />
+	Then the beeps, and the hiss, and nothing. The first thaw. Somebody was coming for Himari, and Negan was afraid of them.
+<<elseif setup.radio.sanctuary().told_day !== undefined>>
+	<<say 'The client' _rsxClient>>
+		The first thaw. Do not forget.
+	<</say>>
+	<br />
+	Then the beeps, and the hiss.
+<<else>>
+	<<say 'The client' _rsxClient>>
+		Good. Same time next week.
+	<</say>>
+	<br />
+	That was all. The beeps, and the hiss. Exactly the way Rusk had told it.
+<</if>>
+<br /><br />
+<<link 'Turn the dial'>>
+	<<goto 'Radio'>>
+<</link>>
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>

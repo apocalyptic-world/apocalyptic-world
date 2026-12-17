@@ -1,0 +1,206 @@
+:: Radio - The Man Who Reads Names [bg-bedroom]
+/* The Man Who Reads Names (0.94), radio 91.7, 22:00-03:00. A man reads the names of his dead valley every night. On the
+   second night the MC hears the same cough at the same name: it is a tape on a loop. The trip to the exchange is
+   'Radio - The exchange'. State $player.radio.names = { nights, last_day, loop_day, went_day, choice, recorded: [names] }.
+   choice: 'stop' (91.7 silent for good), 'leave', 'record' (the loop ends in the MC's voice). js/radio.js */
+<<set _rn = setup.radio.names()>>
+<<if !setup.radio.namesVoice()>>
+	<<newguy>>
+	<<set $tmpGuy.name = 'Callum Reid'>>
+	<<set $tmpGuy.birthDate = setup.getBirthDate(64)>>
+	<<set $tmpGuy.portrait = '/people/anonguy.png'>>
+	<<set _rn.voice = clone($tmpGuy)>>
+<</if>>
+<<set _rnVoice = setup.radio.namesVoice()>>
+<<addmins 30>>
+<h1 class="ptitle">91.7</h1>
+<br />
+<<if _rn.choice === 'record'>>
+	The tape was still running. Callum's voice went through the valley, A to Z, Abbott to Yates, and the cough came after Owen Moran exactly where it always did.
+	<br /><br />
+	And then, at the end, after a click and a breath, it was your own voice.
+	<br /><br />
+	<<sayNpc _rnVoice>>
+		And these are ours. <<= _rn.recorded.join('. ')>>.
+	<</sayNpc>>
+	<br />
+	You had never liked hearing yourself on tape. You listened to the end anyway. Then the click, and the hiss, and Callum started again from the beginning.
+	<br /><br />
+	<<if setup.radio.namesToRecord().length>>
+		<<set _rnNew = setup.radio.namesToRecord()>>
+		There were names that were not on it yet. <<= setup.quietField.names(_rnNew)>>.
+		<br /><br />
+		<<link 'Go back to the exchange and add them'>>
+			<<goto 'Radio - The exchange #record'>>
+		<</link>>
+	<</if>>
+<<elseif _rn.went_day !== undefined>>
+	The tape was still running, as he had left it. Callum read the names of the valley, A to Z, and the cough came after Owen Moran where it always did. At the end his own name, in his own voice, and then the click and the start again.
+	<br /><br />
+	<<sayNpc _rnVoice>>
+		Callum Reid. Who read the names.
+	<</sayNpc>>
+	<br />
+<<elseif _rn.loop_day !== undefined>>
+	<<run setup.radio.namesNight()>>
+	The reader again. The same names, the same order, the same little cough after Owen Moran. It was a tape, and somewhere on the Kell road it was going round and round.
+	<br /><br />
+	<<sayNpc _rnVoice>>
+		This is Callum Reid, at the old exchange on the Kell road. If you are listening, you are not alone. Tomorrow I'll start again from the beginning.
+	<</sayNpc>>
+	<br />
+	<<link 'Go to the exchange on the Kell road'>>
+		<<goto 'Radio - The exchange'>>
+	<</link>>
+<<elseif _rn.nights === 0 || _rn.last_day === $game.day>>
+	<<run setup.radio.namesNight()>>
+	A man's voice came out of the hiss, steady and slow, a little hoarse, the voice of someone reading aloud to a room he cannot see.
+	<br /><br />
+	<<sayNpc _rnVoice>>
+		...Mills. Margaret Mills, who kept bees on the hill and never once got stung, or so she said. Thomas Mills, her husband, who did get stung.
+	<</sayNpc>>
+	<br />
+	A pause. Paper turning.
+	<br /><br />
+	<<sayNpc _rnVoice>>
+		Owen Moran. Carpenter. He made the chairs in the chapel and every one of them still stands.
+	<</sayNpc>>
+	<br />
+	He coughed, a dry little cough, and went on. Moran, Morris, Murphy. Every name with a line or two, never more. Who they had married. What they had been good at. Once, just once, his voice went and he had to stop for a while before he could say a child's name.
+	<br /><br />
+	It went on for an hour. You did not turn it off.
+	<br /><br />
+	<<sayNpc _rnVoice>>
+		That's the valley. This is Callum Reid, at the old exchange on the Kell road. If you are listening, you are not alone.
+	<</sayNpc>>
+	<br />
+<<else>>
+	<<run setup.radio.namesNight()>>
+	<<run setup.radio.namesLoop()>>
+	You tuned in a little earlier tonight and caught him at the beginning. Abbott. Allen. Ashworth. You lay on the bed and listened, and somewhere in the Ms you started to say the names along with him without meaning to.
+	<br /><br />
+	<<sayNpc _rnVoice>>
+		Owen Moran. Carpenter. He made the chairs in the chapel and every one of them still stands.
+	<</sayNpc>>
+	<br />
+	And then the cough. The same dry little cough, in the same place, after the same name. The same breath before Morris. The same paper turning.
+	<br /><br />
+	It was not a man reading. It was a tape of a man reading, going round and round, and you had no idea for how long.
+	<br /><br />
+	<<sayNpc _rnVoice>>
+		This is Callum Reid, at the old exchange on the Kell road. If you are listening, you are not alone.
+	<</sayNpc>>
+	<br />
+	<<link 'Go to the exchange on the Kell road'>>
+		<<goto 'Radio - The exchange'>>
+	<</link>>
+<</if>>
+<<link 'Turn the dial'>>
+	<<goto 'Radio'>>
+<</link>>
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Radio - The exchange [bg-outside]
+<<set _rnVoice = setup.radio.namesVoice()>>
+<<set _rxCompKeys = setup.companions.ids()>>
+<<set _rxComp = _rxCompKeys.length ? setup.companionGet(either(_rxCompKeys)) : null>>
+<<run setup.radio.names().went_day = $game.day>>
+<<addhours 3>>
+<h1 class="ptitle">THE EXCHANGE</h1>
+<br />
+<center>
+	<<image 'places/explore/radio_exchange.jpg' sfw>>
+</center>
+The old telephone exchange stood at a bend in the Kell road, a squat brick building with a wire aerial strung from the chimney to a pole in the yard. There were solar panels on the roof, wired in with a lot of care, and a row of car batteries along the wall inside the door, still holding a charge.
+<br /><br />
+He was in the back room, slumped over the desk beside the microphone, his head on his folded arms, as if he had put it down for a minute and not got up again. He had been dead for months. Beside him a reel-to-reel machine was turning slowly, its tape threaded out through a pencil stuck upright in a cotton reel and back again, in a long loop round the room. On the desk lay an exercise book, open. A to Z, page after page, every name with a line or two beside it.
+<br /><br />
+The last name was written in a different hand. Shakier. His own.
+<br /><br />
+<em>Callum Reid. Who read the names.</em>
+<br /><br />
+<<if _rxComp>>
+	<<sayNpc _rxComp>>
+		<<if (_rxComp.traits ?? []).includes('feral')>>*sits down on the floor by the turning reel and watches it go round*<<else>>He read his own name onto it before he died. So the list would be finished.<</if>>
+	<</sayNpc>>
+	<br />
+<</if>>
+The reel turned. On the speaker by the door, very quietly, Callum was reading the Bs.
+<br /><br />
+<<sayNpc _rnVoice>>
+	Alice Brennan, who taught half this valley to read and the other half to behave.
+<</sayNpc>>
+<br />
+<<link 'Switch it off and let it stop'>>
+	<<run setup.radio.names().choice = 'stop'>>
+	<<goto 'Radio - The exchange #stop'>>
+<</link>>
+<<link 'Leave it running as he left it'>>
+	<<run setup.radio.names().choice = 'leave'>>
+	<<goto 'Radio - The exchange #leave'>>
+<</link>>
+<<link 'Read your own dead onto the end of the tape'>>
+	<<goto 'Radio - The exchange #record'>>
+<</link>>
+
+:: Radio - The exchange #stop [bg-outside]
+<h1 class="ptitle">THE EXCHANGE</h1>
+<br />
+You waited until the end, until his own name, and the click. Then you switched the machine off before it could start again. The reel slowed, and stopped, and the room was very quiet.
+<br /><br />
+You closed the exercise book and left it on the desk under his hand. On the way out you took the fuses out of the battery bank so nobody would turn it on again just to hear a voice.
+<br /><br />
+That night, at 91.7, there was nothing. Just the hiss, and for once it sounded like rest.
+<br /><br />
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Radio - The exchange #leave [bg-outside]
+<h1 class="ptitle">THE EXCHANGE</h1>
+<br />
+You left it as it was. It was not yours to stop. You checked the battery leads, wiped the dust off the solar panels on your way out, and shut the door quietly behind you.
+<br /><br />
+Somewhere behind you, Callum got to the Cs.
+<br /><br />
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Radio - The exchange #record [bg-outside]
+<<set _rnList = setup.radio.namesToRecord()>>
+<<set _rn = setup.radio.names()>>
+<h1 class="ptitle">THE EXCHANGE</h1>
+<br />
+<<if _rn.choice === 'record'>>
+	<<addhours 3>>
+	You drove out to the Kell road again. Callum was where you had left him, asleep on his arms. You waited for the click at the end of the tape and set it to record.
+<<else>>
+	You waited for the click at the end of the tape. Then you found the record switch, sat down in the other chair, pulled the microphone over and, after a while, cleared your throat.
+<</if>>
+<br /><br />
+<<if _rn.choice !== 'record'>>
+	<<you>>
+		Callum Reid. Who read the names.
+	<</you>>
+	<br />
+<</if>>
+<<if _rnList.length>>
+	Then the ones you had buried yourself. You said them slowly, the way he did, with a line or two each, never more. It was harder than you thought, saying them to nobody, out loud.
+	<br /><br />
+	<<you>>
+		<<= _rnList.map(r => r.name).join('. ')>>.
+	<</you>>
+	<br />
+<<else>>
+	You had nobody of your own to add yet. You hoped it would stay that way for a long time.
+	<br /><br />
+<</if>>
+<<run setup.radio.namesRecord(_rnList)>>
+You stopped the tape, wound it back past your part and let it run. The loop went on: Abbott, Allen, Ashworth. It would get to you in the end.
+<br /><br />
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>

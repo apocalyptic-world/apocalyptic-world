@@ -78,6 +78,21 @@
 			},
 			goto: 'Greenhouse'
 		},
+		radio: {
+			show: setup.radio.canRepairShow(),
+			title: "Old radio",
+			description: "Fit the tuning module from the shack into the broken radio from the tunnels, splice the wires and get it on air.",
+			required: {
+				radio_broken: 1,
+				radio_part: 1,
+				duck_tape: 1,
+			},
+			energy: 30,
+			goto: "Workbench - radio repaired",
+			after: function() {
+				setup.radio.repair();
+			},
+		},
 		old_camera: {
 			show: setup.photoStudio.broken(),
 			title: "Walt's camera",

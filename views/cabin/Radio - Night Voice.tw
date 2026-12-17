@@ -1,0 +1,201 @@
+:: Radio - Night Voice [bg-bedroom]
+/* Night Voice (0.94), radio 94.5, 21:00-02:00. Juno's show "Lights Out" from a bunker under a ski lodge. She talks to a
+   listener she is not sure exists; one new night per day, more personal and flirty, and on night NIGHT_TELL she says where
+   she is ('Radio - Harrow Hill'). Meeting -> sex (existing fuck system) and/or she moves in as a guest; then 94.5 is
+   silent. If the MC leaves her there she keeps broadcasting, now to "the one who knocked".
+   State $player.radio.night = { nights, last_day, met_day, joined, juno }. js/radio.js */
+<<set _rv = setup.radio.night()>>
+<<if !_rv.juno>>
+	<<newgirl>>
+	<<set $tmpGirl.name = 'Juno'>>
+	<<set $tmpGirl.birthDate = setup.getBirthDate(38)>>
+	<<set $tmpGirl.likesGuys = true>>
+	<<set _rv.juno = clone($tmpGirl)>>
+	<<unset $tmpGirl>>
+<</if>>
+<<set _rvJuno = _rv.juno>>
+<<set _rvNight = setup.radio.nightListen()>>
+<<addmins 45>>
+<h1 class="ptitle">94.5</h1>
+<br />
+<<if _rv.met_day !== undefined>>
+	A record was playing, an old slow one with a crackle in it. When it ended, the same warm voice came in close to the microphone.
+	<br /><br />
+	<<sayNpc _rvJuno>>
+		This is Juno, and this is Lights Out. This one's for the one who knocked. You know who you are. The door under the stairs is still there.
+	<</sayNpc>>
+	<br />
+	<<link 'Go to Harrow Hill'>>
+		<<goto 'Radio - Harrow Hill'>>
+	<</link>>
+<<elseif _rvNight === 1>>
+	Music first: a scratchy old dance record, a band and a crooner. Then the needle lifted and a woman laughed, low and a little embarrassed, very close to the microphone.
+	<br /><br />
+	<<sayNpc _rvJuno>>
+		Good evening, whoever you are. Or good evening, nobody. This is Juno, and this is Lights Out.
+	<</sayNpc>>
+	<br />
+	She laughed again, softer.
+	<br /><br />
+	<<sayNpc _rvJuno>>
+		I play records, I talk, you listen. Or you don't, and I'm a madwoman talking to a wall. Either way, it beats the silence.
+	<</sayNpc>>
+	<br />
+	She talked about the jar of plum jam she had found that morning and eaten with a spoon, all of it, sitting on the floor. She played another record. She said goodnight at two as if there were a thousand people out there.
+	<br /><br />
+<<elseif _rvNight === 2>>
+	<<sayNpc _rvJuno>>
+		Lights Out, night... I've lost count. Do you know what I miss? Not food. Not hot water. Being looked at.
+	<</sayNpc>>
+	<br />
+	A match struck, close to the microphone. A long breath out.
+	<br /><br />
+	<<sayNpc _rvJuno>>
+		Walking into a room in a good dress and feeling it go quiet. Isn't that a stupid thing to miss at the end of the world?
+	<</sayNpc>>
+	<br />
+	She played a slow one after that, and hummed along with it, off the microphone, as if she had forgotten it was on.
+	<br /><br />
+<<elseif _rvNight === 3>>
+	<<sayNpc _rvJuno>>
+		I've decided you're real. You're real, and you're listening in bed, and you've got good hands. Don't laugh. A girl's allowed to make you up.
+	<</sayNpc>>
+	<br />
+	A rustle close to the microphone, fabric on skin.
+	<br /><br />
+	<<sayNpc _rvJuno>>
+		I put the little red dress on tonight. Satin, nothing much at the back, and not much of it at the bottom either. There's nobody to see it, so I'm telling you. You'd like it. Goodnight, you.
+	<</sayNpc>>
+	<br />
+<<else>>
+	<<sayNpc _rvJuno>>
+		All right. If you're real, here's the thing. I'm under the old ski lodge on Harrow Hill.
+	<</sayNpc>>
+	<br />
+	She said it quickly, as if she might change her mind halfway.
+	<br /><br />
+	<<sayNpc _rvJuno>>
+		There's a door under the stairs. Knock three times, then twice, so I know it's you and not somebody who wants my records.
+	<</sayNpc>>
+	<br />
+	A long pause. You could hear her breathing.
+	<br /><br />
+	<<sayNpc _rvJuno>>
+		And if you're not real, well. I'll keep talking anyway.
+	<</sayNpc>>
+	<br />
+	<<link 'Go to Harrow Hill'>>
+		<<goto 'Radio - Harrow Hill'>>
+	<</link>>
+<</if>>
+<<link 'Turn the dial'>>
+	<<goto 'Radio'>>
+<</link>>
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Radio - Harrow Hill [bg-outside]
+<<set _rv = setup.radio.night()>>
+<<set _rvJuno = _rv.juno>>
+<<set _rvFirst = _rv.met_day === undefined>>
+<<run setup.radio.nightMet()>>
+<<addhours 2>>
+<h1 class="ptitle">HARROW HILL</h1>
+<br />
+<<if _rvFirst>>
+	The ski lodge was a burned shell at the top of a long dead lift, its windows black. But behind the stairs, where the snow never reached, there was a steel door with a little hatch in it. You knocked three times. Then twice.
+	<br /><br />
+	For a long time nothing happened. Then the hatch slid open and an eye looked at you over the end of a crossbow bolt.
+	<br /><br />
+	<<sayNpc _rvJuno>>
+		Say something. Anything. I want to hear your voice.
+	<</sayNpc>>
+	<br />
+	You told her the plum jam had been a mistake, eating it all at once. The crossbow went down. The bolts went back. The door opened, and she stood there in the little red satin dress, nothing at the back and barely anything at the bottom, bare legs all the way up, and put both hands over her mouth.
+	<br /><br />
+<<else>>
+	You knocked three times, then twice. The door opened before you had finished.
+	<br /><br />
+<</if>>
+<center>
+	<<image 'places/explore/radio_juno.jpg'>>
+</center>
+Inside was a little studio: a turntable, shelves of records, a microphone on a stand wrapped in a scarf, fairy lights running off a car battery. It smelled of candle wax and her perfume.
+<br /><br />
+<<sayNpc _rvJuno>>
+	<<if _rvFirst>>You're real. You're actually real. Oh, God. The dress. Your hands. I said all that.<<else>>You came back. I was hoping you'd come back.<</if>>
+<</sayNpc>>
+<br />
+She laughed, and then she was crying, and then laughing again, and she did not let go of your sleeve the whole time.
+<br /><br />
+<<link 'Kiss her'>>
+	<<set $tmpGirl = clone(_rvJuno)>>
+	<<set $tmpGirl.location = 'radio_bunker'>>
+	<<set $tmpGirl.capture = false>>
+	<<set $tmpGirlViewBack = 'Radio - Harrow Hill after'>>
+	<<unset $slaveId, $guestId, $charId, $childId>>
+	<<fuck $tmpGirl>>
+<</link>>
+<<if setup.guestRoom.hasRoom()>>
+	<<link 'Ask her to come home with you'>>
+		<<set $tmpGirl = clone(_rvJuno)>>
+		<<goto 'Radio - Harrow Hill home'>>
+	<</link>>
+<</if>>
+<<link 'Stay a while, then leave her to her records'>>
+	<<goto 'Radio - Harrow Hill leave'>>
+<</link>>
+
+:: Radio - Harrow Hill after [bg-outside]
+<<run setup.radio.night().juno = clone($tmpGirl)>>
+<h1 class="ptitle">HARROW HILL</h1>
+<br />
+Afterwards she lay with her head on your chest on the mattress behind the record shelves, and put on a record without getting up, reaching over you for it.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Three years I've been saying goodnight to nobody. I'm going to have to think of something else to say now.
+<</sayNpc>>
+<br />
+<<if setup.guestRoom.hasRoom()>>
+	<<link 'Ask her to come home with you'>>
+		<<goto 'Radio - Harrow Hill home'>>
+	<</link>>
+<</if>>
+<<link 'Kiss her goodnight and leave her to her records'>>
+	<<goto 'Radio - Harrow Hill leave'>>
+<</link>>
+
+:: Radio - Harrow Hill home [bg-outside]
+<<run setup.radio.nightJoin($tmpGirl)>>
+<h1 class="ptitle">HARROW HILL</h1>
+<br />
+She packed the records first. All of them, in two crates, and the turntable wrapped in her coat, and only then a bag of clothes. The little red dress went on top.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	Somebody else can have the airwaves. I've got an audience of one now. That's plenty.
+<</sayNpc>>
+<br />
+That night at 94.5 there was only static. It was the first quiet night on Harrow Hill in three years.
+<br /><br />
+<<link 'Back'>>
+	<<unset $tmpGirl>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Radio - Harrow Hill leave [bg-outside]
+<<set _rvJuno = setup.radio.night().juno>>
+<h1 class="ptitle">HARROW HILL</h1>
+<br />
+You stayed until she had to go on air. She sat down at the microphone, pushed her hair back and winked at you.
+<br /><br />
+<<sayNpc _rvJuno>>
+	Good evening, whoever you are. Well. I know who one of you is now.
+<</sayNpc>>
+<br />
+You let yourself out while the first record was playing.
+<br /><br />
+<<link 'Back'>>
+	<<unset $tmpGirl>>
+	<<goto 'Bedroom'>>
+<</link>>

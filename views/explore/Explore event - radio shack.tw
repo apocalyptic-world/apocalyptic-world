@@ -1,0 +1,84 @@
+:: Explore event - radio shack
+/* The Missing Part (0.94), once, ~3% on-foot explore find from day 20 (Explore.tw). A dead ham operator's shack:
+   the tuning module for the broken radio from the Underground bar, and his logbook with frequency notes. js/radio.js */
+<<addmins 30>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+On top of a bare hill stood a wooden shack under a steel mast. The mast had come down at some point and lay folded across the roof like a broken umbrella, its cables still running down into the shack through a hole in the wall.
+<br /><br />
+The door was locked from the inside. The window had been taped over with paper, and on the paper someone had written in big careful letters: <em>STILL LISTENING.</em>
+<br /><br />
+<<link 'Break the door'>>
+	<<goto 'Explore event - radio shack #2'>>
+<</link>>
+<<link 'Leave it'>>
+	<<goto 'Outside'>>
+<</link>>
+
+:: Explore event - radio shack #2
+<<set _rsCompKeys = setup.companions.ids()>>
+<<set _rsComp = _rsCompKeys.length ? setup.companionGet(either(_rsCompKeys)) : null>>
+<<addmins 30>>
+<h1 class="ptitle">THE SHACK</h1>
+<br />
+<center>
+	<<image 'places/explore/radio_shack.jpg' sfw>>
+</center>
+The lock gave on the second kick. Inside there was one room, and all of it was radio. Shelves of sets and spare valves, a map of the county pinned up with circles drawn on it, a kettle, a camp bed, a desk under the window with a big grey receiver on it.
+<br /><br />
+The operator was still at the desk. He had died there a long time ago, slumped forward with his head on his arms and the headphones still on, like a man who had put his head down for a minute. The receiver in front of him had been smashed, not by the mast: the front was caved in and there was a hammer on the desk beside it. But the tuning module, the one part that mattered, had been pulled out first and set down on a folded cloth, carefully, like something he meant to keep.
+<br /><br />
+Under one of his hands lay a logbook. The last pages were written in a hand that got worse and worse.
+<br /><br />
+<div class="radio-log">
+	<em>91.7. The reader again, from ten. He has got to the Ms. I wrote down the ones I knew.</em>
+	<br /><br />
+	<em>99.1 after midnight. Numbers. Always numbers. Army, or what is left of it.</em>
+	<br /><br />
+	<em>103.3. The girl. The same words every time. I cannot drive any more and I cannot listen any more.</em>
+</div>
+<br />
+<<if _rsComp>>
+	<<sayNpc _rsComp>>
+		<<if (_rsComp.traits ?? []).includes('feral')>>*sniffs the headphones and backs away from the desk*<<else>>He broke his own radio so he wouldn't have to hear her. But he kept the part. In case.<</if>>
+	<</sayNpc>>
+	<br />
+<</if>>
+<<if $backpack.count('radio_broken') > 0 || $storage.count('radio_broken') > 0>>
+	You knew the shape of the module at once. It was the hole in the front of the broken radio you had dragged out of the tunnels under the Underground city.
+<<else>>
+	A radio without it was a box of wires. Without a radio set, the module was just a part. But radios still turned up, here and there.
+<</if>>
+<br /><br />
+<<link 'Take the module and the logbook'>>
+	<<run setup.radio.findPart()>>
+	<<goto 'Explore event - radio shack #3'>>
+<</link>>
+
+:: Explore event - radio shack #3
+<h1 class="ptitle">THE SHACK</h1>
+<br />
+You wrapped the module back in its cloth and put it in your pack with the logbook. Before you left you took the headphones off him and laid them on the desk. It seemed like the least you could do.
+<br /><br />
+<strong>You picked up <strong class="iitem">tuning module</strong></strong>
+<br /><br />
+<<link 'Back'>>
+	<<goto 'Outside'>>
+<</link>>
+
+:: Workbench - radio repaired [bg-workbench]
+/* The Missing Part (0.94): the broken radio from the bar + the tuning module from the shack, fixed at the workbench (Workbench items.tw, radio) */
+<h1 class="ptitle">WORKBENCH</h1>
+<br />
+It took the whole afternoon. You cleaned the contacts, spliced the frayed wires and wrapped them in tape, seated the tuning module and soldered it in with a nail heated over the stove. When you turned the knob the dial light came on, weak and orange.
+<br /><br />
+For a long time there was only static. Then, somewhere under it, so faint you were not sure, a man's voice said a name. Then another. Then the hiss swallowed him.
+<br /><br />
+You carried the radio to your bedroom and set it on the table by the bed.
+<br /><br />
+<<link 'Turn the dial'>>
+	<<goto 'Radio'>>
+<</link>>
+<<link 'Back'>>
+	<<goto 'Workbench'>>
+<</link>>

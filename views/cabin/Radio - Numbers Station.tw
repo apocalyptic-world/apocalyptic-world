@@ -1,0 +1,89 @@
+:: Radio - Numbers Station [bg-bedroom]
+/* The Numbers Station (0.94), radio 99.1, 00:00-04:00. A machine voice reads grid references to old military supply
+   caches, new ones every week. One trip per week ('Radio - The cache'); from the second cache on, bandits who cracked
+   the code may be waiting (NUMBERS_BANDITS %). State $player.radio.numbers = { done: { week: day }, caches }. js/radio.js */
+<<set _rnum = setup.radio.numbersGrid()>>
+<<addmins 20>>
+<h1 class="ptitle">99.1</h1>
+<br />
+A tone, three short and one long. Then a woman's voice, flat and careful, the kind of voice that had been recorded long ago for a machine to use.
+<br /><br />
+<div class="radio-log radio-numbers">
+	<em><<= _rnum.words>></em>
+</div>
+<br />
+Then the tone again, and the same numbers from the start. Over and over, until four in the morning.
+<br /><br />
+<<if setup.radio.numbersDone()>>
+	You had already been to this week's grid reference. The numbers would change in a few days.
+	<br /><br />
+<<else>>
+	You wrote them down. Six figures, in two groups of three. You had seen numbers like that before: on the county map in the operator's shack, in pencil, beside every one of his little circles. Grid references. Somebody was still telling somebody where the supplies were.
+	<br /><br />
+	<<if setup.radio.numbers().caches > 0>>
+		Last time there had been a cache. There was no telling who else was writing these down.
+		<br /><br />
+	<</if>>
+	<<link 'Go to the grid reference'>>
+		<<goto 'Radio - The cache'>>
+	<</link>>
+<</if>>
+<<link 'Turn the dial'>>
+	<<goto 'Radio'>>
+<</link>>
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
+
+:: Radio - The cache [bg-outside]
+<<set _rnum = setup.radio.numbersGrid()>>
+<<set _rcBandits = setup.radio.numbersStart()>>
+<<addhours 3>>
+<h1 class="ptitle">GRID <<= _rnum.grid>></h1>
+<br />
+<center>
+	<<image 'places/explore/radio_cache.jpg' sfw>>
+</center>
+The grid reference was a lay-by on a dead road with a concrete post at the end of it, painted with a faded white marking. Behind the post, under a sheet of turf you could lift like a lid, was a steel hatch.
+<br /><br />
+<<if _rcBandits>>
+	<<newguy>>
+	It was already open.
+	<br /><br />
+	<<sayNpc $tmpGuy>>
+		Told you somebody'd come. They always come. You listen to the numbers too, eh? Shame.
+	<</sayNpc>>
+	<br />
+	Three of them came out of the trees behind the lay-by. They had been sitting there for days, by the smell of their fire, waiting for whoever else could count.
+	<br /><br />
+	<<generateEnemies 3>>
+	<<link 'Fight them'>>
+		<<fight $enemies 'Radio - The cache won' 'Outside'>>
+	<</link>>
+<<else>>
+	The turf had not been lifted in years. The hatch was rusted shut at the hinges, but the handle still turned.
+	<br /><br />
+	<<link 'Open the hatch'>>
+		<<goto 'Radio - The cache won'>>
+	<</link>>
+<</if>>
+
+:: Radio - The cache won [bg-outside]
+<<set _rcLoot = setup.radio.numbersLoot()>>
+<h1 class="ptitle">THE CACHE</h1>
+<br />
+<<if setup.radio.numbers().bandits_day === $game.day>>
+	When it was over you went down the hatch yourself. The bandits had not got further than the first crate.
+<<else>>
+	The hatch was not locked. Nobody had been here since the soldiers who stocked it.
+<</if>>
+Inside, in the dry, were stacked olive-green crates with stencilled numbers. Most were empty or rotten. You took what was still good.
+<br /><br />
+<<for _rcItem range Object.keys(_rcLoot)>>
+	<<pickup $backpack _rcItem _rcLoot[_rcItem]>>
+	<strong>You picked up <<= _rcLoot[_rcItem]>> <strong class="iitem"><<= Item.get(_rcItem).name>></strong></strong><br />
+<</for>>
+<br />
+<<link 'Back'>>
+	<<goto 'Outside'>>
+<</link>>

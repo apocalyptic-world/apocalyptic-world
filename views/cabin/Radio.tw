@@ -1,0 +1,71 @@
+:: Radio [bg-bedroom]
+/* The radio (0.94) in the bedroom after the workbench repair. Turn the dial, listen; a station on air opens its passage. js/radio.js */
+<h1 class="ptitle">RADIO</h1>
+<br />
+<center>
+	<<image 'places/bedroom/radio.jpg' sfw>>
+</center>
+<div class="radio-set">
+	<div class="radio-freq"><span id="radio-freq-num"><<= setup.radio.freq().toFixed(1)>></span> <small>MHz</small></div>
+	<div class="radio-meter"><div id="radio-needle" class="radio-needle"></div></div>
+	<input id="radio-dial" class="radio-dial" type="range" @min="setup.radio.MIN" @max="setup.radio.MAX" step="0.1" @value="setup.radio.freq()">
+	<div class="radio-steps">
+		<button type="button" class="radio-step" data-step="-1">&laquo; 1</button>
+		<button type="button" class="radio-step" data-step="-0.1">&lsaquo; 0.1</button>
+		<button type="button" class="radio-step" data-step="0.1">0.1 &rsaquo;</button>
+		<button type="button" class="radio-step" data-step="1">1 &raquo;</button>
+	</div>
+	<div id="radio-signal" class="radio-signal"><<= setup.radio.signalText(setup.radio.freq())>></div>
+	<div id="radio-result" class="radio-signal"></div>
+</div>
+<br />
+<<if setup.radio.presets().length>>
+	<div class="radio-presets">
+		<<for _rk range setup.radio.presets()>>
+			<<capture _rk>>
+				<button type="button" class="radio-preset" @data-freq="setup.radio.STATIONS[_rk].freq"><<= setup.radio.STATIONS[_rk].freq.toFixed(1)>> <small><<= setup.radio.STATIONS[_rk].label>></small></button>
+			<</capture>>
+		<</for>>
+	</div>
+	<br />
+<</if>>
+<<link 'Listen'>>
+	<<set _rSig = setup.radio.signal(setup.radio.freq())>>
+	<<if _rSig.kind === 'clear'>>
+		<<run setup.radio.markHeard(_rSig.key)>>
+		<<goto setup.radio.STATIONS[_rSig.key].passage>>
+	<<else>>
+		<<addmins 15>>
+		<<replace '#radio-result'>>You listened for a quarter of an hour. Nothing came of it.<</replace>>
+	<</if>>
+<</link>>
+<<if setup.radio.hasLog()>>
+	<<linkreplace "The operator's logbook">>
+		<div class="radio-log">
+			<em>91.7. The reader again, from ten. He has got to the Ms.</em><br />
+			<em>99.1 after midnight. Numbers. Always numbers.</em><br />
+			<em>103.3. The girl. The same words every time.</em>
+		</div>
+	<</linkreplace>>
+<</if>>
+<<link 'Back'>>
+	<<goto 'Bedroom'>>
+<</link>>
+<<done>>
+	<<script>>
+		const R = setup.radio;
+		const show = f => {
+			R.setFreq(f);
+			const v = R.freq();
+			jQuery('#radio-freq-num').text(v.toFixed(1));
+			jQuery('#radio-dial').val(v);
+			jQuery('#radio-signal').text(R.signalText(v));
+			jQuery('#radio-needle').css('width', R.strength(v) + '%');
+			jQuery('#radio-result').empty();
+		};
+		jQuery('#radio-dial').on('input change', e => show(Number(e.target.value)));
+		jQuery('.radio-step').on('click', e => show(R.freq() + Number(jQuery(e.currentTarget).data('step'))));
+		jQuery('.radio-preset').on('click', e => show(Number(jQuery(e.currentTarget).data('freq'))));
+		show(R.freq());
+	<</script>>
+<</done>>
