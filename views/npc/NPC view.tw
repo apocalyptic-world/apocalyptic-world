@@ -24,7 +24,8 @@
 <</if>>
 
 <<if $player.energy >= 30 && $tmpGirl.location !== 'garden' && $tmpGirlBack !== 'Nursery'>>
-  <<if !$tmpGirl.gender && $tmpGirl.rape>>
+  <<if setup.getAge($tmpGirl) < 18>>
+  <<elseif !$tmpGirl.gender && $tmpGirl.rape>>
 	  <<link 'Try to rape her'>>
 		  <<if $player.strength < $tmpGirl.strength>>
 			  <<goto 'NPC found escape'>>
