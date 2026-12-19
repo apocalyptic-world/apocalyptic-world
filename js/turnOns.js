@@ -103,9 +103,9 @@ setup.turnOns = {
         return key === 'creampie' || (key === 'pull_out' && !this.hasTitjob(npc));
     },
 
-    /** A breeder wants it in her pussy, so she never dislikes pussy fucking. */
+    /** A breeder wants it in her pussy, so she never dislikes pussy fucking or creampies. */
     breederClash(npc, key) {
-        return key === 'pussy' && (npc.traits ?? []).includes('breeder');
+        return ['pussy', 'creampie'].includes(key) && (npc.traits ?? []).includes('breeder');
     },
 
     /** A random act she dislikes that fits her traits and favourites. */
@@ -116,7 +116,7 @@ setup.turnOns = {
     },
 
     /** Swaps favourites she can never be given (picked before possible() and needsAnal() ruled them out) and a
-     *  breeder's dislike of pussy fucking. Found ones stay. */
+     *  breeder's dislike of pussy fucking or creampies. Found ones stay. */
     repair(npc) {
         const t = npc.turnOns, pool = this.possible(npc);
         const ok = k => pool.includes(k) && !(t.dislike === 'anal' && this.needsAnal(npc, k));
@@ -145,6 +145,12 @@ setup.turnOns = {
         }
         npc.turnOns = { likes, dislike: this.pickDislike(npc, pool, likes), found: [] };
         return npc.turnOns;
+    },
+
+    /** True when action is the act she dislikes (found or not): she never asks for it or praises it. */
+    dislikes(npc, action) {
+        const key = this.keyOf(action);
+        return !!key && npc?.turnOns?.dislike === key;
     },
 
     name(key) {

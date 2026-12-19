@@ -66,6 +66,31 @@ setup.sexReactions = {
 			.replace(/%husband%/g, () => setup.cuckReactions.watcher(npc)?.name ?? 'him');
 	},
 
+	/** What she says when the act is her turn-off (setup.turnOns.dislikes), instead of the lines in REACTIONS. */
+	DISLIKED: {
+		during: [
+			"*looking away* This isn't really my thing, %mcName%...",
+			"Can we do something else, %mcName%?",
+			"*quietly* I don't enjoy this as much as you do, %mcName%...",
+			"Mmh...  I liked what we were doing before better, %mcName%.",
+			"*shifting uncomfortably* Are you almost done with that, %mcName%?",
+			"%McName%...  this one does nothing for me."
+		],
+		finish: [
+			"*sighing* I'd rather you finished some other way, %mcName%...",
+			"*quietly* You could have asked first, %mcName%.",
+			"Not like that, %mcName%...  I don't like it.",
+			"*looking away* Next time, somewhere else, please.",
+			"%McName%...  that's really not my thing."
+		]
+	},
+
+	dislikedLine(npc, action) {
+		return either(this.DISLIKED[setup.turnOns.FINISH.includes(action) ? 'finish' : 'during'])
+			.replace(/%McName%/g, setup.npc.mcName(npc, true))
+			.replace(/%mcName%/g, setup.npc.mcName(npc, false));
+	},
+
 	/** The lines of the first branch that applies (following branches / use), or null. */
 	resolve(branches, npc, V) {
 		for (const branch of branches) {

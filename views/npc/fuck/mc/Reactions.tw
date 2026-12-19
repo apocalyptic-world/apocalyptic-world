@@ -4,7 +4,11 @@
 
 		<<set _girlVisual = $tmpGirl>>
 		<<set _feralReaction = either(
-			$tmpGirl.horny >= 100 ? [
+			setup.turnOns.dislikes($tmpGirl, $sexAction) && $tmpGirl.horny < 100 ? [
+				"goes still and turns " + setup.pronounceWhos($tmpGirl) + " head away with a low, unhappy growl",
+				"squirms and huffs, waiting for you to do something else",
+				"bares " + setup.pronounceWhos($tmpGirl) + " teeth for a moment, then puts up with it"
+			] : $tmpGirl.horny >= 100 ? [
 				"lets out a raw, wild cry and shudders violently",
 				"arches up with a wail of ecstasy, " + setup.pronounceWhos($tmpGirl) + " whole body convulsing",
 				"claws at your back as waves of pleasure wrack " + setup.pronounceWhos($tmpGirl) + " body",
@@ -65,6 +69,10 @@
 		<<else>>
 			<<include 'Reactions - climax'>>
 		<</if>>
+
+	<<elseif setup.turnOns.dislikes($tmpGirl, $sexAction)>>
+		/* her turn-off: no praise, no begging for more, named characters included */
+		<<sayNpc $tmpGirl>><<= setup.sexReactions.dislikedLine($tmpGirl, $sexAction)>><</sayNpc>>
 
 	<<elseif $tmpGirl.horny >= 80 && setup.percentageChance(50) && !$tmpGirl.rape>>
 		<<set _charPass = 'Reactions - char - ' + ($charId ?? '') + ' - pre-climax'>>

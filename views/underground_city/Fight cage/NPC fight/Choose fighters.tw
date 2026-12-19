@@ -70,7 +70,8 @@
         <<set _enemiesMales = Math.floor(Math.random() * ($fightCage.fightersNeeded + 1))>>
         <<set _enemiesFemales = $fightCage.fightersNeeded - _enemiesMales>>
         <<generateEnemies _enemiesMales _enemiesFemales>>
-        <<set _enemiesStrenghCoef = ($player.quests.cageFightsWon ?? 0)>>
+        /* capped: companions stop at 100 strength, so endless scaling makes the cage unwinnable */
+        <<set _enemiesStrenghCoef = Math.min($player.quests.cageFightsWon ?? 0, 20)>>
         <<strongerEnemies _enemiesStrenghCoef>>
         <<set $fightCage.enemies = $enemies>>
         <<goto 'NPC fight cage - fight'>>

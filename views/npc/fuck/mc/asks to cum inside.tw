@@ -1,6 +1,8 @@
 :: asks to cum inside
 
-<<if !$sexForced && $sexAction === 'pussy' && typeof $tmpGirl.pregnancy === 'undefined'>>
+/* never from a woman whose turn-off is creampies or pussy fucking (js/turnOns.js) */
+<<if !$sexForced && $sexAction === 'pussy' && typeof $tmpGirl.pregnancy === 'undefined'
+    && !setup.turnOns.dislikes($tmpGirl, 'cum_in_pussy') && !setup.turnOns.dislikes($tmpGirl, 'pussy')>>
     /* Leg-lock eligibility (non-feral): adult, into guys, relationship 70+, submission under 40, not a virgin, body in reach (not gloryhole / milk barn),
        and either a breeder or properly worked up (horny 80+ and corruption 50+). The 5% roll is made in the chain below. */
     <<set _llTraits = $tmpGirl.traits ?? []>>

@@ -24,6 +24,8 @@
         <<horny _hornyIncrease>>
     <</if>>
 	<<set _showSex = true>>
+    /* the act is her turn-off: no welcoming lines (js/turnOns.js) */
+    <<set _turnOffAct = setup.turnOns.dislikes($tmpGirl, $sexAction)>>
 
     /* Call once so both top and bottom button renders see the same _askedToCumInside value */
     <<if $player.horny >= 100 && !$tmpGirl.gender>>
@@ -91,9 +93,9 @@
             /* $sexSubGain: id of the NPC who entered this scene as an act of submission; cleared when the scene ends */
             <<if ($tmpGirl.basementVoluntary ?? false) || ($sexSubGain !== undefined && $sexSubGain === $tmpGirl.id)>>
                 <<set $tmpGirl.sub = Math.min(($tmpGirl.sub ?? 0) + 1, 100)>>
-                <<=setup.pronounceWhat($tmpGirl, true)>> welcomes the attention.<strong> (Happy / Relationship + 1, Submission + 1)</strong>
+                <<=setup.pronounceWhat($tmpGirl, true)>> <<= _turnOffAct ? 'lets you go on' : 'welcomes the attention'>>.<strong> (Happy / Relationship + 1, Submission + 1)</strong>
             <<else>>
-                <<=setup.pronounceWhat($tmpGirl, true)>> welcomes the attention.<strong> (Happy / Relationship + 1)</strong>
+                <<=setup.pronounceWhat($tmpGirl, true)>> <<= _turnOffAct ? 'lets you go on' : 'welcomes the attention'>>.<strong> (Happy / Relationship + 1)</strong>
             <</if>>
         <</if>>
         /* Forced by a man: it sets back any curiosity about men (js/npc/biCurious.js) */
@@ -112,7 +114,7 @@
     <</if>>
 
     <<if (_sexActions[$sexAction] ?? false) && _sexActions[$sexAction].positive && _npcHornyIncreased>>
-		<<=setup.pronounceWhos($tmpGirl, true)>> body reacts positively to you. <strong>(Horny + <<=_npcHornyGained>><<if _nippleMilk && _nippleMilkHorny>> (+<<=_nippleMilkHorny>>)<</if>>)</strong>
+		<<=setup.pronounceWhos($tmpGirl, true)>> body <<= _turnOffAct ? 'still responds a little' : 'reacts positively to you'>>. <strong>(Horny + <<=_npcHornyGained>><<if _nippleMilk && _nippleMilkHorny>> (+<<=_nippleMilkHorny>>)<</if>>)</strong>
 		<br />
     <</if>>
     /* her favourite / disliked acts (js/turnOns.js) */
