@@ -489,7 +489,14 @@ setup.sleep.processNpc = function(npc, opts) {
             }
 
             const missing = setup.percentageChance(chanceNotHome) && sv.scavengingDidntReturn === null && !sv.pregnancyHappening && setup.percentageChance(30);
-            if (missing && setup.fight.scavengerCapability(npc, scavengeExtra) >= 60 && setup.percentageChance(40)) {
+            const capable = setup.fight.scavengerCapability(npc, scavengeExtra) >= setup.scavengerBack.CAPABLE;
+            const heldUp = missing && capable && setup.percentageChance(40);
+            const homeWithStory = heldUp ? setup.percentageChance(80) && setup.scavengerBack.start(npc)
+                : capable && !missing && !sv.pregnancyHappening && setup.scavengerBack.roll(npc);
+            if (homeWithStory) {
+                // out all night, home at dawn with a story: the morning event tells it (js/scavengerBack.js)
+                setup.sleepMessages.addMain(npc.name + ' stayed out scavenging all night and only came home at dawn.');
+            } else if (heldUp) {
                 // a capable scavenger who got held up out there finds their own way back, with a bigger haul
                 const lateItem  = randomScavengingItems[window.randomInteger(0, randomScavengingItems.length - 1)];
                 const lateCount = window.randomInteger(2, 4);

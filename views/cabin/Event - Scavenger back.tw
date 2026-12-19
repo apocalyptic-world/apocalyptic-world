@@ -1,0 +1,297 @@
+:: Event - Scavenger back [Place]
+/* A capable scavenger stayed out all night and comes home with a story. js/scavengerBack.js, opened from <<wakeUp>> */
+<<set _sb = setup.scavengerBack.state()>>
+<<set _sbNpc = setup.scavengerBack.npc()>>
+<<if !_sbNpc>>
+	<<goto 'Wood cabin'>>
+<<else>>
+	<<run setup.scavengerBack.open()>>
+	<<set _sbHe = setup.pronounceWhat(_sbNpc)>>
+	<<set _sbHeCap = setup.pronounceWhat(_sbNpc, true)>>
+	<<set _sbHim = setup.pronounceWho(_sbNpc)>>
+	<<set _sbHis = setup.pronounceWhos(_sbNpc)>>
+	<h1 class="ptitle"><<cabinName>></h1>
+	<br />
+	<center>
+		<<set _sbImg = 'places/cabin/scav_back_' + _sb.type + '.jpg'>>
+		<<image _sbImg 'sfw'>>
+	</center>
+	<strong><<=setup.displayName(_sbNpc)>></strong> hadn't come home from scavenging. <<=ucfirst(_sbHis)>> bed was still made, and you were already lacing your boots to go and look for <<=_sbHim>> when the gate creaked.
+	<br /><br />
+	<<switch _sb.type>>
+	<<case 'place'>>
+		<<set _sb.settlement = setup.scavengerBack.findSettlement()?.name ?? ''>>
+		<<=_sbHeCap>> came in grey with dust, walked straight past you to the table and unrolled a piece of old wallpaper with a map drawn on the back.
+		<br /><br />
+		<<if _sb.settlement>>
+			<<sayNpc _sbNpc>>
+				I followed a smoke trail past the last ridge. There are people out there. Walls, fires, the whole thing. They call it <<=_sb.settlement>>. I lay in the grass half the night just counting them.
+			<</sayNpc>>
+			<br />
+			<strong><<=_sb.settlement>> was added to your world map.</strong>
+			<br /><br />
+		<<else>>
+			<<sayNpc _sbNpc>>
+				A shop cellar, under a house that fell in on itself. I slept on the hatch so nobody else would find it. The shelves are still full. I could only carry what's in my pockets.
+			<</sayNpc>>
+			<br />
+			<<link 'Go there together (4 hours)'>>
+				<<addhours 4>>
+				<<run setup.scavengerBack.takeLoot(true)>>
+				<<run setup.scavengerBack.react(_sbNpc, 5, 10, 5)>>
+				<<set _sb.result = 'together'>>
+				<<goto 'Event - Scavenger back result'>>
+			<</link>>
+			<<set _sendLabel = 'Send ' + _sbHim + ' back with a cart'>>
+			<<link _sendLabel>>
+				<<run setup.scavengerBack.takeLoot(false)>>
+				<<run setup.scavengerBack.react(_sbNpc, 0, -5)>>
+				<<set _sb.result = 'cart'>>
+				<<goto 'Event - Scavenger back result'>>
+			<</link>>
+		<</if>>
+		<<if _sb.settlement>>
+			<<include 'Event - Scavenger back rewards'>>
+		<</if>>
+	<<case 'orphan'>>
+		/* one of the two is made here, so the text and the child who moves in match */
+		<<if either(0, 1)>>
+			<<newguy>>
+			<<set _sbKid = clone($tmpGuy)>>
+			<<unset $tmpGuy>>
+		<<else>>
+			<<newgirl>>
+			<<set _sbKid = clone($tmpGirl)>>
+			<<unset $tmpGirl>>
+		<</if>>
+		<<set _sbKid.birthDate = setup.getBirthDate(randomInteger(6, 11))>>
+		<<set _sbKid = setup.setToVirgin(_sbKid)>>
+		<<run delete _sbKid.piercedBoobs>>
+		<<set _sbKid.relationship = randomInteger(30, 50)>>
+		<<set _sb.kid = _sbKid>>
+		<<=_sbHeCap>> wasn't alone. A child was holding on to <<=_sbHis>> sleeve, lost inside a coat made for a grown man, and looked at the yard as if it might be taken away again.
+		<br /><br />
+		<<sayNpc _sbNpc>>
+			This is <<=_sbKid.name>>. <<=setup.pronounceWhat(_sbKid, true)>> was living in a drainpipe on rainwater and beetles. It was too far to carry <<=setup.pronounceWho(_sbKid)>> in the dark, so we waited for morning. I couldn't leave <<=setup.pronounceWho(_sbKid)>> there. Don't ask me to.
+		<</sayNpc>>
+		<br />
+		<<set _keepLabel = 'Give ' + _sbKid.name + ' a bed in the nursery'>>
+		<<link _keepLabel>>
+			<<run $nursery.push(_sb.kid)>>
+			<<run setup.npc.addHistory(_sb.kid, 'taken_in')>>
+			<<set $player.goodwill += 2>>
+			<<run setup.scavengerBack.react(_sbNpc, 10, 20, 8)>>
+			<<set _sb.result = 'keep'>>
+			<<goto 'Event - Scavenger back result'>>
+		<</link>>
+		<<link 'Send the child on with the next traders'>>
+			<<set $player.goodwill -= 2>>
+			<<run setup.scavengerBack.react(_sbNpc, -10, -20, -5)>>
+			<<set _sb.result = 'sendon'>>
+			<<goto 'Event - Scavenger back result'>>
+		<</link>>
+	<<case 'captive'>>
+		<<newgirl>>
+		<<set _sb.girl = clone($tmpGirl)>>
+		<<set _sb.girl.capture = false>>
+		<<unset $tmpGirl>>
+		<<=_sbHeCap>> came through the gate with a rope in <<=_sbHis>> hand and a woman on the other end of it. She had a split lip and <<=_sbNpc.name>> had a black eye. Both of them looked as if the night had been long.
+		<br /><br />
+		<<sayNpc _sbNpc>>
+			She tried to cut my throat for my bag while I slept. I don't sleep that deep. I could have left her there, but I thought you should decide.
+		<</sayNpc>>
+		<br />
+		<<sayNpc _sb.girl>>
+			I was hungry. You'd have done the same.
+		<</sayNpc>>
+		<br />
+		<<if ($game.location.basement ?? false) && $slaves.length < $basementLimit>>
+			<<link 'Lock her in the basement'>>
+				<<run $slaves.push(_sb.girl)>>
+				<<run setup.npc.addHistory(_sb.girl, 'captured')>>
+				<<statsAdd 'people_captured'>>
+				<<run setup.scavengerBack.react(_sbNpc, 3, 5, 3)>>
+				<<set _sb.result = 'basement'>>
+				<<goto 'Event - Scavenger back result'>>
+			<</link>>
+		<</if>>
+		<<if setup.guestRoom.hasRoom()>>
+			<<link 'Untie her and offer her a bed'>>
+				<<set _sb.girl.relationship = Math.min((_sb.girl.relationship ?? 0) + 20, 100)>>
+				<<run $guests.push(_sb.girl)>>
+				<<run setup.npc.addHistory(_sb.girl, 'invited')>>
+				<<set $player.goodwill += 2>>
+				<<run setup.scavengerBack.react(_sbNpc, -3, -5)>>
+				<<set _sb.result = 'bed'>>
+				<<goto 'Event - Scavenger back result'>>
+			<</link>>
+		<</if>>
+		<<link 'Let her go'>>
+			<<set $player.goodwill++>>
+			<<run setup.scavengerBack.react(_sbNpc, -3, -5)>>
+			<<set _sb.result = 'letgo'>>
+			<<goto 'Event - Scavenger back result'>>
+		<</link>>
+	<<case 'drunk'>>
+		<<set _sbNpc.drunk = Math.max(_sbNpc.drunk ?? 0, 60)>>
+		It wasn't <<=_sbNpc.name>> who opened it. It was the wind. <<=_sbHeCap>> was sitting on your front steps with one boot on, singing softly to the other one.
+		<br /><br />
+		<<sayNpc _sbNpc>>
+			I found three good necklaces. Three! So I took them to the Underground City to sell. And I did. And then there was this bar. Did you know they have a bar?
+		<</sayNpc>>
+		<br />
+		The bag beside <<=_sbHim>> held a deck of cards and four bottle caps. That was all that was left of the necklaces.
+		<br /><br />
+		<<set _laughLabel = 'Laugh and put a blanket over ' + _sbHim>>
+		<<link _laughLabel>>
+			<<run setup.scavengerBack.react(_sbNpc, 5, 10, 3)>>
+			<<set _sb.result = 'laugh'>>
+			<<goto 'Event - Scavenger back result'>>
+		<</link>>
+		<<set _scrubLabel = 'Make ' + _sbHim + ' scrub the latrines'>>
+		<<link _scrubLabel>>
+			<<run setup.scavengerBack.react(_sbNpc, -5, -15)>>
+			<<set _sbNpc.sub = Math.min((_sbNpc.sub ?? 0) + 5, 100)>>
+			<<set _sb.sober[_sbNpc.id] = true>>
+			<<set _sb.result = 'scrub'>>
+			<<goto 'Event - Scavenger back result'>>
+		<</link>>
+	<</switch>>
+<</if>>
+
+:: Event - Scavenger back result [Place]
+<<set _sb = setup.scavengerBack.state()>>
+<<set _sbNpc = setup.scavengerBack.npc()>>
+<<if !_sbNpc>>
+	<<goto 'Wood cabin'>>
+<<else>>
+	<<set _sbHe = setup.pronounceWhat(_sbNpc)>>
+	<<set _sbHeCap = setup.pronounceWhat(_sbNpc, true)>>
+	<<set _sbHim = setup.pronounceWho(_sbNpc)>>
+	<<set _sbHis = setup.pronounceWhos(_sbNpc)>>
+	<h1 class="ptitle"><<cabinName>></h1>
+	<br />
+	<<switch _sb.result>>
+	<<case 'together'>>
+		The hatch was under a fallen roof beam, exactly where the map said. You held the lantern and <<=_sbHe>> went down first. The shelves were bent, but they were still full, and you filled two bags before the light began to go yellow.
+		<br /><br />
+		On the way home <<=_sbHe>> talked more than <<=_sbHe>> had all month.
+		<br /><br />
+		<strong>You got <<=setup.scavengerBack.lootText()>></strong>
+		<br /><br />
+	<<case 'cart'>>
+		<<=_sbHeCap>> looked at the cart, then at <<=_sbHis>> bed, and then took the cart. By the time <<=_sbHe>> was back, somebody else had already found the hatch and helped themselves. There was still enough left to be worth the walk.
+		<br /><br />
+		<strong>You got <<=setup.scavengerBack.lootText()>></strong>
+		<br /><br />
+	<<case 'keep'>>
+		<<=_sb.kid.name>> ate two bowls of soup without putting the spoon down and fell asleep at the table. <<=_sbNpc.name>> carried <<=setup.pronounceWho(_sb.kid)>> to the nursery, and stayed in the doorway long after there was nothing left to do there.
+		<br /><br />
+		<<sayNpc _sbNpc>>
+			Thank you. I'd have argued with you, you know. I had a whole speech ready.
+		<</sayNpc>>
+		<br />
+		<strong><<=_sb.kid.name>> now lives in the nursery.</strong>
+		<br /><br />
+	<<case 'sendon'>>
+		The traders came by before noon. <<=_sb.kid.name>> climbed onto the cart without a word and never looked back. <<=_sbNpc.name>> had packed some bread for the road, and walked beside the cart as far as the bend.
+		<br /><br />
+		<<=_sbHeCap>> didn't speak to you for the rest of the day.
+		<br /><br />
+	<<case 'basement'>>
+		She fought you on every step down, and when the door closed she was still shouting. <<=_sbNpc.name>> leaned against the wall and finally let go of the rope.
+		<br /><br />
+		<<sayNpc _sbNpc>>
+			Good. Now I can sleep.
+		<</sayNpc>>
+		<br />
+		<strong><<=_sb.girl.name>> is now in your basement.</strong>
+		<br /><br />
+	<<case 'bed'>>
+		You cut the rope and told her where the guest house was. <<=_sb.girl.name>> rubbed her wrists and waited for the trick. There wasn't one.
+		<br /><br />
+		<<sayNpc _sbNpc>>
+			You're giving her a bed? I'm moving mine to the other end of the room.
+		<</sayNpc>>
+		<br />
+		<strong><<=_sb.girl.name>> joined your settlement.</strong>
+		<br /><br />
+	<<case 'letgo'>>
+		You cut the rope and opened the gate. She backed out of it, never turning around, until the mist had her.
+		<br /><br />
+		<<sayNpc _sbNpc>>
+			All that rope for nothing. Next time I'm keeping her boots.
+		<</sayNpc>>
+		<br />
+	<<case 'laugh'>>
+		<<=_sbHeCap>> was asleep before the blanket reached <<=_sbHis>> shoulders. Around noon <<=_sbHe>> came to find you, pale, with the missing boot in <<=_sbHis>> hand.
+		<br /><br />
+		<<sayNpc _sbNpc>>
+			I owe you three necklaces. Please don't talk so loud.
+		<</sayNpc>>
+		<br />
+	<<case 'scrub'>>
+		You gave <<=_sbHim>> a bucket and a brush and no time to sober up. Half the settlement found a reason to walk past.
+		<br /><br />
+		<<sayNpc _sbNpc>>
+			Never again. I mean it. I can smell it in my dreams.
+		<</sayNpc>>
+		<br />
+		<strong><<=_sbNpc.name>> won't stay out drinking again.</strong>
+		<br /><br />
+	<<case 'praise'>>
+		At breakfast you told everyone what <<=_sbHe>> had done. Somebody banged a cup on the table, and then they all did. <<=_sbNpc.name>> looked into <<=_sbHis>> bowl, and <<=_sbHis>> ears went red.
+		<br /><br />
+	<<case 'meal'>>
+		You cooked it yourself and set it in front of <<=_sbHim>>, a double portion with nothing watered down. <<=_sbHeCap>> ate slowly, to make it last.
+		<br /><br />
+		<<sayNpc _sbNpc>>
+			For this I'd find you another one tomorrow.
+		<</sayNpc>>
+		<br />
+	<</switch>>
+	<<if ['together', 'cart', 'basement'].includes(_sb.result)>>
+		<<include 'Event - Scavenger back rewards'>>
+	<<else>>
+		<<link 'Continue'>>
+			<<goto 'Wood cabin'>>
+		<</link>>
+	<</if>>
+<</if>>
+
+:: Event - Scavenger back rewards
+/* included: needs _sb, _sbNpc and the pronoun variables of the passage around it */
+<<set _praiseLabel = 'Praise ' + _sbHim + ' in front of everyone'>>
+<<link _praiseLabel>>
+	<<run setup.scavengerBack.react(_sbNpc, 5, 10, 3)>>
+	<<set _sb.result = 'praise'>>
+	<<goto 'Event - Scavenger back result'>>
+<</link>>
+<<if setup.cabinInventory.count('food') >= 3>>
+	<<set _mealLabel = 'Cook ' + _sbHim + ' a proper meal (3 food)'>>
+	<<link _mealLabel>>
+		<<run setup.cabinInventory.drop('food', 3)>>
+		<<run setup.scavengerBack.react(_sbNpc, 8, 20, 5)>>
+		<<set _sb.result = 'meal'>>
+		<<goto 'Event - Scavenger back result'>>
+	<</link>>
+<</if>>
+<<if setup.sexEvents.eligible(_sbNpc, 40) && !setup.player.hasFlaccidDick()>>
+	<<link 'Take her to your bed'>>
+		<<run setup.scavengerBack.react(_sbNpc, 5, 10, 3)>>
+		<<run setup.sexEvents.addHorny(_sbNpc, 20)>>
+		<<set $guestId = $guests.findIndex(function(g) { return g && g.id === _sbNpc.id; })>>
+		<<set $tmpGirl = $guests[$guestId]>>
+		<<set $tmpGirl.rape to false>>
+		<<set $tmpGirlCapture to false>>
+		<<set $tmpGirlInvite to false>>
+		<<set $tmpGirlViewBack = 'Wood cabin'>>
+		<<set $tmpGirlBack = 'Wood cabin'>>
+		<<unset $charId, $slaveId, $childId>>
+		<<fuck $tmpGirl>>
+	<</link>>
+<</if>>
+<<set _sleepLabel = 'Let ' + _sbHim + ' sleep'>>
+<<link _sleepLabel>>
+	<<goto 'Wood cabin'>>
+<</link>>
