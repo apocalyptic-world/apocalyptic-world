@@ -1,0 +1,433 @@
+:: Explore event - bandit girls
+/* Cass, Pip and Lola want a toll. $tmpEvent.back is set by the trigger. js/banditGirls.js */
+<<set _bg = setup.banditGirls.state()>>
+<<if !_bg.girls>>
+	<<for _bgKey range ['cass', 'pip', 'lola']>>
+		<<newgirl>>
+		<<run setup.banditGirls.cast($tmpGirl, _bgKey)>>
+	<</for>>
+	<<unset $tmpGirl>>
+<</if>>
+<<run setup.banditGirls.meet($tmpEvent?.back ?? 'Outside')>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+<center>
+	<<image 'places/explore/bandit_girls.jpg' 'sfw'>>
+</center>
+<<if _bg.met === 1>>
+	A chain hung across the road between two dead cars. Three women stood in front of it as if they'd been waiting for you all afternoon, and maybe they had.
+	<br /><br />
+	<<sayNpc _bg.girls.cass>>
+		Afternoon. I'm Cass. This is my road. The road costs <<=_bg.price>> caps today.
+	<</sayNpc>>
+	<br />
+	<<sayNpc _bg.girls.pip>>
+		It was forty yesterday, Cass. You said forty.
+	<</sayNpc>>
+	<br />
+	<<sayNpc _bg.girls.cass>>
+		Yesterday's one was crying, Pip. This one looks like he can afford it.
+	<</sayNpc>>
+	<br />
+	The third one hadn't said a word. She was looking you over from your boots up, and she was taking her time.
+	<br /><br />
+	<<sayNpc _bg.girls.lola>>
+		Let him talk first. I like it when they talk.
+	<</sayNpc>>
+	<br />
+<<else>>
+	The same chain, the same two dead cars, and the same three women.
+	<br /><br />
+	<<if _bg.mood === 'paid'>>
+		<<sayNpc _bg.girls.cass>>
+			Our favourite customer! Same road, new price. <<=_bg.price>> caps.
+		<</sayNpc>>
+	<<elseif _bg.mood === 'lost'>>
+		<<sayNpc _bg.girls.cass>>
+			You again? Lola still tells people about the noise you made. <<=_bg.price>> caps, or we do it all over again.
+		<</sayNpc>>
+	<<elseif _bg.mood === 'released'>>
+		<<sayNpc _bg.girls.pip>>
+			It's him. Cass, it's him. The one who hits.
+		<</sayNpc>>
+		<br />
+		<<sayNpc _bg.girls.cass>>
+			I've got eyes, Pip. You let us walk last time, so I'm asking nicely. <<=_bg.price>> caps. Please.
+		<</sayNpc>>
+	<<elseif _bg.mood === 'slept'>>
+		Cass unhooked the chain before you'd even reached it.
+		<br /><br />
+		<<sayNpc _bg.girls.cass>>
+			For you, the road's free. I was hoping you'd stay a while, though.
+		<</sayNpc>>
+	<<else>>
+		<<sayNpc _bg.girls.lola>>
+			Oh good, the charmer. Have you been practising?
+		<</sayNpc>>
+		<br />
+		<<sayNpc _bg.girls.cass>>
+			<<=_bg.price>> caps. Jokes are extra.
+		<</sayNpc>>
+	<</if>>
+	<br />
+<</if>>
+<<if _bg.mood === 'slept'>>
+	<<if !setup.player.hasFlaccidDick()>>
+		<<link 'Stay a while'>>
+			<<goto 'Explore event - bandit girls camp'>>
+		<</link>>
+	<</if>>
+	<<link 'Thank her and walk on'>>
+		<<goto _bg.back>>
+	<</link>>
+<<else>>
+	<<include 'Explore event - bandit girls choices'>>
+<</if>>
+
+:: Explore event - bandit girls choices
+/* included: needs _bg */
+<<if $player.money >= _bg.price>>
+	<<set _bgPayLabel = 'Pay ' + _bg.price + ' caps'>>
+	<<link _bgPayLabel>>
+		<<set $player.money -= _bg.price>>
+		<<set _bg.mood = 'paid'>>
+		<<goto 'Explore event - bandit girls paid'>>
+	<</link>>
+<</if>>
+<<link 'Fight them'>>
+	<<set $enemies = setup.banditGirls.enemies()>>
+	<<fight $enemies 'Explore event - bandit girls won' 'Explore event - bandit girls lost'>>
+<</link>>
+<<if !$tmpEvent?.tried && !setup.player.hasFlaccidDick()>>
+	<<set _bgTalkLabel = 'Flirt with Cass (' + setup.banditGirls.chance() + '%)'>>
+	<<link _bgTalkLabel>>
+		<<set $tmpEvent = { back: _bg.back, tried: true }>>
+		<<if setup.percentageChance(setup.banditGirls.chance())>>
+			<<goto 'Explore event - bandit girls camp'>>
+		<<else>>
+			<<set _bg.price *= 2>>
+			<<set _bg.mood = 'refused'>>
+			<<goto 'Explore event - bandit girls refused'>>
+		<</if>>
+	<</link>>
+<</if>>
+<<if $player.money < _bg.price>>
+	<<link 'Turn out your empty pockets'>>
+		<<set $player.money = 0>>
+		<<set _bg.mood = 'paid'>>
+		<<goto 'Explore event - bandit girls broke'>>
+	<</link>>
+<</if>>
+
+:: Explore event - bandit girls paid
+<<set _bg = setup.banditGirls.state()>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+Pip counted the caps twice, moving her lips. Then she nodded, and Lola let the chain drop.
+<br /><br />
+<<sayNpc _bg.girls.cass>>
+	See how easy that was? Come back any time. We're open every day.
+<</sayNpc>>
+<br />
+<<link 'Walk on'>>
+	<<goto _bg.back>>
+<</link>>
+
+:: Explore event - bandit girls broke
+<<set _bg = setup.banditGirls.state()>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+You pulled out your pockets. Cass took what was in them, looked at it and sighed.
+<br /><br />
+<<sayNpc _bg.girls.pip>>
+	That's just sad. Can we give him some back?
+<</sayNpc>>
+<br />
+<<sayNpc _bg.girls.cass>>
+	No. Go on, get out of here before she adopts you.
+<</sayNpc>>
+<br />
+<<link 'Walk on'>>
+	<<goto _bg.back>>
+<</link>>
+
+:: Explore event - bandit girls refused
+<<set _bg = setup.banditGirls.state()>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+You gave her your best line. There was a silence, and then Lola laughed so hard she had to hold on to the car.
+<br /><br />
+<<sayNpc _bg.girls.cass>>
+	Oh, that was terrible. I'm charging you for that. <<=_bg.price>> caps.
+<</sayNpc>>
+<br />
+<<include 'Explore event - bandit girls choices'>>
+
+:: Explore event - bandit girls lost
+<<set _bg = setup.banditGirls.state()>>
+<<set _bg.mood = 'lost'>>
+<<set _bgLost = Math.min($player.money, _bg.price * 2)>>
+<<set $player.money -= _bgLost>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+<center>
+	<<image 'places/explore/bandit_lost.jpg' 'sfw'>>
+</center>
+You came round with your cheek on the warm road. Somebody had put a folded scarf under your head. Somebody else had been through your pockets.
+<br /><br />
+<<sayNpc _bg.girls.lola>>
+	He's awake. Told you I didn't hit him that hard.
+<</sayNpc>>
+<br />
+<<sayNpc _bg.girls.cass>>
+	Toll's paid, handsome. Next time, try saying hello.
+<</sayNpc>>
+<br />
+<<if _bgLost>>
+	<strong>You lost <<=_bgLost>> caps.</strong>
+	<br /><br />
+<</if>>
+<<link 'Limp away'>>
+	<<goto _bg.back>>
+<</link>>
+
+:: Explore event - bandit girls won
+<<set _bg = setup.banditGirls.state()>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+<<if setup.banditGirls.allFree()>>
+	<<set _bg.mood = 'released'>>
+	All three of them were sitting on the road. Pip had a bloody nose, Lola was holding her ribs, and Cass was looking at you in a whole new way.
+	<br /><br />
+	<<sayNpc _bg.girls.cass>>
+		All right. You win. It's been a long time since anybody put me on my back. You could stay and have a drink with us, if there are no hard feelings.
+	<</sayNpc>>
+	<br />
+	<<if !setup.player.hasFlaccidDick()>>
+		<<link 'Have that drink'>>
+			<<goto 'Explore event - bandit girls camp'>>
+		<</link>>
+	<</if>>
+	<<link 'Let them go'>>
+		<<goto _bg.back>>
+	<</link>>
+<<else>>
+	The chain lay in the dust between the two cars. Nobody was going to hang it up again. Whoever could still walk was already gone, over the hill and away from you.
+	<br /><br />
+	<strong>The road is free now.</strong>
+	<br /><br />
+	<<link 'Walk on'>>
+		<<goto _bg.back>>
+	<</link>>
+<</if>>
+
+:: Explore event - bandit girls camp
+<<set _bg = setup.banditGirls.state()>>
+<<addmins 30>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+<center>
+	<<image 'places/explore/bandit_camp.jpg' 'sfw'>>
+</center>
+Their camp was behind the wrecks: a fire, a kettle, and a bus with curtains in the windows. Cass poured something brown into a tin cup and handed it to you. It tasted like paint.
+<br /><br />
+<<sayNpc _bg.girls.pip>>
+	I'll watch the road. Somebody has to. You're all terrible.
+<</sayNpc>>
+<br />
+She went, with her ears red. Lola didn't go anywhere. Cass sat down close enough that her knee was against yours, and left it there.
+<br /><br />
+<<sayNpc _bg.girls.cass>>
+	The bus has a real mattress. I'm only mentioning it.
+<</sayNpc>>
+<br />
+<<link 'Follow Cass to the bus'>>
+	<<set _bg.with = ['cass']>>
+	<<set _bg.nights++>>
+	<<goto 'Explore event - bandit girls bus'>>
+<</link>>
+<<link 'Ask Lola to show you the bus'>>
+	<<set _bg.with = ['lola']>>
+	<<goto 'Explore event - bandit girls bus'>>
+<</link>>
+<<link 'Take both of them by the hand'>>
+	<<set _bg.with = ['cass', 'lola']>>
+	<<set _bg.nights++>>
+	<<goto 'Explore event - bandit girls bus'>>
+<</link>>
+<<link 'Finish your drink and go'>>
+	<<goto 'Explore event - bandit girls leave'>>
+<</link>>
+
+:: Explore event - bandit girls bus
+<<set _bg = setup.banditGirls.state()>>
+<<set _bgFirst = _bg.girls[_bg.with[0]]>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+<center>
+	<<if _bg.with.length > 1>>
+		<<image 'places/explore/bandit_bus_nsfw.jpg'>>
+	<<else>>
+		<<image 'places/explore/bandit_cass_bus.jpg'>>
+	<</if>>
+</center>
+<br />
+<<if _bg.with.length > 1>>
+	Lola pulled the curtains shut on one side and Cass did the other, and they met in the middle, where you were. Cass kissed you first. Lola didn't wait for her turn.
+	<br /><br />
+	<<sayNpc _bg.girls.lola>>
+		Be nice and share, Cass.
+	<</sayNpc>>
+<<elseif _bg.with[0] === 'cass'>>
+	Cass pulled the curtain across, hung up her jacket and turned around. She had you by the collar before you could say anything clever, and she kissed you as if it was part of the toll.
+	<br /><br />
+	<<sayNpc _bg.girls.cass>>
+		No hurry. Pip will shout if anybody comes.
+	<</sayNpc>>
+<<else>>
+	Lola kicked the door shut behind you with her heel. She kissed you slowly, with her hand flat on your chest, as if she was making up her mind, and then she smiled.
+	<br /><br />
+	<<sayNpc _bg.girls.lola>>
+		There. I've been wondering about that since you walked up.
+	<</sayNpc>>
+<</if>>
+<br />
+<<set _bgBedLabel = _bg.with.length > 1 ? 'Pull them both down onto the mattress' : 'Pull her down onto the mattress'>>
+<<link _bgBedLabel>>
+	<<include 'Explore event - bandit girls bed'>>
+<</link>>
+
+:: Explore event - bandit girls bed
+/* hands over to the normal sex menu; _bg.with says who */
+<<set _bg = setup.banditGirls.state()>>
+<<set _bg.mood = 'slept'>>
+<<unset $charId, $slaveId, $guestId, $childId, $charId2, $slaveId2, $guestId2, $tmpGirl2>>
+<<set $tmpGirl = clone(_bg.girls[_bg.with[0]])>>
+<<set $tmpGirl.rape to false>>
+<<set $tmpGirl.horny = Math.max($tmpGirl.horny ?? 0, 60)>>
+<<set $tmpGirl.relationship = Math.min(($tmpGirl.relationship ?? 0) + 15, 100)>>
+<<set $tmpGirlCapture to false>>
+<<set $tmpGirlInvite to false>>
+<<set $tmpGirlViewBack = 'Explore event - bandit girls after'>>
+<<set $tmpGirlBack = 'Explore event - bandit girls after'>>
+<<if _bg.with.length > 1>>
+	<<set $tmpGirl2 = clone(_bg.girls[_bg.with[1]])>>
+	<<set $tmpGirl2.rape to false>>
+	<<set $tmpGirl2.horny = Math.max($tmpGirl2.horny ?? 0, 60)>>
+	<<set $tmpGirl2.relationship = Math.min(($tmpGirl2.relationship ?? 0) + 15, 100)>>
+	<<threesome $tmpGirl $tmpGirl2>>
+<<else>>
+	<<fuck $tmpGirl>>
+<</if>>
+
+:: Explore event - bandit girls after
+<<run setup.banditGirls.sync()>>
+<<set _bg = setup.banditGirls.state()>>
+<<unset $tmpGirl2>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+<center>
+	<<image 'places/explore/bandit_bus.jpg' 'sfw'>>
+</center>
+Afterwards the bus was quiet except for the kettle outside, ticking as it cooled.
+<br /><br />
+<<if _bg.with.includes('cass')>>
+	<<if _bg.nights >= 2>>
+		Cass lay on her back and looked at the rust on the ceiling for a long time.
+		<br /><br />
+		<<sayNpc _bg.girls.cass>>
+			This place of yours. Does it have walls? Real ones? ...No reason. I was just asking.
+		<</sayNpc>>
+	<<else>>
+		<<sayNpc _bg.girls.cass>>
+			Well. Nobody's ever paid the toll like that before. Come by again, and I might leave the chain down.
+		<</sayNpc>>
+	<</if>>
+<<else>>
+	<<sayNpc _bg.girls.lola>>
+		I told Cass you'd be worth stopping. She owes me ten caps.
+	<</sayNpc>>
+<</if>>
+<br />
+Pip was still on the hood of the car when you came out. She waved, without quite looking at you.
+<br /><br />
+<<link 'Go on your way'>>
+	<<goto _bg.back>>
+<</link>>
+
+:: Explore event - bandit girls leave
+<<set _bg = setup.banditGirls.state()>>
+<<set _bg.mood = 'slept'>>
+<h1 class="ptitle">OUTSIDE</h1>
+<br />
+You drank it down to the bottom, which took some courage, and got up. Cass looked surprised, and then she looked as if she liked you better for it.
+<br /><br />
+<<sayNpc _bg.girls.cass>>
+	A gentleman. I didn't think they made those any more. No toll for gentlemen.
+<</sayNpc>>
+<br />
+<<link 'Go on your way'>>
+	<<goto _bg.back>>
+<</link>>
+
+:: Event - Cass at the gate [Place]
+/* after two nights with her. Opened from <<wakeUp>> */
+<<set _bg = setup.banditGirls.state()>>
+<<set _bg.lastDay = $game.day>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+<center>
+	<<image 'places/cabin/bandit_cass_gate.jpg' 'sfw'>>
+</center>
+Cass was standing at your gate in the early mist, with a blanket roll under her arm and no chain anywhere.
+<br /><br />
+<<sayNpc _bg.girls.cass>>
+	Pip and Lola went south. Pip has a sister by the sea. I got as far as the crossroads, and my feet went the other way.
+<</sayNpc>>
+<br />
+She looked at the walls, and at the smoke from your kitchen.
+<br /><br />
+<<sayNpc _bg.girls.cass>>
+	I can fight, I can cook two things, and I'll stop robbing people. Mostly. Is there a bed?
+<</sayNpc>>
+<br />
+<<link 'Open the gate for her'>>
+	<<run setup.banditGirls.join()>>
+	<<goto 'Event - Cass at the gate stays'>>
+<</link>>
+<<link 'Tell her there is no place for her here'>>
+	<<set _bg.over = 'sent_away'>>
+	<<goto 'Event - Cass at the gate leaves'>>
+<</link>>
+
+:: Event - Cass at the gate stays [Place]
+<<set _bg = setup.banditGirls.state()>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+She walked in, stopped in the middle of the yard and turned around once, slowly, as if somebody might still ask her for a toll.
+<br /><br />
+<<sayNpc _bg.girls.cass>>
+	So this is what it looks like from the inside.
+<</sayNpc>>
+<br />
+<strong>Cass moved into the guest house.</strong>
+<br /><br />
+<<link 'Continue'>>
+	<<goto 'Wood cabin'>>
+<</link>>
+
+:: Event - Cass at the gate leaves [Place]
+<<set _bg = setup.banditGirls.state()>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+She nodded slowly, as if she'd had a bet with herself and won it.
+<br /><br />
+<<sayNpc _bg.girls.cass>>
+	Fair enough. It's a good wall. I'd be careful who I let through it, too.
+<</sayNpc>>
+<br />
+She shifted the blanket under her arm and walked south, and she didn't hurry. You never saw the chain on that road again.
+<br /><br />
+<<link 'Continue'>>
+	<<goto 'Wood cabin'>>
+<</link>>
