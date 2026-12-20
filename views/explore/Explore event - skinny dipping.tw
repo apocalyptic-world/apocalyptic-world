@@ -1,0 +1,229 @@
+:: Explore event - skinny dipping [Place]
+<<set _sdPool = $guests.filter(function (g) { return g.gender === 0 && setup.getAge(g) >= 18 && !(g.traits ?? []).includes('feral') && typeof g.sick === 'undefined'; })>>
+<<if !_sdPool.length>>
+	<<goto 'Outside'>>
+<</if>>
+<<set _sdNpc = setup.getRandomElement(_sdPool)>>
+<<set _sdIdx = $guests.indexOf(_sdNpc)>>
+<<set _sdRel = _sdNpc.relationship ?? 0>>
+<<set _sdSub = _sdNpc.sub ?? 50>>
+<<set _sdHorny = _sdNpc.horny ?? 0>>
+<<set _sdName = _sdNpc.name>>
+<<set _sdLikesGuys = _sdNpc.likesGuys ?? true>>
+<<addmins 40>>
+<h1 class="ptitle">THE STREAM</h1>
+<br />
+
+<center>
+<<image 'places/explore/skinny_dipping.jpg'>>
+</center>
+<br />
+
+The trail led through dense undergrowth before opening onto a clearing where a narrow stream pooled between moss-covered rocks. Clear water, shin-deep at most, fed by a trickle from somewhere uphill.
+<br /><br />
+Someone had left clothes folded on a flat stone by the bank. You recognised them before you recognised her.
+<br /><br />
+<<=_sdName>> stood in the middle of the pool with her back to you, water barely reaching her thighs. She cupped handfuls of water and poured them over her shoulders, washing the dust off. She had not heard you.
+<br /><br />
+
+<div id="sd_watch">
+<<linkreplace 'Watch quietly'>>
+	<<run $('#sd_join, #sd_leave').hide()>>
+	<<energy -5>>
+	<<setNpcStats 'guest' _sdIdx 'horny' 5>>
+	<<if setup.percentageChance(40)>>
+		You stayed behind the treeline and watched. She turned sideways, unaware, and for a few long seconds you saw everything the water did not cover, the sunlight catching the wet skin along her collarbone, her stomach, the curve of her hips.
+		<br /><br />
+		Then she glanced over her shoulder and froze.
+		<br /><br />
+		<<sayNpc _sdNpc>>
+			<<if _sdRel >= 60>>
+				... How long have you been standing there?
+			<<elseif _sdRel >= 30>>
+				Hey! Turn around!
+			<<else>>
+				Get out of here! Now!
+			<</if>>
+		<</sayNpc>>
+		<br />
+		<<if _sdRel >= 60>>
+			She covered herself with one arm but did not look away. A faint smile pulled at the corner of her mouth.
+			<br /><br />
+			<<sayNpc _sdNpc>>
+				If you wanted to see me naked you could have just asked.
+			<</sayNpc>>
+			<br />
+			<<setNpcStats 'guest' _sdIdx 'relationship' 2>>
+			<<setNpcStats 'guest' _sdIdx 'horny' 10>>
+		<<elseif _sdRel >= 30>>
+			She crouched down in the water, arms crossed over her chest, cheeks flushed.
+			<br /><br />
+			<<setNpcStats 'guest' _sdIdx 'relationship' -3>>
+		<<else>>
+			She scrambled for her clothes, pulling them on over wet skin. She shoved past you on the trail without a word.
+			<br /><br />
+			<<setNpcStats 'guest' _sdIdx 'relationship' -8>>
+		<</if>>
+	<<else>>
+		You stayed behind the treeline and watched for a while. She washed her hair, stretched, and climbed out on the far side of the pool without ever turning your way.
+		<br /><br />
+		She dressed quickly and disappeared up the trail. She never knew you were there.
+		<br /><br />
+	<</if>>
+	<br />
+	<<link 'Continue'>>
+		<<goto 'Outside'>>
+	<</link>>
+<</linkreplace>>
+</div>
+
+<<if _sdLikesGuys>>
+<div id="sd_join">
+<<linkreplace 'Strip down and join her'>>
+	<<run $('#sd_watch, #sd_leave').hide()>>
+	<<energy -10>>
+	<<addmins 20>>
+	You pulled off your shirt and boots and stepped into the water. The cold hit your ankles first, then your thighs.
+	<br /><br />
+	She spun around at the splash, eyes wide.
+	<br /><br />
+	<<if _sdRel >= 70>>
+		<center>
+		<<image 'places/explore/skinny_dipping_join.jpg'>>
+		</center>
+		<br />
+		<<sayNpc _sdNpc>>
+			You scared me! ... Well. You're already in here now.
+		<</sayNpc>>
+		<br />
+		She did not cover herself. She watched you wade closer, water streaming off her skin, and let out a slow breath.
+		<br /><br />
+		<<sayNpc _sdNpc>>
+			The water's cold but I think I just got warmer.
+		<</sayNpc>>
+		<br />
+		<<setNpcStats 'guest' _sdIdx 'relationship' 4>>
+		<<setNpcStats 'guest' _sdIdx 'horny' 25>>
+		<<set $player.horny = Math.min(($player.horny ?? 0) + 20, 100)>>
+		You washed each other's backs, her fingers tracing slow lines across your shoulders, yours following the curve of her waist under the water. Neither of you said much. You did not need to.
+		<br /><br />
+		<<if _sdHorny >= 50 || _sdRel >= 85>>
+			She pressed against you, the cold water between you doing nothing to cool the heat of her skin. Her hands moved lower.
+			<br /><br />
+			<<sayNpc _sdNpc>>
+				Nobody comes out here...
+			<</sayNpc>>
+			<br />
+			<div id="sd_sex">
+			<<linkreplace 'Pull her closer'>>
+				<<run $('#sd_kiss').hide()>>
+				<<setNpcStats 'guest' _sdIdx 'horny' 30>>
+				<<set $player.horny = Math.min(($player.horny ?? 0) + 30, 100)>>
+				<<setNpcStats 'guest' _sdIdx 'relationship' 3>>
+				<<addmins 30>>
+				<<energy -15>>
+				<<unset $charId, $slaveId, $childId>>
+				<<set $guestId = _sdIdx>>
+				<<set $tmpGirl = $guests[$guestId]>>
+				<<set $tmpGirl.location = 'forest'>>
+				<<set $tmpGirl.rape = false>>
+				<<set $tmpGirlViewBack = 'Explore event - skinny dipping after'>>
+				<<set $tmpGirlBack = 'Explore event - skinny dipping after'>>
+				<<set $tmpGirlCapture = false>>
+				<<set $tmpGirlInvite = false>>
+				<<fuck $tmpGirl>>
+			<</linkreplace>>
+			</div>
+			<div id="sd_kiss">
+			<<linkreplace 'Just enjoy the moment'>>
+				<<run $('#sd_sex').hide()>>
+				<<setNpcStats 'guest' _sdIdx 'relationship' 3>>
+				<<setNpcStats 'guest' _sdIdx 'horny' 10>>
+				You kissed her forehead and held her in the cold water until the sun moved behind the trees and you both started shivering.
+				<br /><br />
+				<<sayNpc _sdNpc>>
+					We should do this again sometime.
+				<</sayNpc>>
+				<br />
+				<<link 'Continue'>>
+					<<goto 'Outside'>>
+				<</link>>
+			<</linkreplace>>
+			</div>
+		<<else>>
+			After a while she climbed out and sat on the rocks, wringing her hair. You sat next to her and watched the water run clear.
+			<br /><br />
+			<<link 'Continue'>>
+				<<goto 'Outside'>>
+			<</link>>
+		<</if>>
+	<<elseif _sdRel >= 40>>
+		<<sayNpc _sdNpc>>
+			What are you doing?! I'm naked!
+		<</sayNpc>>
+		<br />
+		She crossed her arms but did not turn away.
+		<br /><br />
+		<<sayNpc _sdNpc>>
+			<<if _sdSub >= 60>>
+				... Fine. Just... don't look below the water.
+			<<else>>
+				Get out. I mean it. Get out of the water.
+			<</if>>
+		<</sayNpc>>
+		<br />
+		<<if _sdSub >= 60>>
+			<<setNpcStats 'guest' _sdIdx 'horny' 15>>
+			<<setNpcStats 'guest' _sdIdx 'relationship' 1>>
+			She stayed, awkward at first, then gradually relaxing. You washed side by side in silence, stealing glances when the other was not looking.
+		<<else>>
+			<<setNpcStats 'guest' _sdIdx 'relationship' -5>>
+			You backed out of the water. She was right, you should not have barged in. You dressed and left her to it.
+		<</if>>
+		<br /><br />
+		<<link 'Continue'>>
+			<<goto 'Outside'>>
+		<</link>>
+	<<else>>
+		<<sayNpc _sdNpc>>
+			What the hell?! Get away from me!
+		<</sayNpc>>
+		<br />
+		She grabbed her clothes and scrambled out of the pool, angry and shaking. You had overstepped and you knew it.
+		<br /><br />
+		<<setNpcStats 'guest' _sdIdx 'relationship' -10>>
+		<<link 'Continue'>>
+			<<goto 'Outside'>>
+		<</link>>
+	<</if>>
+<</linkreplace>>
+</div>
+<</if>>
+
+<div id="sd_leave">
+<<linkreplace 'Leave her in peace'>>
+	<<run $('#sd_watch, #sd_join').hide()>>
+	You turned around quietly and went back the way you came. She deserved a moment of peace. Everyone did.
+	<br /><br />
+	<<if setup.percentageChance(30)>>
+		<<setNpcStats 'guest' _sdIdx 'relationship' 3>>
+		Back at camp later, <<=_sdName>> found you.
+		<br /><br />
+		<<sayNpc _sdNpc>>
+			I know you were at the stream today. I saw the footprints. Thank you for not... you know.
+		<</sayNpc>>
+		<br />
+	<</if>>
+	<<link 'Continue'>>
+		<<goto 'Outside'>>
+	<</link>>
+<</linkreplace>>
+</div>
+
+
+:: Explore event - skinny dipping after [Place]
+Afterwards you both sat on the warm rocks, drying in the sun, saying nothing, just breathing.
+<br /><br />
+<<link 'Continue'>>
+	<<goto 'Outside'>>
+<</link>>

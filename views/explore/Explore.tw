@@ -27,6 +27,8 @@
 <<elseif setup.banditGirls.ready() && setup.percentageChance(4)>>
 	<<set $tmpEvent = { back: 'Outside' }>>
 	<<goto 'Explore event - bandit girls'>>
+<<elseif $game.day > 10 && $guests.some(function (g) { return g.gender === 0 && setup.getAge(g) >= 18 && !(g.traits ?? []).includes('feral') && typeof g.sick === 'undefined'; }) && setup.percentageChance(3)>>
+	<<goto 'Explore event - skinny dipping'>>
 <<elseif $game.day > 3 && setup.percentageChance(3)>>
 	<<goto 'Explore event - old magazine'>>
 <<elseif ($game.day > 6 && _randomNumber <= 25)>>
