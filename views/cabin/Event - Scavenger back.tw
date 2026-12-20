@@ -78,7 +78,7 @@
 		<<set _keepLabel = 'Give ' + _sbKid.name + ' a bed in the nursery'>>
 		<<link _keepLabel>>
 			<<run $nursery.push(_sb.kid)>>
-			<<run setup.npc.addHistory(_sb.kid, 'taken_in')>>
+			<<run setup.npc.addHistory(_sb.kid, 'taken_in', { by: _sbNpc.id })>>
 			<<set $player.goodwill += 2>>
 			<<run setup.scavengerBack.react(_sbNpc, 10, 20, 8)>>
 			<<set _sb.result = 'keep'>>
@@ -108,7 +108,7 @@
 		<<if ($game.location.basement ?? false) && $slaves.length < $basementLimit>>
 			<<link 'Lock her in the basement'>>
 				<<run $slaves.push(_sb.girl)>>
-				<<run setup.npc.addHistory(_sb.girl, 'captured')>>
+				<<run setup.npc.addHistory(_sb.girl, 'captured', { by: _sbNpc.id })>>
 				<<statsAdd 'people_captured'>>
 				<<run setup.scavengerBack.react(_sbNpc, 3, 5, 3)>>
 				<<set _sb.result = 'basement'>>
@@ -119,7 +119,7 @@
 			<<link 'Untie her and offer her a bed'>>
 				<<set _sb.girl.relationship = Math.min((_sb.girl.relationship ?? 0) + 20, 100)>>
 				<<run $guests.push(_sb.girl)>>
-				<<run setup.npc.addHistory(_sb.girl, 'invited')>>
+				<<run setup.npc.addHistory(_sb.girl, 'invited', { by: _sbNpc.id })>>
 				<<set $player.goodwill += 2>>
 				<<run setup.scavengerBack.react(_sbNpc, -3, -5)>>
 				<<set _sb.result = 'bed'>>

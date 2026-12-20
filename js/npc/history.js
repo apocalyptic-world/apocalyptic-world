@@ -19,6 +19,7 @@ Object.assign(setup.npc ??= {}, {
 		const withName = !entry.with ? ''
 			: entry.with === 'mc' ? (variables().playerName ?? 'you')
 			: (setup.npc.findById(entry.with)?.name ?? 'someone');
+		const byName = entry.by ? (setup.npc.findById(entry.by)?.name ?? null) : null;
 		switch (entry.event) {
 			case 'virgin_lost':      return day + 'Lost virginity' + (withName ? ' to ' + withName : '');
 			case 'married':          return day + 'Married ' + (withName || 'someone');
@@ -26,9 +27,10 @@ Object.assign(setup.npc ??= {}, {
 			case 'first_sex_mc':     return day + 'First intimate moment with ' + (withName || 'you');
 			case 'captured':         return day + 'Captured'
 				+ (entry.reason === 'bounty' ? ' for a bounty' : entry.reason === 'intruder' ? ' sneaking into the settlement' : entry.reason === 'hunted' ? ' by your people hunter' : '')
+				+ (byName ? ', brought in by ' + byName : '')
 				+ (entry.place ? ' at ' + entry.place : '');
 			case 'rescued':          return day + 'Rescued' + (entry.place ? ' from ' + entry.place : '');
-			case 'taken_in':         return day + 'Taken in' + (entry.place ? ' from ' + entry.place : '');
+			case 'taken_in':         return day + 'Taken in' + (byName ? ' by ' + byName : '') + (entry.place ? ' from ' + entry.place : '');
 			case 'born': {
 				// motherName/place: mothers who live elsewhere (settlement leaders) can't be looked up by id
 				const mother = (entry.mother ? setup.npc.findById(entry.mother)?.name : null) ?? entry.motherName;
@@ -40,7 +42,7 @@ Object.assign(setup.npc ??= {}, {
 			case 'siege_captive':    return day + 'Taken captive after attack on ' + (entry.place ?? 'a settlement');
 			case 'refugee':          return day + 'Arrived as refugee from fallen ' + (entry.place ?? 'a settlement');
 			case 'raider_turned':    return day + 'Offered a home after attacking' + (entry.place ? ' from ' + entry.place : '');
-			case 'invited':          return day + 'Invited to settlement';
+			case 'invited':          return day + 'Invited to settlement' + (byName ? ', brought in by ' + byName : '');
 			case 'bought':           return day + (entry.place ? 'Bought from ' + entry.place : 'Bought at slave market');
 			case 'moved_to_guest':   return day + 'Moved to guest house';
 			case 'moved_to_slave':   return day + 'Moved to basement';
