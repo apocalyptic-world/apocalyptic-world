@@ -6,14 +6,53 @@
 <<run setup.sexEvents.mark('watching')>>
 <h1 class="ptitle">BEDROOM</h1>
 <br />
-<<= setup.displayName($tmpGirl)>> had come to your room after supper and hadn't left. By the time the lamp was low, her clothes were on the floor and she was naked astride you on the bed, riding you slowly with her back to you, her eyes closed.
+There was a knock at the door. You opened it, and <<= setup.displayName($tmpGirl)>> was standing in the hall in her sleep clothes, barefoot, her arms folded against the chill.
 <br /><br />
 <<include 'NPC info'>>
+<br />
+<<sayNpc $tmpGirl>>
+	I couldn't sleep. Can I come in?
+<</sayNpc>>
+<br />
+<div id="sw_letin">
+<<linkreplace 'Let her in'>>
+	<<run $('#sw_nottonight').hide()>>
+	<<goto 'Event - She is watching let in'>>
+<</linkreplace>>
+</div>
+<div id="sw_nottonight">
+<<linkreplace 'Not tonight'>>
+	<<run $('#sw_letin').hide()>>
+	<<run delete setup.sexEvents.state().last.watching>>
+	<<sayNpc $tmpGirl>>
+		... Right. Goodnight then.
+	<</sayNpc>>
+	<br />
+	She turned and went back down the hall. You closed the door and went to bed.
+	<br /><br />
+	<<link 'Continue'>>
+		<<goto 'Bedroom'>>
+	<</link>>
+<</linkreplace>>
+</div>
+
+:: Event - She is watching let in [bg-bedroom]
+<<set $tmpGirl = $guests[$tmpEvent.partner]>>
+<<set _swWatcher = $guests[$tmpEvent.watcher]>>
+<h1 class="ptitle">BEDROOM</h1>
+<br />
+She came in and sat on the edge of the bed. You talked for a while, about nothing, until the gaps between words got longer and her knee touched yours and neither of you moved it.
+<br /><br />
+<<sayNpc $tmpGirl>>
+	I didn't come here to talk.
+<</sayNpc>>
 <br />
 <center>
 	<<image 'places/bedroom/she_watching_sex.jpg'>>
 </center>
-Past her, you saw the door. You had shut it. Now it stood open a hand's width, and in the dark gap, there was a face. <<= _swWatcher.name>>. She was holding her breath, watching the two of you, and she didn't move away.
+She pulled her shirt over her head and climbed onto you, and for a while there was only her, the creak of the bed, her breath against your neck.
+<br /><br />
+Then you saw the door. You had shut it. Now it stood open a hand's width, and in the dark gap, there was a face. <<= _swWatcher.name>>. She was holding her breath, watching the two of you, and she didn't move away.
 <br /><br />
 <<sayNpc $tmpGirl>>
 	What? Why did you stop?
