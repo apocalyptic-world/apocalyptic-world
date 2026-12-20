@@ -1,4 +1,8 @@
 :: Fire place [Place] {"position":"630,446","size":"100,100"}
+/* The combat training proposal (js/combatTraining.js), a triggered event, goes first */
+<<if setup.previousPassage() === 'Wood cabin' && setup.combatTraining.proposalDue()>>
+	<<goto 'Combat training - proposal'>>
+<<else>>
 <h1 class="ptitle">FIRE PLACE</h1>
 <div id="place-head">
 [img[setup.ImagePath+'places/cabin/fireplace_head.jpg']]
@@ -53,6 +57,26 @@
 	<</if>>
 <</if>>
 
+<<if setup.combatTraining.isUnlocked()>>
+	<<set _ctCant = setup.combatTraining.cantStartAny()>>
+	<<if !_ctCant>>
+		<<link 'Run a combat training session'>>
+			<<set $ctMode = setup.combatTraining.cantStart('guests') ? 'students' : 'guests', $ctPick = {}>>
+			<<goto 'Combat training - setup'>>
+		<</link>>
+		<<linkdesc>>
+			1 hour, -<<=setup.combatTraining.ENERGY>> energy. Classes left today: <<=setup.combatTraining.sessionsLeft()>>
+		<</linkdesc>>
+	<<else>>
+		<div class="link-internal" style="background: #ccc">
+			Run a combat training session
+		</div>
+		<<linkdesc>>
+			<<=_ctCant>>
+		<</linkdesc>>
+	<</if>>
+<</if>>
+
 <<if ($game.location.guesthouse ?? false) && $guests.length >= 2>>
 	<<if setup.tod.canStartAtFireplace()>>
 		<<link 'Play Truth or Dare'>>
@@ -89,5 +113,6 @@
 <</if>>
 
 [[Leave|Wood cabin]]
+<</if>>
 
 

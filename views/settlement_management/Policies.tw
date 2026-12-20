@@ -10,6 +10,7 @@
             <<checkbox '$player.baseManagement.noSex' false true autocheck>>
         </td>
     </tr>
+    <tr><td colspan="2"><hr style="border-color: #555; margin: 4px 0"/></td></tr>
     <tr>
         <td>
             No sex within bloodlines
@@ -18,6 +19,7 @@
             <<checkbox '$player.baseManagement.noIncest' false true autocheck>>
         </td>
     </tr>
+    <tr><td colspan="2"><hr style="border-color: #555; margin: 4px 0"/></td></tr>
     <tr>
         <td>
             No sex outside of wedlock
@@ -32,6 +34,7 @@
             <<checkbox '$player.baseManagement.noOutOfMarriageSex' false true autocheck>>
         </td>
     </tr>
+    <tr><td colspan="2"><hr style="border-color: #555; margin: 4px 0"/></td></tr>
     <tr>
         <td>
             Mistress domination style
@@ -50,6 +53,46 @@
             <label><<checkbox '$player.baseManagement.mistressCondition'  false true autocheck>>&nbsp;Condition <small>(increases corruption)</small></label>
         </td>
     </tr>
+    <tr><td colspan="2"><hr style="border-color: #555; margin: 4px 0"/></td></tr>
+    <tr>
+        <td>
+            People hunter approach
+            <div>
+                <small>
+                    Choose what your people hunter goes out after. A slave hunter brings people back to the basement to be sold or trained. A bandit hunter patrols the woods and the roads, keeping your scavengers and forest workers safer and catching the bandits who prey on them.
+                </small>
+            </div>
+        </td>
+        <td>
+            <<set $player.baseManagement.peopleHunterMode ??= 'slave'>>
+            <<set $player.baseManagement.banditMalesTo ??= 'basement'>>
+            <<set _phLock = setup.peopleHunter.lockedBy()>>
+            <<if _phLock>>
+/* locked: the same choices; the current one stays in full color (checked, unbound, so clicking it changes nothing),
+                   the other is greyed out and disabled */
+                <<set _phOn = '<input type="radio" checked onclick="return false"/>', _phOff = '<input type="radio" disabled/>'>>
+                <<set _phBandit = setup.peopleHunter.isBandit()>>
+                <label @style="_phBandit ? 'opacity: 0.4' : ''"><<=_phBandit ? _phOff : _phOn>>&nbsp;Slave hunter <small>(<<=setup.peopleHunter.requirementsText('slave').toLowerCase()>>)</small></label><br/>
+                <label @style="_phBandit ? '' : 'opacity: 0.4'"><<=_phBandit ? _phOn : _phOff>>&nbsp;Bandit hunter <small>(<<=setup.peopleHunter.requirementsText('bandit').toLowerCase()>>)</small></label>
+                <div><small><<=_phLock.name>> doesn't qualify as a <<=setup.peopleHunter.label(setup.peopleHunter.isBandit() ? 'slave' : 'bandit').toLowerCase()>>; unassign <<=setup.pronounceWho(_phLock)>> to switch.</small></div>
+            <<else>>
+                <span class="ph-mode">
+                <label><<radiobutton '$player.baseManagement.peopleHunterMode' 'slave' autocheck>>&nbsp;Slave hunter <small>(<<=setup.peopleHunter.requirementsText('slave').toLowerCase()>>)</small></label><br/>
+                <label><<radiobutton '$player.baseManagement.peopleHunterMode' 'bandit' autocheck>>&nbsp;Bandit hunter <small>(<<=setup.peopleHunter.requirementsText('bandit').toLowerCase()>>)</small></label>
+                </span>
+            <</if>>
+            /* shown only for the bandit hunter; the approach radios toggle it */
+            <div id="ph-males" @style="'margin-top: 0.4em' + (setup.peopleHunter.isBandit() ? '' : '; display: none')">
+                <small>Bring captured men to</small><br/>
+                <label><<radiobutton '$player.baseManagement.banditMalesTo' 'basement' autocheck>>&nbsp;The basement</label><br/>
+                <label><<radiobutton '$player.baseManagement.banditMalesTo' 'city' autocheck>>&nbsp;The city <small>(10-35 caps reward each, no cell needed)</small></label>
+            </div>
+            <<done>>
+                <<run $('.ph-mode input').on('change', function () { $('#ph-males').toggle(setup.peopleHunter.isBandit()); })>>
+            <</done>>
+        </td>
+    </tr>
+    <tr><td colspan="2"><hr style="border-color: #555; margin: 4px 0"/></td></tr>
     <tr>
         <td>
             Attendants may stimulate slaves
@@ -65,6 +108,7 @@
         </td>
     </tr>
     <<if setup.churchService.isActive()>>
+    <tr><td colspan="2"><hr style="border-color: #555; margin: 4px 0"/></td></tr>
     <tr>
         <td>
             Nuns may include slaves in their service
@@ -80,6 +124,7 @@
     </tr>
     <</if>>
     <<if $noticeBoard ?? false>>
+    <tr><td colspan="2"><hr style="border-color: #555; margin: 4px 0"/></td></tr>
     <tr>
         <td>
             No infighting
@@ -94,6 +139,7 @@
         </td>
     </tr>
     <</if>>
+    <tr><td colspan="2"><hr style="border-color: #555; margin: 4px 0"/></td></tr>
     <tr>
         <td>
             Pregnant privilege
@@ -107,6 +153,7 @@
             <<checkbox '$player.baseManagement.pregnantPrivilege' false true autocheck>>
         </td>
     </tr>
+    <tr><td colspan="2"><hr style="border-color: #555; margin: 4px 0"/></td></tr>
     <tr>
         <td>
             Taxes
@@ -122,7 +169,7 @@
         </td>
     </tr>
 </table>
-<br/>
+<hr style="border-color: #555; margin: 8px 0"/>
 <p>Set the default names used by family/guests/slaves when addressing you:</p>
 <table>
     <tr><th colspan="2">Family</th></tr>

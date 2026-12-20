@@ -9,7 +9,9 @@
 Her hair spills over the pillow like a cascade of dark silk, and her breathing is slow and steady, as if she's found peace in the midst of chaos.
 <br /><br />
 
+<span id="gs-sheets">
 <<linkreplace 'Pull sheets up'>>
+    <<replace '#gs-wake'>><</replace>>
     <<video 'guesthouse/sleeping2_1'>>
     <<set $player.goodwill-->>
     <br /><br />
@@ -89,8 +91,58 @@ Her hair spills over the pillow like a cascade of dark silk, and her breathing i
     <</linkreplace>>
 
 <</linkreplace>>
+</span>
+/* wake her (the two options exclude each other): the response depends on relationship (40) and submission (20) */
+<span id="gs-wake">
+<<linkreplace `'Shake ' + setup.pronounceWhos($tmpGirl) + ' shoulder'`>>
+	<<addmins 1>>
+	<<replace '#gs-sheets'>><</replace>>
+	/* she's awake now: clear the flag on the guest herself and on the working copy */
+	<<set _wkIdx = $guests.findIndex(g => g.id === $tmpGirl.id)>>
+	<<if _wkIdx > -1>>
+		<<set $guests[_wkIdx].sleeping = false>>
+	<</if>>
+	<<set $tmpGirl.sleeping = false>>
+	<<set _wkHighRel = ($tmpGirl.relationship ?? 0) >= 40>>
+	<<set _wkHighSub = ($tmpGirl.sub ?? 0) >= 20>>
+	<<set _wkLines = _wkHighRel ? (_wkHighSub ? [
+		"*rubbing the sleep from tired eyes* Mm, %mc%. What can I do for you?",
+		"*smiling sleepily* Hi. Do you need something from me?",
+		"*rubbing both eyes and sitting up* I'm here. Whatever you need.",
+		"*stretching through a yawn* I'm up. What can I do for you, %mc%?",
+		"*blinking awake* Sorry, I dozed off. What do you need me to do?"
+	] : [
+		"*stirring* Mm? %mc%? Something must be up if you're waking me. What do you need?",
+		"*propping up on an elbow* Hey. Everything okay? What do you need?",
+		"*yawning* You wouldn't wake me for nothing. What's going on?",
+		"*a little startled, then smiling* Oh, it's you. What do you need, %mc%?",
+		"*sitting up* I'm awake. What's the matter?"
+	]) : (_wkHighSub ? [
+		"*jolting upright* Wha...? Oh. %mc%. Sorry, I... What do you need?",
+		"*blinking rapidly* I'm up. I'm up. What do you need?",
+		"*fumbling for the sheet* Sorry, I didn't hear you come in. What can I do?",
+		"*sitting up too fast* Is something wrong? I mean... what do you need, %mc%?",
+		"*smoothing down a messy tangle of hair* Sorry. I'm awake now. What is it you need?"
+	] : [
+		"*groaning* Seriously? I was asleep. What do you want?",
+		"*squinting up at you* Ugh... what? What is it, %mc%?",
+		"*pulling the sheet up with a groan* Go away. ...Fine. What do you want?",
+		"*irritably* Do you have any idea what time it is? What?",
+		"*shoving your hand away* I'm awake, I'm awake. What do you want, %mc%?"
+	])>>
+	You reach out and take <<=setup.displayName($tmpGirl)>> by the shoulder, shaking <<=setup.pronounceWho($tmpGirl)>> gently until <<=setup.pronounceWhat($tmpGirl)>> stirs and <<=setup.pronounceWhos($tmpGirl)>> eyes open.
+	<br /><br />
+	<<sayNpc $tmpGirl>>
+		<<=_wkLines.random().replace(/%mc%/g, setup.npc.mcName($tmpGirl))>>
+	<</sayNpc>>
+	<br />
+	<<link 'Continue'>>
+		<<set $tmpGirl.location = 'bedroom'>>
+		<<goto `$tmpGirlViewBack`>>
+	<</link>>
+<</linkreplace>>
+</span>
 <<link 'Leave'>>
     <<addmins 5>>
     <<goto 'Guest house'>>
 <</link>>
-

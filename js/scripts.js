@@ -716,6 +716,23 @@ setup.displayName = function (npc) {
     return '<span class="gender-' + setup.genderClass(npc) + '" style="' + _style  + '"><span class="glyph" data-balloon-length="medium" aria-label="Age: ' + setup.getAge(npc) + ', Beauty: ' + npc.beauty + ', Relationship: '+ npc.relationship+' ' + ((npc.virgin && !npc.gender) ? ', (Virgin)' : '') + '" data-balloon-pos="up-left"><strong>' + npc.name + '</strong></span></span>';
 };
 
+/* Hover text for a sick NPC: what is wrong and how long until recovery (used in the hospital list) */
+setup.sickTooltip = function (npc) {
+    const sick = npc.sick ?? {};
+    const desc = String(sick.desc || 'Sick');
+    const days = Math.max(0, Number(sick.days) || 0);
+    const left = days === 1 ? '1 day left to recover' : days + ' days left to recover';
+    return desc.charAt(0).toUpperCase() + desc.slice(1) + ', ' + left;
+};
+
+setup.sickDisplayName = function (npc) {
+    var _style = '';
+    if (npc.color) {
+        _style += 'color: ' + npc.color;
+    }
+    return '<span class="gender-' + setup.genderClass(npc) + '" style="' + _style + '"><span class="glyph" data-balloon-length="medium" aria-label="' + setup.sickTooltip(npc).replace(/"/g, '&quot;') + '" data-balloon-pos="up-left"><strong>' + npc.name + '</strong></span></span>';
+};
+
 setup.getNpcByKey = function (key) {
     var splitKey = key.split(':');
     if (splitKey[0] === 'guest') {

@@ -142,8 +142,10 @@ setup.churchEncounters = {
             focus: 'love',
             cast: function (nun) {
                 const self = setup.churchEncounters;
-                /* Drawn to each other; whether anything can come of it is checked when it comes up */
-                const pairs = self.pairs(self.guestsHere([nun]), (a, b) => self.attracted(a, b));
+                /* Drawn to each other, and their marriages (and the wedlock policy) allow it; the rest of pairOk is
+                   checked when it comes up */
+                const pairs = self.pairs(self.guestsHere([nun]), (a, b) => self.attracted(a, b)
+                    && self.marriageAllows(a, b) && self.marriageAllows(b, a));
                 if (!pairs.length) {
                     return null;
                 }
@@ -748,13 +750,19 @@ setup.churchEncounters = {
         return true;
     },
 
-    /** Whether npc's marriage lets them be with other: the MC's spouses never with a man, anyone else's only with that spouse */
+    /**
+     * Whether npc's marriage lets them be with other: the MC's spouses never with a man; anyone else's only with that
+     * spouse while the wedlock policy is on (with it off, their marriage doesn't stand in the way)
+     */
     marriageAllows: function (npc, other) {
         if (setup.npc.areMarriedToEachOther(npc, other)) {
             return true;
         }
         if (npc.family?.husband === 'mc') {
             return [0, 2].includes(other.gender);
+        }
+        if (!variables().player?.baseManagement?.noOutOfMarriageSex) {
+            return true;
         }
         const spouses = (npc.family?.wives ?? []).concat(npc.family?.husband ? [npc.family.husband] : []);
         return spouses.every(id => setup.npc.isSpouseLost(id));

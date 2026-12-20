@@ -191,14 +191,14 @@
 
 	<<include 'Button - rest or work'>>
 	
-	<<if ($game.hotShower ?? false) && !$tmpGirl.washed && $player.energy >= 10>>
+	<<if ($game.hotShower ?? false) && !$tmpGirl.washed && $player.energy >= 10 && (setup.NpcInHome($tmpGirl) || $tmpGirl.location === 'garden')>>
 		<<set _linkName = 'Wash ' + _himOrHer>>
 		<<link `_linkName`>>
 			<<energy -10>>
 			<<goto 'Slave - wash'>>
 		<</link>>
 	<</if>>
-	<<if !$tmpGirl.workout && $player.energy >= 10 && setup.NpcInHome($tmpGirl)>>
+	<<if !$tmpGirl.workout && $player.energy >= 10 && (setup.NpcInHome($tmpGirl) || $tmpGirl.location === 'garden')>>
 		<<link 'Workout together'>>
 			<<set $tmpGirl.workout = true>>
 			<<set $tmpGirl.quests.lastInteractionDay = $game.day>>

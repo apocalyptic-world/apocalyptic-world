@@ -30,6 +30,7 @@ setup.relationshipBetween = {
     /* What friends lose when a guest or slave leaves, as [friend, close friend]. happy is their happiness, trust their relationship with the MC. */
     departures: {
         killed:         { happy: [50, 80] },
+        killed_by_mc:   { happy: [70, 100], trust: [50, 75] },  // the MC killed her himself (choked during sex, js/roughSex.js): worse than a hand-over, and they blame him
         handed_over:    { happy: [50, 80], trust: [25, 50] },
         lost:           { happy: [40, 65] },
         sold:           { happy: [20, 35] },  // a slave sold through a regulated trade (slave market, settlement trade): an accepted transaction, unlike handed_over
@@ -398,7 +399,7 @@ setup.relationshipBetween = {
 
     /* Queues a "looking at the gate" warning, shown in the 'Departure warning' interstitial once the player leaves the passage that told them of the departure.
        Queued in a link's setter (before the outcome passage renders), it waits one more passage so the outcome is read first.
-       tier: 1 close friend, 0 friend. byMc: the MC caused the departure (a hand-over), which the text then blames. */
+       tier: 1 close friend, 0 friend. byMc: the MC caused the departure (a hand-over, or killing her himself), which the text then blames. */
     warnFlightRisk: function(npcs, tier, byMc) {
         const game = variables().game;
         if (!game) return;

@@ -154,7 +154,7 @@ setup.automatization = {
     forest:     ['knife', 'crossbow', 'arrow'],
     scavenging: ['knife', 'crossbow', 'arrow'],
     hunter:     ['knife'],
-    people_hunter: ['knife'],
+    people_hunter: ['knife'], /* slave hunter only; a bandit hunter uses the jobWeapons setting (setup.peopleHunter.fixedWeapons) */
   },
 
   /**

@@ -434,10 +434,11 @@ setup.sleep.processNpc = function(npc, opts) {
                 captor.captiveId   = npc.id;
                 captor.captiveName = npc.name;
                 sv.game.capturedGuest = { npc: clone(npc), settlementId: captor.id, settlementName: captor.name };
-                setup.settlements.modifyRelationship(captor, -5, 'Captured player\'s people hunter');
-                setup.settlements.logEvent(captor, 'Caught one of the player\'s people hunting women near their land.');
+                const phBandit = setup.peopleHunter.isBandit();
+                setup.settlements.modifyRelationship(captor, -5, phBandit ? 'Captured player\'s bandit hunter' : 'Captured player\'s people hunter');
+                setup.settlements.logEvent(captor, phBandit ? 'Caught one of the player\'s people hunting their raiders.' : 'Caught one of the player\'s people hunting women near their land.');
                 setup.settlements.save(setup.settlements.getAll());
-                setup.sleepMessages.addMain(npc.name + ' didn\'t come home from the hunt. She was taken by ' + captor.name + '.');
+                setup.sleepMessages.addMain(npc.name + ' didn\'t come home from ' + (phBandit ? 'patrol' : 'the hunt') + '. She was taken by ' + captor.name + '.');
                 opts.pendingRemovals.push({ index: npcIndex, departure: 'captured' });
                 opts.shouldSkip = true;
                 return;
@@ -474,8 +475,10 @@ setup.sleep.processNpc = function(npc, opts) {
             const hostiles = !(sv.game.location?.garage && sv.game.location?.world) ? [] : setup.settlements.getAll().filter(function(s) {
                 return s.discovered && !s.destroyed && setup.settlements.isHostile(s);
             });
-            if (hostiles.length && !(sv.game.capturedGuest ?? false) && setup.percentageChance(2) && npc.gender === 0) {
-                const captor = hostiles[window.randomInteger(0, hostiles.length - 1)];
+            // a bandit hunter on patrol may stop it (setup.peopleHunter.intercepts)
+            const captor = hostiles.length && !(sv.game.capturedGuest ?? false) && setup.percentageChance(2) && npc.gender === 0
+                ? hostiles[window.randomInteger(0, hostiles.length - 1)] : null;
+            if (captor && !setup.peopleHunter.intercepts('scavenger', captor, npc)) {
                 captor.captiveId   = npc.id;
                 captor.captiveName = npc.name;
                 sv.game.capturedGuest = { npc: clone(npc), settlementId: captor.id, settlementName: captor.name };

@@ -20,6 +20,8 @@ setup.slumberParty = {
     ENERGETIC_CHANCE: 25,
     CARELESS_CHANCE: 25,
     PASS_OUT_ABOVE: 70,
+    /** Bicurious points [min, max] for a make-out partner who doesn't like the kisser's gender yet. */
+    MAKE_OUT_CURIOUS: [2, 4],
 
     /** Extra happiness [min, max] for the invited, not the host. */
     INVITED_HAPPY: { outgoing: [1, 2], sensitive: [2, 4], nervous: [2, 4], cautious: [2, 4] },
@@ -194,6 +196,11 @@ setup.slumberParty = {
                     }
                     result.lines += setup.displayName(npc) + ' had too much to drink and ended up making out with ' + setup.displayName(partner)
                         + (curious ? ', who decided to explore her bi-curious side.\n' : ' on the bed.\n');
+                    // A partner who doesn't like her gender yet moves toward it (js/npc/biCurious.js)
+                    for (const gender of setup.biCurious.curiousAbout(partner, [npc])) {
+                        const line = setup.biCurious.gain(partner, gender, this.MAKE_OUT_CURIOUS);
+                        if (line) result.lines += line + '\n';
+                    }
                 }
             }
             if (this.isMcPartner(npc) && setup.percentageChance(drunk)) {
