@@ -1,5 +1,5 @@
 /**
- * Himari (0.92): Negan's "special order" at the Sanctuary. One table drives her 19 story events, the Journal hint,
+ * Himari (0.92): Negan's "special order" at the Sanctuary. One table drives her 20 story events, the Journal hint,
  * the cheat-menu jumps and the container tile.
  *
  * Canon (user): a virgin delivered to Negan in a shipping container for a client nobody has seen. Nobody may look at
@@ -72,6 +72,8 @@ setup.himari.STEPS = [
     { id: 'show',       passage: 'Himari - The Show',            place: 'office',    from: '17:00', to: '19:59', gap: 2,
       hint: "Negan invited you to his office in the evening (17:00-20:00)." },
     { id: 'name',       passage: 'Himari - Your Name',           place: 'sanctuary', from: '08:00', to: '19:59', gap: 3,
+      hint: 'Wait a few days, then visit the Sanctuary during the day.' },
+    { id: 'almost',     passage: 'Himari - Almost',              place: 'sanctuary', from: '08:00', to: '19:59', gap: 3,
       hint: 'Wait a few days, then visit the Sanctuary during the day.' }
 ];
 
