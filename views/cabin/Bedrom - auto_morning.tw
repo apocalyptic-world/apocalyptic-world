@@ -42,7 +42,8 @@
 
         /* effective toolbox: armed jobs get managed weapons stripped and re-added per loadout */
         <<set _isArmedJob = _ruleJob && (setup.automatization.armed_jobs ?? []).includes(_job)>>
-        <<set _fixedWeapons = _isArmedJob ? (setup.automatization.fixed_weapon_jobs[_job] ?? null) : null>>
+        /* people hunter: knife only as a slave hunter, the job weapons setting as a bandit hunter (setup.peopleHunter) */
+        <<set _fixedWeapons = !_isArmedJob ? null : _job === 'people_hunter' ? setup.peopleHunter.fixedWeapons() : (setup.automatization.fixed_weapon_jobs[_job] ?? null)>>
         <<if _isArmedJob>>
             <<set _effectiveJobTools = (setup.automatization.job_tools[_job] ?? []).filter(function(it) { return !_managedWeapons.includes(it); })>>
             <<if _fixedWeapons !== null>> /* fixed loadout: streets/forest/scavenging/hunter */
@@ -62,6 +63,10 @@
                 <<if _customW.crossbow>>
                     <<set _effectiveJobTools.push('crossbow')>>
                     <<set _effectiveJobTools.push('arrow')>>
+                <</if>>
+                /* a bandit hunter can't patrol unarmed: a knife when no weapon is picked */
+                <<if _job === 'people_hunter' && !_customW.knife && !_customW.sword && !_customW.crossbow>>
+                    <<set _effectiveJobTools.push('knife')>>
                 <</if>>
             <<else>> /* best (2): keep whatever weapons they already carry */
                 <<for _wi range _managedWeapons>>

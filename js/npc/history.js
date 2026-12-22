@@ -26,7 +26,7 @@ Object.assign(setup.npc ??= {}, {
 			case 'divorced':         return day + 'Divorced ' + (withName || 'someone');
 			case 'first_sex_mc':     return day + 'First intimate moment with ' + (withName || 'you');
 			case 'captured':         return day + 'Captured'
-				+ (entry.reason === 'bounty' ? ' for a bounty' : entry.reason === 'intruder' ? ' sneaking into the settlement' : entry.reason === 'hunted' ? ' by your people hunter' : '')
+				+ (entry.reason === 'bounty' ? ' for a bounty' : entry.reason === 'intruder' ? ' sneaking into the settlement' : entry.reason === 'hunted' ? ' by your people hunter' : entry.reason === 'bandit' ? ' as a bandit by your bandit hunter' : '')
 				+ (byName ? ', brought in by ' + byName : '')
 				+ (entry.place ? ' at ' + entry.place : '');
 			case 'rescued':          return day + 'Rescued' + (entry.place ? ' from ' + entry.place : '');

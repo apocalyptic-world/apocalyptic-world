@@ -1,0 +1,90 @@
+:: Mc fuck rough
+/* Spank / choke text in the MC's sex scene. _rough is the result of setup.roughSex.apply, set by Mc fuck (js/roughSex.js) */
+<<set _rHe = setup.pronounceWhat($tmpGirl, true), _rhe = setup.pronounceWhat($tmpGirl)>>
+<<set _rHis = setup.pronounceWhos($tmpGirl, true), _rhis = setup.pronounceWhos($tmpGirl), _rhim = setup.pronounceWho($tmpGirl)>>
+<<if _rough.action === 'spank'>>
+	<<if _rough.eager>>
+		You bend <<=_rhim>> over your knee and bring your palm down hard across <<=_rhis>> ass. <<=_rHe>> gasps, then arches back into your hand, asking for another without a word.
+	<<else>>
+		You bend <<=_rhim>> over your knee and bring your palm down hard across <<=_rhis>> ass. <<=_rHe>> yelps and squirms, bracing for the next one.
+	<</if>>
+<<elseif _rough.stage === 'ok'>>
+	<<if _rough.eager>>
+		You slide your hand up to <<=_rhis>> throat and squeeze, just enough. <<=_rHis>> eyes go wide, then heavy, and <<=_rhe>> grinds against you with a strangled moan.
+	<<else>>
+		You wrap your hand around <<=_rhis>> throat and squeeze. <<=_rHe>> stiffens, eyes wide, fingers on your wrist, but <<=_rhis>> body betrays <<=_rhim>>.
+	<</if>>
+<<elseif _rough.stage === 'scared'>>
+	You squeeze <<=_rhis>> throat again. This time <<=_rhis>> fingers flutter against your wrist, and you ease off.
+	<br /><br />
+	<<sayNpc $tmpGirl>>
+		<<=setup.roughSex.line($tmpGirl, 'scared')>>
+	<</sayNpc>>
+<<else>>
+	<<=_rHe>> asked you to stop, but you close your hand around <<=_rhis>> throat again. <<=_rHis>> hand grasps at your wrist on reflex, not pulling, just holding on, while <<=_rhis>> eyes search yours, waiting for you to let go.
+	<br /><br />
+	<<sayNpc $tmpGirl>>
+		<<=setup.roughSex.line($tmpGirl, 'protest')>>
+	<</sayNpc>>
+	<<if _rough.stage === 'blackout'>>
+		<<=_rHis>> hand slips from your wrist. <<=_rHis>> eyes roll back and <<=_rhe>> goes limp beneath you. You let go at once, and after a few terrifying seconds <<=_rhe>> drags in a ragged breath, but <<=_rhe>> doesn't wake.
+		<br /><br />
+		<<if setup.roughSex.householdIndex($tmpGirl)>>
+			<<if $game.location.hospital ?? false>>
+				You carry <<=_rhim>> to the hospital, where <<=_rhe>>'ll have to stay until <<=_rhe>> recovers.
+			<<else>>
+				You carry <<=_rhim>> to bed. Without a hospital, <<=_rhe>>'ll have to recover on <<=_rhis>> own.
+			<</if>>
+			<strong>(Sick: <<=_rough.sickDays>> days<<if _rough.relationship>>, Relationship - <<=Math.abs(_rough.relationship)>><</if>>)</strong>
+		<<else>>
+			<<=_rHe>> comes round a minute later, coughing and shaking, and wants nothing more to do with you tonight.
+			<<if _rough.relationship>><strong>(Relationship - <<=Math.abs(_rough.relationship)>>)</strong><</if>>
+		<</if>>
+	<<elseif _rough.stage === 'dead'>>
+		<<=_rHis>> hand slips from your wrist and <<=_rhe>> goes limp beneath you. You let go, but <<=_rhe>> doesn't take another breath.
+		<br /><br />
+		<strong><<=$tmpGirl.name>> died</strong>
+	<</if>>
+<</if>>
+<<if !['blackout', 'dead'].includes(_rough.stage)>>
+	<<set _rParts = []>>
+	<<if _rough.horny>><<run _rParts.push('Horny + ' + _rough.horny)>><</if>>
+	<<if _rough.sub>><<run _rParts.push('Submission + ' + _rough.sub)>><</if>>
+	<<if _rough.happy>><<run _rParts.push('Happy - ' + Math.abs(_rough.happy))>><</if>>
+	<<if _rough.relationship>><<run _rParts.push('Relationship - ' + Math.abs(_rough.relationship))>><</if>>
+	<<if _rParts.length>>
+		<strong>(<<=_rParts.join(', ')>>)</strong>
+	<</if>>
+<</if>>
+
+
+:: Mc fuck rough end
+/* Ends the MC's sex scene after a choke blackout or death (Mc fuck, js/roughSex.js). The death is settled here, as in Girl - pregnancy potion. */
+<<set _rAt = setup.roughSex.householdIndex($tmpGirl)>>
+<<if _rough.stage === 'dead' && _rAt>>
+	<<assignedTo $tmpGirl 'none'>>
+	<<if _rAt.list === 'slaves'>>
+		<<slaveLeft _rAt.index 'killed_by_mc'>>
+	<<else>>
+		<<guestLeft _rAt.index 'killed_by_mc'>>
+	<</if>>
+<</if>>
+<<link 'Continue'>>
+	<<unset $sexAction, $sexForced, $sexLegLock, $sexSubGain, $sexRate>>
+	<<run setup.lactation.sceneEnd()>>
+	<<if $oldTmpGirlLocation>>
+		<<set $tmpGirl.location = $oldTmpGirlLocation>>
+		<<unset $oldTmpGirlLocation>>
+	<</if>>
+	/* she's laid up: keep what happened to her (the scene's End link does this on the way back to her view) */
+	<<if _rough.stage !== 'dead'>>
+		<<set _rAt = setup.roughSex.householdIndex($tmpGirl)>>
+		<<if _rAt>>
+			<<set State.variables[_rAt.list][_rAt.index] = $tmpGirl>>
+		<<elseif typeof $charId !== 'undefined'>>
+			<<set $characters[$charId] = $tmpGirl>>
+		<</if>>
+	<</if>>
+	<<unset $guestId, $slaveId, $charId>>
+	<<goto `$tmpGirlBack || 'Wood cabin'`>>
+<</link>>

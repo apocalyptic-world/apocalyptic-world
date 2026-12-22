@@ -73,6 +73,10 @@
 		<<unset $game.pendingUltimatumRaid>>
 		<<set $locationEvents.cabin = true>>
 		<<goto 'Event - Settlement raid'>>
+	<<elseif setup.peopleHunter.pendingRescue() && $game.cabinName>>
+		/* the bandit hunter's rescued captive, when another morning event came first (setup.peopleHunter) */
+		<<set $locationEvents.cabin = true>>
+		<<goto 'People hunter - rescued captive'>>
 	<<elseif $game.tributeGift && $game.cabinName>>
 		<<set $locationEvents.cabin = true>>
 		<<goto 'Event - Tribute gift'>>

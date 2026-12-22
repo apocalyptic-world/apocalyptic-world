@@ -189,7 +189,7 @@
         minAction: 90,
         horny: 2,
         maxCorruption: 100,
-        show: $tmpGirl.location != 'gloryhole' && !$tmpGirl.chastityBelt,
+        show: $tmpGirl.location != 'gloryhole' && !$tmpGirl.chastityBelt && ($tmpGirl.anal ?? 0) >= 40,
         positive: (($tmpGirl.traits ?? []).includes('analslut') && $tmpGirl.anal >= 90),
         orConditionTrue: ($tmpGirl.traits ?? []).includes('analslut') && $tmpGirl.anal >= 90,
         maxMcHorny: 60,
@@ -234,6 +234,8 @@
         hornyGive: $tmpGirl.traits.includes('cumslut') || $tmpGirl.traits.includes('breeder') ? 30 : 10
     }
 }>>
+/* Spank and choke (js/roughSex.js) */
+<<run Object.assign(_sexActions, setup.roughSex.sexActions($tmpGirl))>>
 
 /* Pre-compute once here so both top and bottom button renders see the same value */
 <<if ($sexForced ?? false) || ($tmpGirl.traits ?? []).includes('nymphomaniac')>>

@@ -44,15 +44,23 @@
     <<if !_canFuck && ['bj','handjob'].includes($sexAction)>>
         <<include 'MC fuck flaccid'>>
     <</if>>
+    /* Spank / choke (js/roughSex.js): applied here, text in 'Mc fuck rough'. A blackout or death ends the scene. */
+    <<set _rough = setup.roughSex.isRough($sexAction) ? setup.roughSex.apply($tmpGirl, $sexAction, !!setup.roughSex.householdIndex($tmpGirl)) : null>>
+    <<set _roughOver = ['blackout', 'dead'].includes(_rough?.stage)>>
     <<if _showSex>>
-        <<if settings.buttons_on_top>>
+        <<if settings.buttons_on_top && !_roughOver>>
             <<include 'Mc fuck buttons'>>
         <</if>>
         /* Lead-in after a leg-lock choice (cum in / pry free); consumes $sexLegLock */
         <<if $sexLegLock>>
             <<include 'Mc fuck leg lock'>>
         <</if>>
-	    <<actionImage $tmpGirl $sexAction>>
+        <<if _rough>>
+            /* the punishment images, drawn from the basement */
+            <<actionImage `setup.roughSex.pictured($tmpGirl)` `_rough.stage === 'dead' ? 'punish_dead' : setup.roughSex.ACTIONS[$sexAction].image` 'no-text'>>
+        <<else>>
+	        <<actionImage $tmpGirl $sexAction>>
+        <</if>>
         <br />
         <<if (_sexActions[$sexAction] ?? false) && _sexActions[$sexAction].positive>>
             <<set _npcHornyGained = setup.sex.calcNpcHornyIncrease($tmpGirl, (_sexActions[$sexAction].hornyGive ?? 20), $sexAction)>>
@@ -74,7 +82,9 @@
         <<showmeter '$npcHornyBar' '_npcHorny / 100'>>
         <<updatemeter '$npcHornyBar' `_npcHorny / 100`>>
         <br />
-        <<if $sexForced && !$tmpGirl.traits.includes('masochist')>>
+        /* past the second choke she isn't welcoming anything (Mc fuck rough has her say) */
+        <<if ['protest', 'blackout', 'dead'].includes(_rough?.stage)>>
+        <<elseif $sexForced && !$tmpGirl.traits.includes('masochist')>>
             <<set $tmpGirl.sub = Math.min($tmpGirl.sub + 2, 100)>>
             <<if !($tmpGirl.basementVoluntary ?? false)>>
                 <<set
@@ -107,7 +117,7 @@
         <</if>>
     <</if>>
 
-    <<if (_sexActions[$sexAction] ?? false) && $tmpGirl.corruption < _sexActions[$sexAction].maxCorruption>>
+    <<if (_sexActions[$sexAction] ?? false) && $tmpGirl.corruption < _sexActions[$sexAction].maxCorruption && !_roughOver>>
         <<set $tmpGirl.corruption = Math.min($tmpGirl.corruption + 1, 100)>>
 		<<=setup.pronounceWhat($tmpGirl, true)>> is getting more corrupted.<strong> (Corruption + 1)</strong>
         <br />
@@ -116,6 +126,11 @@
     <<if (_sexActions[$sexAction] ?? false) && _sexActions[$sexAction].positive && _npcHornyIncreased>>
 		<<=setup.pronounceWhos($tmpGirl, true)>> body <<= _turnOffAct ? 'still responds a little' : 'reacts positively to you'>>. <strong>(Horny + <<=_npcHornyGained>><<if _nippleMilk && _nippleMilkHorny>> (+<<=_nippleMilkHorny>>)<</if>>)</strong>
 		<br />
+    <</if>>
+    /* Spank / choke: her reaction in place of the line above */
+    <<if _rough && _showSex>>
+        <<include 'Mc fuck rough'>>
+        <br />
     <</if>>
     /* her favourite / disliked acts (js/turnOns.js) */
     <<if _showSex>>
@@ -139,13 +154,15 @@
         <<run setup.turnOns.onClimax()>>
 	<</if>>	
 
-	<<if (SugarCube?.settings?.sexReactions ?? true) && !$sexForced &&  ($tmpGirl.relationship >= 40 || $tmpGirl.location === 'nightclub') && setup.percentageChance(30) && _showSex>>
+	/* after a choke she has her own say (Mc fuck rough); a spank or first choke gets a reaction more often */
+	<<set _roughSaid = (_rough?.stage ?? 'ok') !== 'ok'>>
+	<<if (SugarCube?.settings?.sexReactions ?? true) && !$sexForced &&  ($tmpGirl.relationship >= 40 || $tmpGirl.location === 'nightclub') && setup.percentageChance(_rough ? 40 : 30) && _showSex && !_roughSaid>>
 	    <br />
 	    <<include 'Reactions'>>
 	    <<set _reactionShown = true>>
 
 	    <br />
-	<<elseif (SugarCube?.settings?.sexReactions ?? true) && $sexForced && setup.percentageChance(25) && _showSex>>
+	<<elseif (SugarCube?.settings?.sexReactions ?? true) && $sexForced && setup.percentageChance(25) && _showSex && !_roughSaid>>
 	    <br />
 	    <<include 'badReactions'>>
 	    <<set _reactionShown = true>>
@@ -153,7 +170,7 @@
 	    <br />
 	<</if>>
 	/* Her husband watching, when he's where the scene is (js/cuckReactions.js) */
-	<<if (SugarCube?.settings?.sexReactions ?? true) && !$sexForced && _showSex>>
+	<<if (SugarCube?.settings?.sexReactions ?? true) && !$sexForced && _showSex && !_roughOver>>
 	    <<set _cuckHusband = setup.cuckReactions.watcher($tmpGirl)>>
 	    <<if _cuckHusband && setup.percentageChance(setup.cuckReactions.CHANCE)>>
 	        /* right under a Reactions bubble its trailing break is enough */
@@ -204,5 +221,9 @@
 	<<set $player.sexp++>>
 <</if>>
 <br />
-<<include 'Mc fuck buttons'>>
+<<if _roughOver>>
+    <<include 'Mc fuck rough end'>>
+<<else>>
+    <<include 'Mc fuck buttons'>>
+<</if>>
 </div>

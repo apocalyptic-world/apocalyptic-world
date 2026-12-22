@@ -131,10 +131,10 @@ setup.fight = {
  */
 setup.fight.archetypes = {
     LIST: {
-        brute:  { name: 'Brute',  minGroup: 1, tip: 'Hits very hard with bare fists, but needs a turn to wind up every swing. Shrugs off part of each hit.' },
-        archer: { name: 'Archer', minGroup: 1, tip: 'Carries a crossbow and shoots first, before you can close in. In the dark they cannot aim that first shot.' },
-        medic:  { name: 'Medic',  minGroup: 2, tip: 'Bandages hurt friends instead of attacking while the bandages last. Take them down first.' },
-        leader: { name: 'Leader', minGroup: 3, tip: 'The others hit harder while the leader stands, and most of them run when the leader falls.' }
+        brute:  { name: 'Brute',  minGroup: 1, skill: 'fighter',   tip: 'Hits very hard with bare fists, but needs a turn to wind up every swing. Shrugs off part of each hit.' },
+        archer: { name: 'Archer', minGroup: 1, skill: 'woodcraft', tip: 'Carries a crossbow and shoots first, before you can close in. In the dark they cannot aim that first shot.' },
+        medic:  { name: 'Medic',  minGroup: 2, skill: 'doctor',    tip: 'Bandages hurt friends instead of attacking while the bandages last. Take them down first.' },
+        leader: { name: 'Leader', minGroup: 3, skill: 'teacher',   tip: 'The others hit harder while the leader stands, and most of them run when the leader falls.' }
     },
     BRUTE_STRENGTH: 20,
     BRUTE_ENDURANCE: 30,
@@ -180,6 +180,19 @@ setup.fight.archetypes = {
         } else if (type === 'leader') {
             npc.strength = Math.min((npc.strength ?? 0) + this.LEADER_STRENGTH, 300);
         }
+    },
+
+    /**
+     * A captured enemy joins the household (<<fightEnd>>): the archetype's skill comes with them, on top of what they rolled.
+     * Given on capture, not in apply(), so a Brute's 'fighter' (+50% strength in combat) doesn't change the fight itself.
+     */
+    captured: function(npc) {
+        const skill = this.LIST[npc?.archetype]?.skill;
+        if (!skill) return;
+        npc.skills ??= [];
+        if (!npc.skills.includes(skill)) npc.skills.push(skill);
+        /* a fighter is never a pacifist (js/traits.js) */
+        if (skill === 'fighter' && npc.traits?.includes('pacifist')) npc.traits = npc.traits.filter(t => t !== 'pacifist');
     },
 
     /** Give archetypes to the rolled enemies of a fight that is starting; each type at most once per group. */

@@ -1,0 +1,373 @@
+:: Combat training - proposal [Place]
+/* Fires once from Fire place when setup.combatTraining.proposalDue(): a guest asks the MC to run combat classes. Dev Tool can force the speaker with $tmpEvent.ctSpeaker (an NPC id). */
+<h1 class="ptitle">FIRE PLACE</h1>
+<br /><br />
+<<set $locationEvents.fireplace = true>>
+<<set _ct = setup.combatTraining>>
+<<set _ctS = ($tmpEvent?.ctSpeaker !== undefined ? setup.getNpcById($tmpEvent.ctSpeaker) : null) ?? _ct.pickSpeaker()>>
+<<unset $tmpEvent>>
+<<if !_ctS>>
+	<<goto 'Fire place'>>
+<<else>>
+<<set $player.quests.combatTraining = true>>
+<<set _ctYes ='"Let\'s do it. Pick out who\'s ready."'>>
+<<set _ctHurt = '"Fine. But it\'s going to hurt."'>>
+<<set _name = setup.displayName(_ctS)>>
+<<set _she = setup.pronounceWhat(_ctS)>>
+<<set _her = setup.pronounceWhos(_ctS)>>
+<<set _mcName = setup.npc.mcName(_ctS)>>
+<<set _ctIsGuard = _ct.isGuard(_ctS)>>
+<<set _ctOtherGuards = ($guests ?? []).filter(function (g) { return g.assignedTo === 'guard' && g.id !== _ctS.id; }).length>>
+<<set _ctStudents = _ct.studentsOffered()>>
+<<set _ctCageFighter = typeof $player.fighter_rank !== 'undefined'>>
+The training ground by the fire pit is empty at this time of day, the dirt still scuffed from the last group workout. <<=_name>> is sitting on one of the log benches, turning a stick over in <<=_her>> hands, and gets to <<=_her>> feet as soon as <<=_she>> sees you.
+<br /><br />
+<center><!-- image prompt: Daytime in a fenced post-apocalyptic survivor settlement. An open-air fire pit ringed with rough log benches beside a cleared patch of packed dirt used as a training ground, a few dumbbells and a battered punching bag hanging from a wooden frame at the edge. A fit young woman in practical survivor clothes (grey tank top, worn cargo trousers, laced boots, hair tied back, a few bruises on her forearms) stands up from a log bench holding a short wooden practice stick, turning toward the viewer with a serious, determined look. Over-the-shoulder view from behind a muscular man with dark curly hair and stubble, wearing a brown t-shirt and dark trousers. Warm natural light, dusty air, scrap-metal walls and a watchtower in the background. --></center>
+<br />
+<<sayNpc _ctS>>
+	<<=ucfirst(_mcName)>>, have you got a minute? Something's been on my mind for a while.
+<</sayNpc>>
+<br />
+<<you>>
+	Go on.
+<</you>>
+<br />
+<<=ucfirst(_she)>> looks past the fire toward the gate and the wall beyond it.
+<br /><br />
+<<sayNpc _ctS>>
+	This place has grown. More people, more walls, more worth taking. And that's drawn attention. Raiders sniffing around the gate, settlements testing us, things out in the dark that never used to come this close.
+<</sayNpc>>
+<br />
+<<you>>
+	We've held so far.
+<</you>>
+<br />
+<<sayNpc _ctS>>
+	<<if _ctIsGuard>>
+		We have. You have, and those of us on the gate have pulled our weight too. I'm proud of that.
+	<<elseif _ctOtherGuards>>
+		We have. You and the guards have kept us safe, and nobody here forgets it.
+	<<else>>
+		We have, because of you. Nobody here forgets it.
+	<</if>>
+	And the workouts help, the group and one-on-one sessions. Look at us now compared to when we first got here.
+<</sayNpc>>
+<br />
+<<=ucfirst(_she)>> rolls <<=_her>> shoulder and taps the stick against <<=_her>> palm.
+<br /><br />
+<<you>>
+	But?
+<</you>>
+<br />
+<<sayNpc _ctS>>
+	But there are things you can't teach the whole household at once around a fire. How to take a hit and keep your feet. How to get inside someone's reach. How to put someone down and keep them there. That takes hands-on work, somebody watching what you do and fixing it. No set of dumbbells is going to teach me that.
+<</sayNpc>>
+<br />
+<<=ucfirst(_she)>> points the stick at the empty training ground.
+<br /><br />
+<<sayNpc _ctS>>
+	We barely use this space during the day. It'd be perfect for a smaller class. Just a few of us at a time, the ones who already have the basics down. The kind of thing they teach the fighters in the cage down in the Underground City.
+	<<if _ctCageFighter>>
+		You've fought in there, <<=_mcName>>. You know exactly what I mean.
+	<<else>>
+		I've heard how they fight in there, <<=_mcName>>. You fight like that.
+	<</if>>
+<</sayNpc>>
+<br />
+<<you>>
+	And you want me to run it.
+<</you>>
+<br />
+<<sayNpc _ctS>>
+	Who else? It wouldn't need the whole household, so it doesn't have to wait for the evening. One class in the morning, another in the afternoon, if you've got the stamina for it.
+<</sayNpc>>
+<br />
+<<if _ctStudents>>
+	<<=ucfirst(_she)>> hesitates, then glances over toward the school.
+	<br /><br />
+	<<sayNpc _ctS>>
+		And the kids. After school, you could take a few of them. Not to turn them into fighters, just so they can look after themselves. When they're old enough to move into the guest house, they'll be the ones protecting this place.
+	<</sayNpc>>
+	<br />
+<</if>>
+<div id="ct_choices">
+	<<link _ctYes>>
+		<<replace '#ct_choices'>>
+			<<=ucfirst(_she)>> grins and tosses you the stick. You catch it without thinking, and <<=_she>> nods like you just proved <<=_her>> point.
+			<br /><br />
+			<center><!-- image prompt: Daytime on a packed-dirt training ground beside an open-air fire pit with log benches in a fenced post-apocalyptic survivor settlement. A muscular man with dark curly hair and stubble, wearing a brown t-shirt and dark trousers, catches a short wooden practice stick one-handed. Facing him, a fit young woman in survivor clothes (grey tank top, worn cargo trousers, laced boots, hair tied back) grins, arms loose, settling into a fighting stance. Dust in the air, warm natural light, scrap-metal walls and a watchtower behind them. --></center>
+			<br />
+			<<sayNpc _ctS>>
+				I'll spread the word. And <<=_mcName>>? Don't go easy on us.
+			<</sayNpc>>
+			<br />
+			<<notify 6s>>Combat training sessions are available at the fireplace!<</notify>>
+			<<link 'Continue'>><<goto 'Fire place'>><</link>>
+		<</replace>>
+	<</link>>
+	<<link _ctHurt>>
+		<<replace '#ct_choices'>>
+			<<=ucfirst(_she)>> laughs, short and sharp, and drops into a fighting stance right there in the dirt.
+			<br /><br />
+			<center><!-- image prompt: Daytime on a packed-dirt training ground beside an open-air fire pit with log benches in a fenced post-apocalyptic survivor settlement. A fit young woman in survivor clothes (grey tank top, worn cargo trousers, laced boots, hair tied back, bruised forearms) laughs while dropping into a low fighting stance, fists raised, a short wooden practice stick lying at her feet. Over-the-shoulder view from behind a muscular man with dark curly hair and stubble, wearing a brown t-shirt and dark trousers. Dust in the air, warm natural light, scrap-metal walls and a watchtower behind her. --></center>
+			<br />
+			<<sayNpc _ctS>>
+				That's the point, <<=_mcName>>. Better it hurts here than out there.
+			<</sayNpc>>
+			<br />
+			<<notify 6s>>Combat training sessions are available at the fireplace!<</notify>>
+			<<link 'Continue'>><<goto 'Fire place'>><</link>>
+		<</replace>>
+	<</link>>
+</div>
+<</if>>
+
+
+:: Combat training - setup [Place]
+/* Picking a class: guests (adults, plus slaves in the party) or school students. $ctMode 'guests' | 'students', $ctPick { id: true } */
+<h1 class="ptitle">FIRE PLACE</h1>
+<br /><br />
+<<set _ct = setup.combatTraining>>
+<<set $ctMode ??= 'guests'>>
+<<set $ctPick ??= {}>>
+<<set _ctMax = _ct.maxGroup()>>
+<center>
+	<<image 'places/outside/workout_group.jpg' 'sfw'>>
+</center>
+<br />
+/* outside the after-school window there's only the guest class: no mode switch */
+<<if _ct.studentsOffered() && !_ct.studentHours() && $ctMode === 'students'>>
+	<<set $ctMode = 'guests', $ctPick = {}>>
+<</if>>
+<<if _ct.studentsOffered() && _ct.studentHours()>>
+	<div class="ct-modes">
+		<<if $ctMode === 'guests'>>
+			<div class="link-internal" style="background: #ccc">Train guests</div>
+		<<else>>
+			<<link 'Train guests'>><<set $ctMode = 'guests', $ctPick = {}>><<goto 'Combat training - setup'>><</link>>
+		<</if>>
+		<<if $ctMode === 'students'>>
+			<div class="link-internal" style="background: #ccc">Train students</div>
+		<<else>>
+			<<link 'Train students'>><<set $ctMode = 'students', $ctPick = {}>><<goto 'Combat training - setup'>><</link>>
+		<</if>>
+	</div>
+	<br />
+<</if>>
+<<set _ctCant = _ct.cantStart($ctMode)>>
+<<if _ctCant>>
+	<span class="ct-no"><<=_ctCant>></span>
+	<br /><br />
+<<else>>
+	<<if $ctMode === 'students'>>
+		Pick <<=_ct.MIN_GROUP>> to <<=_ctMax>> students. They gain strength and endurance up to <<=_ct.STUDENT_CAP>>, and fight training toward the Fighter skill. One class for the students a day.
+	<<else>>
+		Pick <<=_ct.MIN_GROUP>> to <<=_ctMax>> guests. They need strength <<=_ct.MIN_STRENGTH>> and endurance <<=_ct.MIN_ENDURANCE>> to keep up. Everyone gains strength and endurance up to <<=_ct.ADULT_CAP>>, and fight training toward the Fighter skill.
+		<<set _ctFree = _ct.available('guests')>>
+		<<set _ctHasGuards = _ctFree.some(function (n) { return _ct.isGuard(n); })>>
+		<<set _ctHasCompanions = _ctFree.some(function (n) { return _ct.isCompanion(n); })>>
+		<<if _ctHasGuards || _ctHasCompanions>>
+			<div class="ct-groups">
+				<<if _ctHasGuards>><a class="link-internal ct-group" data-group="guard">Select guards</a><</if>>
+				<<if _ctHasCompanions>><a class="link-internal ct-group" data-group="companion">Select companions</a><</if>>
+			</div>
+		<</if>>
+	<</if>>
+	<br /><br />
+	<table class="npc-list ct-pick">
+	<<for _ctRow range _ct.roster($ctMode)>>
+		<<set _ctN = _ctRow.npc>>
+		<<set _ctId = _ctN.id>>
+		<<set _ctBlock = _ctRow.blocker>>
+		<<set _ctClass = 'item ct-row' + (_ctBlock ? ' ct-blocked' : '') + (_ct.isGuard(_ctN) ? ' ct-guard' : '') + (_ct.isCompanion(_ctN) ? ' ct-companion' : '')>>
+		<<capture _ctN _ctId _ctBlock _ctClass>>
+			<tr @class="_ctClass">
+				<td class="ct-cb-cell">
+					<<if !_ctBlock>>
+						<<checkbox `"$ctPick[_ctId]"` false true autocheck>>
+					<</if>>
+				</td>
+				<td>
+					<<=setup.displayName(_ctN)>> <<=setup.npcListInfo(_ctN)>>
+					<div class="ct-sub">
+						<<if _ctBlock>>
+							<span class="ct-no"><<=_ctBlock>></span>
+						<<else>>
+							Strength <<=_ctN.strength ?? 0>>, endurance <<=_ctN.endurance ?? 0>>, fight training <<=_ctN.fightCage?.fightTraining ?? 0>><<if _ct.isGuard(_ctN)>>, guard<</if>><<if _ct.isCompanion(_ctN)>>, companion<</if>><<if (_ctN.skills ?? []).includes('fighter')>>, fighter<</if>><<if _ct.isPacifist(_ctN)>>, pacifist<</if>><<for _ctTr range _ct.CLASS_TRAITS>><<if _ct.has(_ctN, _ctTr)>>, <<=_ctTr>><</if>><</for>>
+						<</if>>
+					</div>
+				</td>
+			</tr>
+		<</capture>>
+	<</for>>
+	</table>
+	<br />
+	<div id="ct-summary"></div>
+	<div id="ct-error" class="ct-no"></div>
+	<br />
+	<<link 'Start the class'>>
+		<<set _ctIds = Object.keys($ctPick).filter(function (k) { return $ctPick[k]; })>>
+		<<set _ctErr = setup.combatTraining.checkGroup(_ctIds, $ctMode)>>
+		<<if _ctErr>>
+			<<replace '#ct-error'>><<=_ctErr>><</replace>>
+		<<else>>
+			<<set $ctRun = { mode: $ctMode, ids: _ctIds }>>
+			<<unset $ctPick, $ctMode>>
+			<<goto 'Combat training - session'>>
+		<</if>>
+	<</link>>
+	<<linkdesc>>
+		1 hour, -<<=_ct.ENERGY>> energy
+	<</linkdesc>>
+	<<done>>
+		<<script>>
+			var max = setup.combatTraining.maxGroup();
+			function boxes() { return $('.ct-pick input[type=checkbox]'); }
+			function update() {
+				var n = boxes().filter(':checked').length;
+				boxes().not(':checked').prop('disabled', n >= max);
+				$('#ct-summary').text(n ? n + ' of up to ' + max + ' picked. Injury risk: ' + Math.round(setup.combatTraining.injuryChance(n)) + '%, with added risk for each careless trainee.' : 'Nobody picked yet.');
+			}
+			$('.ct-row').on('click', function (e) {
+				if ($(e.target).is('input')) return;
+				var cb = $(this).find('input[type=checkbox]:enabled').first();
+				if (cb.length) cb.trigger('click');
+			});
+			$('.ct-group').on('click', function () {
+				$('.ct-pick tr.ct-' + $(this).data('group') + ' input[type=checkbox]:enabled:not(:checked)').each(function () {
+					if (boxes().filter(':checked').length < max) $(this).trigger('click');
+				});
+			});
+			boxes().on('change', update);
+			update();
+		<</script>>
+	<</done>>
+<</if>>
+<<link 'Back'>>
+	<<unset $ctPick, $ctMode>>
+	<<goto 'Fire place'>>
+<</link>>
+
+
+:: Combat training - session [Place]
+/* Runs the class picked in Combat training - setup ($ctRun { mode, ids }) and shows everyone's gains */
+<h1 class="ptitle">FIRE PLACE</h1>
+<br /><br />
+<<set _ct = setup.combatTraining>>
+<<set _ctRun = $ctRun>>
+<<unset $ctRun>>
+<<set _ctRes = _ctRun ? _ct.run(_ctRun.ids, _ctRun.mode) : null>>
+<<if !_ctRes>>
+	By the time you were ready, the class had fallen apart. Not enough of them could make it.
+	<br /><br />
+<<else>>
+	<<energy `-_ct.ENERGY`>>
+	<<addhours 1>>
+	<<set _ctKids = _ctRun.mode === 'students'>>
+	<<if _ctKids>>
+		<center><!-- image prompt: Late afternoon on a packed-dirt training ground beside an open-air fire pit with log benches in a fenced post-apocalyptic survivor settlement. Close view of the training gear only, no people: short wooden practice sticks leaning against a log bench, a pile of rolled cloth hand wraps, a scuffed rope circle laid out on the dirt, a water bucket with a tin cup. Long golden shadows, dust in the air, scrap-metal walls in the background. --></center>
+		<br />
+		<<=either(
+			'You mark out a circle in the dirt with a length of rope and line the students up along it. Today is about stance: feet apart, knees soft, hands up. You walk the line, pushing on shoulders to show them how a good stance holds and a bad one topples.',
+			'You start them on falling. Again and again they drop to the dirt and roll back up, until nobody hesitates anymore. Then you pair them off and show them how to break a wrist grab.',
+			'You keep it simple: how to see a punch coming, how to step off the line, how to get away and shout for help. By the end of the hour they are slipping your slow swings more often than not.'
+		)>>
+	<<else>>
+		<center><!-- image prompt: Daytime on a packed-dirt training ground beside an open-air fire pit with log benches in a fenced post-apocalyptic survivor settlement. A muscular man with dark curly hair and stubble, wearing a brown t-shirt and dark trousers, demonstrates a grappling hold on a fit young woman in survivor clothes (grey tank top, worn cargo trousers, laced boots, hair tied back) while two other women in similar worn survivor gear watch closely in fighting stances, short wooden practice sticks in hand. Dust kicked up, sweat, warm natural light, scrap-metal walls and a watchtower in the background. --></center>
+		<br />
+		<<=either(
+			'You pair them off on the training ground and work through the basics of a real fight: guard up, chin down, never stand square to a blade. Then you go round each pair, correcting feet and elbows until the moves start to stick.',
+			'Today is grappling. You show them how to break a hold, how to turn a shove into a throw, how to get back up before the other one does. Every few minutes someone hits the dirt, gets a hand up, and goes again.',
+			'You hand out the practice sticks and drill them on knife defense until their forearms are red. When they start to tire you make them keep going. Out there, nobody waits for you to catch your breath.'
+		)>>
+	<</if>>
+	<br /><br />
+	<<for _ctG range _ctRes.people>>
+		<<set _ctParts = []>>
+		<<if _ctG.strength>><<run _ctParts.push('strength +' + _ctG.strength)>><</if>>
+		<<if _ctG.endurance>><<run _ctParts.push('endurance +' + _ctG.endurance)>><</if>>
+		<<if _ctG.training>><<run _ctParts.push('fight training +' + _ctG.training)>><</if>>
+		<span @class="'gender-' + setup.genderClass(_ctG.npc)" style="font-weight:bold"><<=setup.displayName(_ctG.npc)>></span>: <<=_ctParts.length ? _ctParts.join(', ') : 'nothing new to learn today'>>
+		<<if _ctG.timid>> <span class="ct-sub">(too nervous to really commit)</span><</if>>
+		<<if _ctG.fragile>> <span class="ct-sub">(too fragile to follow through)</span><</if>>
+		<br />
+		<<if _ctG.fighter>>
+			<strong><<=setup.displayName(_ctG.npc)>> gained the Fighter skill!</strong>
+			<br />
+		<</if>>
+	<</for>>
+	<<set _ctMcParts = []>>
+	<<if _ctRes.mc.strength>><<run _ctMcParts.push('strength +1')>><</if>>
+	<<if _ctRes.mc.endurance>><<run _ctMcParts.push('endurance +1')>><</if>>
+	<strong>You</strong>: <<=_ctMcParts.length ? _ctMcParts.join(', ') : 'a good sweat, nothing more'>>
+	<br /><br />
+	<<for _ctD range _ctRes.dodged>>
+		<<=setup.displayName(_ctD)>> sees a bad fall coming and twists out of it just in time, unscathed.
+		<br /><br />
+	<</for>>
+	<<for _ctI range _ctRes.injuries>>
+		<<set _ctIName = setup.displayName(_ctI.npc)>>
+		<span class="warning">
+		<<if _ctI.by>>
+			<<=setup.displayName(_ctI.by)>> goes down hard and takes <<=_ctIName>> along for the ride.
+		<<else>>
+			<<=either(
+				_ctIName + ' mistimes a throw and lands badly.',
+				_ctIName + ' catches a practice stick across the wrist.',
+				_ctIName + ' twists an ankle stepping out of a hold.',
+				_ctIName + ' takes an elbow to the ribs that knocks the wind right out.'
+			)>>
+		<</if>>
+		<<if _ctI.days>>
+			<<=ucfirst(setup.pronounceWhat(_ctI.npc))>> needs <<=_ctI.days>> <<=_ctI.days === 1 ? 'day' : 'days'>> to recover.
+		<<else>>
+			Nothing broken, but <<=setup.pronounceWhat(_ctI.npc)>> goes home in tears, and word travels fast.
+		<</if>>
+		</span>
+		<<if _ctI.upset.length>>
+			<<for _ctU range _ctI.upset>>
+				<br /><<=setup.displayName(_ctU.npc)>>: happiness <<=_ctU.happy>>, relationship <<=_ctU.relationship>>
+			<</for>>
+		<</if>>
+		<br /><br />
+	<</for>>
+	/* The closing beat goes to someone who wasn't hurt */
+	<<set _ctHurt = _ctRes.injuries.map(function (i) { return i.npc; })>>
+	<<set _ctFine = _ctRes.people.map(function (g) { return g.npc; }).filter(function (n) { return !_ctHurt.includes(n); })>>
+	<<if _ctKids>>
+		<<if _ctFine.length>>
+			<<set _ctKid = _ctFine.random()>>
+			<<=either(
+				setup.displayName(_ctKid) + ' is still practicing the stance after everyone else has gone, and asks whether they can do it again tomorrow.',
+				'On the way back, ' + setup.displayName(_ctKid) + ' keeps showing the others the wrist grab break, a little too hard, until someone yelps.',
+				setup.displayName(_ctKid) + ' thanks you on the way out, red-faced and grinning, then runs to catch up with the others.'
+			)>>
+			<br /><br />
+		<</if>>
+	<<else>>
+		<<set _ctTalkers = _ctFine.filter(function (n) { return !(n.traits ?? []).includes('feral'); })>>
+		<<if _ctTalkers.length>>
+			<<set _ctT = _ctTalkers.random()>>
+			<<set _ctTMc = setup.npc.mcName(_ctT)>>
+			<<=setup.displayName(_ctT)>> wipes the dust off and catches <<=setup.pronounceWhos(_ctT)>> breath.
+			<br /><br />
+			<<sayNpc _ctT>>
+				<<=either(
+					"Same time tomorrow, " + _ctTMc + "? I think I finally get the footwork.",
+					"I'm going to feel that in the morning. Worth it.",
+					"You hit harder than you look, " + _ctTMc + ".",
+					"Next time I'm not falling for that feint.",
+					"That was the most useful hour I've had all week, " + _ctTMc + "."
+				)>>
+			<</sayNpc>>
+			<br />
+		<</if>>
+	<</if>>
+<</if>>
+<<if !setup.combatTraining.cantStartAny()>>
+	<<link 'Run another class'>>
+		<<set $ctMode = setup.combatTraining.cantStart('guests') ? 'students' : 'guests', $ctPick = {}>>
+		<<goto 'Combat training - setup'>>
+	<</link>>
+<</if>>
+[[Back|Fire place]]

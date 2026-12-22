@@ -454,6 +454,8 @@
 			<<goto 'Forest - toll ambush'>>
 		<<elseif $forestTollEvent !== null>>
 			<<goto 'Forest - toll demand'>>
+		<<elseif setup.peopleHunter.pendingRescue()>>
+			<<goto 'People hunter - rescued captive'>>
 		<<elseif (setup.getPersonsForLocation($guests, 'kitchen').length || setup.getPersonsForLocation($slaves, 'kitchen').length) && setup.percentageChance(20)>>
 			<<set _kitchenPersons = setup.getPersonsForLocation($guests, 'kitchen')>>
 			<<set _kitchenSlaves = setup.getPersonsForLocation($slaves, 'kitchen')>>

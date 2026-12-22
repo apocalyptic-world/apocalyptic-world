@@ -151,19 +151,23 @@ Where do you want to assign <<=setup.pronounceWho($tmpGirl)>>?
 	Assign as hunter [Need woodcraft skill and bow] (Provides you with food or wolf pelts)
 <</if>>
 
-<<if ($game.location.basement ?? false) && !_isFeral && !setup.assignedToCount('people_hunter') && !$tmpGirl.assignedTo>>
+/* Slave or bandit hunter, by the Policies page (setup.peopleHunter); a bandit hunter works without a basement */
+<<set _phBandit = setup.peopleHunter.isBandit()>>
+<<if (_phBandit || ($game.location.basement ?? false)) && !_isFeral && !setup.assignedToCount('people_hunter') && !$tmpGirl.assignedTo>>
+	<<set _phDesc = _phBandit ? 'Patrols the woods and roads, keeps your workers safer and catches bandits. Uses a rope per catch' : 'Now and then brings a woman back to the basement. Uses a rope per catch'>>
+	<<set _phLabel = 'Assign as people hunter (' + setup.peopleHunter.label().toLowerCase() + ')'>>
 	<div>
-		<<if setup.peopleHunter.meetsRequirements($tmpGirl) && (setup.npcInventoryHas($tmpGirl, 'knife') || setup.cabinInventory.has('knife'))>>
-			<<link 'Assign as people hunter'>>
-				<<if !setup.npcInventoryHas($tmpGirl, 'knife')>>
+		<<if setup.peopleHunter.meetsRequirements($tmpGirl) && (setup.peopleHunter.hasWeapon($tmpGirl) || setup.cabinInventory.has('knife'))>>
+			<<link _phLabel>>
+				<<if !setup.peopleHunter.hasWeapon($tmpGirl)>>
 					<<run setup.cabinInventory.to_npc($tmpGirl, 'knife', 1)>>
 				<</if>>
 				<<assignedTo $tmpGirl 'people_hunter'>>
 				<<dialogclose>>
 				<<goto `$tmpGirlViewBack`>>
-			<</link>> (Now and then brings a woman back to the basement. Uses a rope per catch)
+			<</link>> (<<=_phDesc>>)
 		<<else>>
-			Assign as people hunter [Needs 100 submission, 40 relationship, 40 strength and a knife] (Now and then brings a woman back to the basement)
+			<<=_phLabel>> [<<=setup.peopleHunter.requirementsText()>>] (<<=_phDesc>>)
 		<</if>>
 	</div>
 <</if>>

@@ -1367,9 +1367,13 @@ setup.settlements = {
 				           setup.settlements.isHostile(s) && s.relationship < -70 &&
 				           setup.settlements.getDefenseStrength(s) > 200 &&
 				           window.randomInteger(1, 100) <= 1) {
-					s.womanDemandActive = true;
-					s.womanDemandDay    = day;
-					womanDemands.push({ id: s.id, name: s.name });
+					if (setup.peopleHunter.intercepts('womanDemand', s)) {
+						s.womanDemandCooldown = day + 30; /* a bandit hunter on patrol stopped the messengers */
+					} else {
+						s.womanDemandActive = true;
+						s.womanDemandDay    = day;
+						womanDemands.push({ id: s.id, name: s.name });
+					}
 				}
 
 				// Blackmail
@@ -1389,9 +1393,13 @@ setup.settlements = {
 				if (canAnswer && !s.abductionAttempt && day >= (s.abductionCooldown || 0) &&
 				    setup.settlements.isHostile(s) && s.relationship < -60 &&
 				    window.randomInteger(1, 100) <= 1) {
-					s.abductionAttempt = true;
-					s.abductionDay     = day;
-					abductionCandidates.push({ id: s.id, name: s.name });
+					if (setup.peopleHunter.intercepts('abduction', s)) {
+						s.abductionCooldown = day + 21; /* a bandit hunter on patrol drove the raiders off */
+					} else {
+						s.abductionAttempt = true;
+						s.abductionDay     = day;
+						abductionCandidates.push({ id: s.id, name: s.name });
+					}
 				}
 
 				// Desperate deal: starving neutral-ish settlement offers a person for aid

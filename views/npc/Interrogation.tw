@@ -182,7 +182,13 @@
 		<<sayNpc $tmpGirl>>
 			I came from <<=_ir.settlement.name>>. They'll come looking for me, and they won't be friendly.
 		<</sayNpc>>
-		<span class="intel-lead"><strong><<=_ir.settlement.name>></strong> is now marked on your world map. They are hostile.</span>
+		<<if _ir.settlement.noVehicle>>
+			<<=ucfirst(setup.pronounceWhat($tmpGirl))>> gives you the way there, laid out from where you stand now. You note it down, but it's far too far to reach on foot. If you ever find a vehicle, you might be able to look into it.
+			<br />
+			<span class="intel-lead"><strong><<=_ir.settlement.name>></strong> is noted down for later. They are hostile.</span>
+		<<else>>
+			<span class="intel-lead"><strong><<=_ir.settlement.name>></strong> is now marked on your world map. They are hostile.</span>
+		<</if>>
 		<<if _ir.settlement.unlockedMap>>
 			<<if $game.location.garage>>
 				<br />You started a world map. Trips to other settlements are open now.
