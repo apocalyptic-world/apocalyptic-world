@@ -327,8 +327,8 @@ setup.radio.journal = function () {
         return out;
     }
     const s = this.state(), heardAny = Object.keys(s.heard ?? {}).length > 0;
-    const logLeft = ['names', 'numbers', 'distress'].filter(k => !this.heard(k) && this.available(k));
-    if (this.hasLog() && logLeft.length) out.push('The logbook from the shack lists 91.7 (from 22:00), 99.1 (after midnight) and 103.3. Turn the dial in the bedroom');
+    const logLeft = ['names', 'night', 'numbers', 'distress'].filter(k => !this.heard(k) && this.available(k));
+    if (this.hasLog() && logLeft.length) out.push('The logbook from the shack lists 91.7 (from 22:00), 94.5 (from 21:00), 99.1 (after midnight) and 103.3. Turn the dial in the bedroom');
     else if (!heardAny) out.push('The radio stands in the bedroom. Turn the dial at night and listen');
     if (this.heard('names')) {
         const n = this.names();
