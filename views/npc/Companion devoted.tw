@@ -1,6 +1,7 @@
 :: Companion devoted
-<<set _dvNpc = setup.getNpcById(setup.loyalty.showing)>>
-<<if _dvNpc && setup.loyalty.isDevoted(_dvNpc)>>
+<<set _dvList = [].concat(setup.loyalty.showing ?? []).map((id) => setup.getNpcById(id)).filter((n) => n && setup.loyalty.isDevoted(n))>>
+<<if _dvList.length === 1>>
+	<<set _dvNpc = _dvList[0]>>
 	<<set _dvName = setup.displayName(_dvNpc)>>
 	<<set _dvBonus = setup.loyalty.bonusOf(_dvNpc)>>
 	On the way back, _dvName fell into step beside you and stayed there, even where the path was wide enough to drift apart. Somewhere along all those trips and fights, you had stopped being just the one in charge.
@@ -17,4 +18,23 @@
 			<span class="loyal-xp">+<<= setup.loyalty.DEVOTED_XP>> XP</span>
 		</div>
 	</div>
+<<elseif _dvList.length > 1>>
+	<<set _dvNpc = _dvList[0]>>
+	On the way back, nobody drifted off. The whole group kept close around you, even where the path was wide enough to spread out. Somewhere along all those trips and fights, you had stopped being just the one in charge.
+	<br /><br />
+	<<sayNpc _dvNpc>>
+		<<= setup.loyalty.bonusOf(_dvNpc).line>>
+	<</sayNpc>>
+	<br />
+	<<for _dvNpc range _dvList>>
+		<<set _dvBonus = setup.loyalty.bonusOf(_dvNpc)>>
+		<div class="loyal-card">
+			<img @src="setup.loyalty.icon(_dvNpc.companionBonus)" alt="" />
+			<div>
+				<strong><<= setup.displayName(_dvNpc)>> is Devoted: <<= _dvBonus.title>></strong><br />
+				<<= _dvBonus.text>> while <<= setup.pronounceWhat(_dvNpc)>> is in your party.<br />
+				<span class="loyal-xp">+<<= setup.loyalty.DEVOTED_XP>> XP</span>
+			</div>
+		</div>
+	<</for>>
 <</if>>

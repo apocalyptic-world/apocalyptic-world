@@ -254,20 +254,15 @@ setup.loyalty = {
 
     /* ---------- devoted popup ---------- */
 
-    /** From PassageReady: on a hub screen, opens the popup for the next guest who became Devoted. */
+    /** From PassageReady: on a hub screen, opens one popup for every guest who became Devoted since the last one. */
     announce() {
         const v = variables();
         const queue = v.player?.loyaltyQueue;
         if (!queue?.length || !setup.loyalty.HUB_PASSAGES.includes(State.passage)) return;
-        let npc;
-        while (queue.length && !npc) {
-            const id = queue.shift();
-            npc = id ? setup.getNpcById(id) : undefined;
-            if (npc && !setup.loyalty.isDevoted(npc)) npc = undefined;
-        }
-        if (!queue.length) delete v.player.loyaltyQueue;
-        if (!npc) return;
-        setup.loyalty.showing = npc.id;
+        const ids = queue.filter((id) => setup.loyalty.isDevoted(id ? setup.getNpcById(id) : undefined));
+        delete v.player.loyaltyQueue;
+        if (!ids.length) return;
+        setup.loyalty.showing = ids;
         $(document).one(':passagedisplay', () => setTimeout(() => {
             Dialog.setup('Devoted', 'loyalty-devoted');
             Dialog.wiki(Story.get('Companion devoted').processText());
