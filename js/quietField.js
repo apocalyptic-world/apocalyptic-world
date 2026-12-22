@@ -331,6 +331,107 @@ setup.quietField = {
         return lines[(variables().game.day + grave.day) % lines.length];
     },
 
+    /* ---------- Visiting the graves (evening event, repeatable) ---------- */
+    /*
+     * 'Quiet field - at the grave' (trigger in Wood cabin.tw): a guest missed supper and is out at the grave of somebody
+     * they loved. Comfort them, sit with them or leave them be. The third visit of the same guest to the same grave is the
+     * goodbye; after that this pair never comes up again.
+     *   $quietField.visits     { 'graveId:npcId': times this event ran for them }
+     *   $quietField.visitDay   the day it last ran (VISIT_GAP days between any two)
+     */
+    VISIT_GAP: 5,
+    VISIT_CHANCE: 8,         // % per cabin visit 19:00-22:00, when somebody can be out there
+    VISIT_MAX: 3,
+    VISIT_RECENT: 120,       // only graves this many days old or newer
+
+    visitKey(grave, npc) {
+        return grave.id + ':' + npc.id;
+    },
+
+    visitCount(grave, npc) {
+        return this.state().visits?.[this.visitKey(grave, npc)] ?? 0;
+    },
+
+    /** { grave: id, npc: id } for tonight, or null. Not graves the player dug for people they killed, not group boards. */
+    visitPick() {
+        const v = variables(), q = this.state();
+        if (q.visitDay !== undefined && v.game.day < q.visitDay + this.VISIT_GAP) return null;
+        const options = [];
+        for (const g of q.graves) {
+            if (g.group || g.byMc || g.minor || v.game.day - g.day > this.VISIT_RECENT) continue;
+            for (const m of this.mourners(g)) {
+                const npc = m.npc;
+                if (npc.sick || g.by === npc.id || this.visitCount(g, npc) >= this.VISIT_MAX) continue;
+                if (npc.location === 'school' || (setup.isAtWork && setup.isAtWork(npc, v.weather))) continue;
+                options.push({ grave: g.id, npc: npc.id, weight: m.tie === 'partner' ? 3 : m.tie === 'close' ? 2 : 1 });
+            }
+        }
+        if (!options.length) return null;
+        let roll = Math.random() * options.reduce((s, o) => s + o.weight, 0);
+        const pick = options.find(o => (roll -= o.weight) < 0) ?? options[0];
+        return { grave: pick.grave, npc: pick.npc };
+    },
+
+    visitReady() {
+        return this.open() && this.scenesOn() && this.visitPick() !== null;
+    },
+
+    /** Grave, mourner and how many times before, for the event passage. null if either is gone. */
+    visitScene(ev) {
+        const v = variables();
+        const grave = this.state().graves.find(g => String(g.id) === String(ev?.grave));
+        const npc = (v.guests ?? []).find(n => String(n.id) === String(ev?.npc));
+        if (!grave || !npc) return null;
+        const tie = this.mourners(grave).find(m => m.npc.id === npc.id)?.tie ?? 'friend';
+        return { grave, npc, tie, visit: this.visitCount(grave, npc) + 1, last: this.visitCount(grave, npc) + 1 >= this.VISIT_MAX };
+    },
+
+    /** Counts the visit. Call once, at the top of the event. */
+    visitMark(scene) {
+        const q = this.state();
+        q.visits ??= {};
+        q.visits[this.visitKey(scene.grave, scene.npc)] = scene.visit;
+        q.visitDay = variables().game.day;
+    },
+
+    /** The effects of a choice. how: comfort | sit | leave. Returns the text for the stats line. */
+    visitResult(scene, how) {
+        const npc = scene.npc;
+        const fond = (npc.relationship ?? 0) >= 40;
+        const add = { comfort: [5, 10], sit: [3, 8], leave: fond ? [0, 3] : [-2, 0] }[how];
+        let rel = add[0], happy = add[1];
+        if (scene.last) happy += 10;
+        npc.relationship = Math.max(-100, Math.min(100, (npc.relationship ?? 0) + rel));
+        npc.happy = Math.max(-100, Math.min(100, (npc.happy ?? 0) + happy));
+        const parts = [];
+        if (rel) parts.push('relationship ' + (rel > 0 ? '+' : '') + rel);
+        if (happy) parts.push('happy +' + happy);
+        return parts.length ? npc.name + ': ' + parts.join(', ') : '';
+    },
+
+    /** One true thing the mourner remembers about the dead, from the grave record */
+    visitMemory(scene) {
+        const g = scene.grave;
+        const he = setup.pronounceWhat(g), him = setup.pronounceWho(g), his = setup.pronounceWhos(g), He = setup.pronounceWhat(g, true);
+        const lines = [];
+        if (g.came?.event && this.ARRIVALS[g.came.event]) {
+            const firstDay = {
+                refugee: 'The first night ' + he + ' slept with ' + his + ' shoes on. Like ' + he + ' might have to run again. I showed ' + him + ' where the water was. That was all. And ' + he + ' thanked me for it for a week.',
+                captured: He + ' didn\'t choose any of this. Not one day of it. And ' + he + ' still shared ' + his + ' bread with me.',
+                bought: He + ' told me once what ' + he + ' cost. ' + He + ' laughed about it. I didn\'t.',
+                rescued: He + ' used to say ' + he + ' got a second life here. ' + He + ' said it like it was a lot. It wasn\'t a lot.'
+            }[g.came.event];
+            if (firstDay) lines.push(firstDay);
+        }
+        if (g.oldAge) lines.push(He + ' told the same three stories over and over. I used to roll my eyes. Now I\'m the only one left who knows how they end.');
+        if (this.JOBS[g.job]) lines.push('Every day ' + he + ' ' + this.JOBS[g.job].replace('the rest of you', 'the rest of us').replace('kept you warm', 'kept us warm') + '. Nobody thanked ' + him + ' for it. I didn\'t either.');
+        if (g.grave === 'marker') lines.push('I keep thinking ' + he + ' is out there somewhere, walking home slowly. Taking ' + his + ' time, the way ' + he + ' always did.');
+        if (scene.tie === 'partner') lines.push(He + ' used to hum when ' + he + ' thought nobody was listening. Always the same tune. I never asked what it was.');
+        lines.push(He + ' had a way of saying my name. Like it was a question ' + he + ' already knew the answer to.');
+        lines.push('The last thing I said to ' + him + ' was something about the dishes. The dishes.');
+        return lines[(scene.grave.day + scene.visit) % lines.length];
+    },
+
     /* ---------- the field ---------- */
 
     open() {

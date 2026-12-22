@@ -250,6 +250,10 @@
 	<<elseif setup.getPersonsForLocation($guests, 'guard').length && setup.percentageChance(3) && timeBetween('08:00', '11:00') && setup.baseIntruderChance()>>
 		<<set $locationEvents.cabin = true>>
 		<<goto 'Event: guard caught intruder'>>
+	<<elseif $quietField && timeBetween('19:00', '22:00') && setup.percentageChance(setup.quietField.VISIT_CHANCE) && setup.quietField.visitReady()>>
+		<<set $tmpEvent = setup.quietField.visitPick()>>
+		<<set $locationEvents.cabin = true>>
+		<<goto 'Quiet field - at the grave'>>
 	<<elseif timeBetween('22:00', '04:00') && setup.percentageChance(6) && setup.sexEvents.nightShiftReady()>>
 		<<set $guestId = setup.sexEvents.nightShiftGuards().random()>>
 		<<unset $charId, $slaveId>>

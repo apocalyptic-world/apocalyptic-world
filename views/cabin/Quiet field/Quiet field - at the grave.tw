@@ -1,0 +1,149 @@
+:: Quiet field - at the grave [Place]
+/* Visiting the graves (0.94): a guest missed supper and is out at the grave of somebody they loved. Comfort, sit or leave.
+   The third time for the same guest and grave is the goodbye. js/quietField.js (visit*), trigger in Wood cabin.tw */
+<<set _qvS = setup.quietField.visitScene($tmpEvent)>>
+<<if !_qvS>>
+	<<goto 'Wood cabin'>>
+<<else>>
+	<<run setup.quietField.visitMark(_qvS)>>
+	<<set _qvN = _qvS.npc>>
+	<<set _qvG = _qvS.grave>>
+	<<set _qvShe = setup.pronounceWhat(_qvN), _qvShe1 = setup.pronounceWhat(_qvN, true), _qvHer = setup.pronounceWho(_qvN), _qvHers = setup.pronounceWhos(_qvN)>>
+	<<set _qvHe = setup.pronounceWhat(_qvG), _qvHim = setup.pronounceWho(_qvG), _qvHis = setup.pronounceWhos(_qvG)>>
+	<h1 class="ptitle">THE QUIET FIELD</h1>
+	<br />
+	<<image 'places/cabin/quiet_field.jpg' 'sfw'>>
+	<br />
+	<<if _qvS.visit === 1>>
+		<<=setup.displayName(_qvN)>> didn't come in for supper. Somebody kept a plate warm, and when it had gone cold you took the lamp and went to look.
+		<br /><br />
+		You found <<=_qvHer>> in the quiet field, sitting in the wet grass in front of <<=setup.quietField.nameHtml(_qvG)>>'s <<=_qvG.grave === 'marker' ? 'empty marker' : 'grave'>>, with <<=_qvHers>> arms around <<=_qvHers>> knees. <<=_qvShe1>> had been there long enough to stop shivering.
+		<br /><br />
+		<<sayNpc _qvN>>
+			<<if _qvS.tie === 'partner'>>
+				I set two cups out tonight. I didn't even notice until I was pouring. So I came out here, because where else do I take the second cup?
+			<<elseif _qvG.grave === 'marker'>>
+				I know there's nobody under it. Don't say it. I know.
+			<<else>>
+				I'm fine. ... I'm not fine. Everybody in there is talking about tomorrow, and I couldn't sit at that table one more minute.
+			<</if>>
+		<</sayNpc>>
+	<<elseif _qvS.visit === 2>>
+		<<=setup.displayName(_qvN)>> was out there again. You saw the lamp from the cabin window, small and low in the dark, and you knew whose board it would be next to before you got there.
+		<br /><br />
+		This time <<=_qvShe>> wasn't crying. <<=_qvShe1>> was pulling the weeds around <<=setup.quietField.nameHtml(_qvG)>>'s board, one by one, much harder than weeds need pulling.
+		<br /><br />
+		<<sayNpc _qvN>>
+			<<if _qvG.oldAge>>
+				Everybody keeps saying it was <<=_qvHis>> time. Like that's supposed to help. Who decided it was <<=_qvHis>> time? Nobody asked me.
+			<<elseif _qvG.grave === 'marker'>>
+				Somebody out there knows what happened to <<=_qvHim>>. Somebody walked past <<=_qvHim>>. I hate them. I don't even know who they are, and I hate them.
+			<<else>>
+				I'm so angry. At <<=_qvHim>>, isn't that stupid? For going. For leaving me here with all of this. I'm angry at a dead <<=_qvG.gender === 1 ? 'man' : 'woman'>>.
+			<</if>>
+		<</sayNpc>>
+	<<else>>
+		<<=setup.displayName(_qvN)>> didn't come in for supper, and nobody went looking this time, because everybody knew where <<=_qvShe>> was.
+		<br /><br />
+		You found <<=_qvHer>> standing, not sitting, in front of <<=setup.quietField.nameHtml(_qvG)>>'s <<=_qvG.grave === 'marker' ? 'board' : 'grave'>>. <<=_qvShe1>> had washed <<=_qvHers>> face and put on a clean shirt, as if <<=_qvShe>> was going somewhere.
+		<br /><br />
+		<<sayNpc _qvN>>
+			I think this is the last time I come out here every night. Not the last time. Just ... not every night. Is that terrible?
+		<</sayNpc>>
+	<</if>>
+	<br />
+	<<=_qvShe1>> hadn't heard you yet, or pretended not to.
+	<br /><br />
+	<div id="qv_choice">
+		<<set _qvGo = 'Go to ' + _qvHer>>
+		<<set _qvSit = 'Sit down beside ' + _qvHer + ' without a word'>>
+		<<set _qvLeave = 'Leave ' + _qvHer + ' alone'>>
+		<<link _qvGo>>
+			<<addmins 40>>
+			<<set _qvStats = setup.quietField.visitResult(_qvS, 'comfort')>>
+			<<replace '#qv_choice'>>
+				You knelt down beside <<=_qvHer>> and put an arm around <<=_qvHers>> shoulders. <<=_qvShe1>> went stiff for a moment, then folded against you all at once, like something had been holding <<=_qvHer>> up and had just let go.
+				<br /><br />
+				<<sayNpc _qvN>>
+					<<=setup.quietField.visitMemory(_qvS)>>
+				<</sayNpc>>
+				<br />
+				<<if _qvS.last>>
+					<<=_qvShe1>> laughed, wetly, and wiped <<=_qvHers>> nose on your sleeve without asking. Then <<=_qvShe>> stood, touched the top of the board with two fingers, and said goodbye to <<=setup.quietField.nameHtml(_qvG)>> out loud, like <<=_qvHe>> was only going to the next room.
+					<br /><br />
+					<<sayNpc _qvN>>
+						Walk me back? I don't want to walk back alone. I just don't want to stay either.
+					<</sayNpc>>
+				<<else>>
+					<<=_qvShe1>> cried until there was nothing left to cry, with <<=_qvHers>> face in your shirt. When <<=_qvShe>> was done <<=_qvShe>> didn't say thank you. <<=_qvShe1>> just held on a little longer than <<=_qvShe>> needed to.
+				<</if>>
+				<<if _qvStats>>
+					<br /><br />
+					<strong>(<<=_qvStats>>)</strong>
+				<</if>>
+				<br /><br />
+				<<link 'Back to the cabin'>>
+					<<goto 'Wood cabin'>>
+				<</link>>
+			<</replace>>
+		<</link>>
+		<<link _qvSit>>
+			<<addmins 30>>
+			<<set _qvStats = setup.quietField.visitResult(_qvS, 'sit')>>
+			<<replace '#qv_choice'>>
+				You set the lamp down in the grass and sat. You didn't touch <<=_qvHer>> and you didn't say anything. Somewhere behind the cabin a door banged, and somebody laughed, and stopped.
+				<br /><br />
+				It was a long time before <<=_qvShe>> spoke, and when <<=_qvShe>> did <<=_qvShe>> wasn't talking to you.
+				<br /><br />
+				<<sayNpc _qvN>>
+					<<=setup.quietField.visitMemory(_qvS)>>
+				<</sayNpc>>
+				<br />
+				<<if _qvS.last>>
+					Then <<=_qvShe>> got up, brushed off <<=_qvHers>> knees and held a hand out to pull you up, as if you were the one who had needed sitting with. Maybe you were.
+				<<else>>
+					When the lamp began to gutter <<=_qvShe>> leaned over, just for a second, until <<=_qvHers>> shoulder touched yours. Then <<=_qvShe>> picked up the lamp and you both went in.
+				<</if>>
+				<<if _qvStats>>
+					<br /><br />
+					<strong>(<<=_qvStats>>)</strong>
+				<</if>>
+				<br /><br />
+				<<link 'Back to the cabin'>>
+					<<goto 'Wood cabin'>>
+				<</link>>
+			<</replace>>
+		<</link>>
+		<<link _qvLeave>>
+			<<addmins 10>>
+			<<set _qvStats = setup.quietField.visitResult(_qvS, 'leave')>>
+			<<replace '#qv_choice'>>
+				Some things aren't yours to walk into. You turned the lamp down and went back the way you came, slowly, so <<=_qvShe>> would hear you going and know <<=_qvShe>> was alone again.
+				<br /><br />
+				<<if (_qvN.relationship ?? 0) >= 40>>
+					<<=_qvShe1>> came in long after midnight. In the morning there was a cup of something hot by your place at the table, and <<=_qvShe>> didn't mention it, and neither did you.
+				<<else>>
+					At breakfast <<=_qvShe>> looked at you once across the table.
+					<br /><br />
+					<<sayNpc _qvN>>
+						I heard you come out last night. And I heard you go back in.
+					<</sayNpc>>
+					<br />
+					That was all <<=_qvShe>> said.
+				<</if>>
+				<<if _qvS.last>>
+					<br /><br />
+					After that night the lamp stayed in the cabin most evenings. Someone else's grief had found the size it was going to be.
+				<</if>>
+				<<if _qvStats>>
+					<br /><br />
+					<strong>(<<=_qvStats>>)</strong>
+				<</if>>
+				<br /><br />
+				<<link 'Back to the cabin'>>
+					<<goto 'Wood cabin'>>
+				<</link>>
+			<</replace>>
+		<</link>>
+	</div>
+<</if>>
