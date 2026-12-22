@@ -309,7 +309,11 @@ Object.assign(setup.radio, {
     },
     sanctuaryJournal() {
         const x = this.state().sanctuary;
-        if (!x?.heard?.length) return '';
+        if (!x?.heard?.length) {
+            return this.repaired() && this.available('sanctuary')
+                ? 'Rusk said the client\'s man calls Negan by radio every Sunday at six. Tune in to 106.9 on a Sunday evening (18:00–20:00)'
+                : '';
+        }
         return x.told_day !== undefined
             ? 'On Sundays at 106.9 you heard the client\'s man ask Negan if she is still clean. They come for her at the first thaw.'
             : 'On Sundays at 106.9 you heard the client\'s man ask Negan if she is still clean.';
