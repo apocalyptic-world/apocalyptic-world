@@ -1,5 +1,5 @@
 /**
- * Himari (0.92): Negan's "special order" at the Sanctuary. One table drives her 20 story events, the Journal hint,
+ * Himari (0.92): Negan's "special order" at the Sanctuary. One table drives her 21 story events, the Journal hint,
  * the cheat-menu jumps and the container tile.
  *
  * Canon (user): a virgin delivered to Negan in a shipping container for a client nobody has seen. Nobody may look at
@@ -13,6 +13,8 @@
  *   quests.heat_cured_day / heat_late_day / heat_late_paid                 (Heat Sick: antibiotics within 3 days)
  *   quests.tub_reply      'back_turned' | 'peeked'                         (The Tin Tub)
  *   quests.show_reply     'performed' | 'refused'                          (The Show)
+ *   quests.almost_choice  'pulled_back' | 'held_still'                     (Almost)
+ *   quests.saw_reply      'locked' | 'refused' | 'held_gaze' | 'looked_away' (He Saw; branch follows almost_choice)
  *   quests.punished_day   last repeat punishment after The Lesson
  *   quests.talk_day / teach_day / feed_day / job_day   once-a-day container actions
  *   trust      0..100   what she lets you see of her (talk, words, food, events)
@@ -74,7 +76,9 @@ setup.himari.STEPS = [
     { id: 'name',       passage: 'Himari - Your Name',           place: 'sanctuary', from: '08:00', to: '19:59', gap: 3,
       hint: 'Wait a few days, then visit the Sanctuary during the day.' },
     { id: 'almost',     passage: 'Himari - Almost',              place: 'sanctuary', from: '08:00', to: '19:59', gap: 3,
-      hint: 'Wait a few days, then visit the Sanctuary during the day.' }
+      hint: 'Wait a few days, then visit the Sanctuary during the day.' },
+    { id: 'saw',        passage: 'Himari - He Saw',              place: 'office',    from: '08:00', to: '19:59', gap: 2,
+      hint: "Negan wanted a word about the third deck. Visit his office during the day." }
 ];
 
 /*

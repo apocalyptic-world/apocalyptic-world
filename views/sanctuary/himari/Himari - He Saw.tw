@@ -1,0 +1,158 @@
+:: Himari - He Saw [bg-sanctuary]
+<h1 class="ptitle">NEGAN'S OFFICE</h1>
+<<run setup.himari.mark('saw')>>
+<<set _hmHeld = setup.himari.q().almost_choice === 'held_still'>>
+<<addmins 60>>
+<br />
+Negan was in a good mood. He had his boots up on the desk and a glass of something amber in his hand, and he waved you into the chair across from him like an old friend.
+<br /><br />
+<<if _hmHeld>>
+	<<negan>>
+		Sit, sit. Drink? No? Suit yourself. I want to tell you a story. Pete, you know Pete, big guy, one good hand. Pete takes a smoke break on the third deck the other day. Two minutes. Pete's on the fuel line now, by the way. Pete's fine. Pete will be fine for a long, long time.
+	<</negan>>
+	<br />
+	He swirled the glass and watched it.
+	<br /><br />
+	<<negan>>
+		And during those two minutes, I'm coming down the stairs to check on my investment, and what do I see? My handler. And my special order. Real close. Real, real close.
+	<</negan>>
+	<br />
+	You did not say anything. There was nothing in the world you could have said.
+	<br /><br />
+	<<negan>>
+		Relax. I'm not gonna touch you. You know how this works by now. You're useful. You don't pay. She pays.
+	<</negan>>
+	<br />
+	He swung his boots off the desk, opened a drawer and put something down in front of you. A padlock, new, still shiny, with a single key in it.
+	<br /><br />
+	He walked you down to the third deck himself, humming. Two of his men were coming out of her cabin as you got there, carrying her thin mattress and her blanket between them. Inside, the iron bed was down to its bare springs. Someone had shortened her chain, so short she could not reach the door anymore. She sat on the bare springs in the white lace, with her ankles in their cuffs and the collar on her throat, and looked at you.
+	<br /><br />
+	<center>
+		<<image 'people/himari/saw_lock.jpg'>>
+	</center>
+	<br />
+	Negan held the padlock out to you.
+	<br /><br />
+	<<negan>>
+		You lock it. She watches you lock it. Then you hand me the key. Lessons stick better when the right guy teaches them.
+	<</negan>>
+	<br />
+	<div id="hs_lock">
+		<<set _hsLockLabel = 'Lock it'>>
+		<<linkreplace _hsLockLabel>>
+			<<run $('#hs_refuse').hide()>>
+			<<set $characters.himari.quests.saw_reply = 'locked'>>
+			<<run setup.himari.addAttention(-15)>>
+			<<set _hsNewWord = setup.himari.learn('daijoubu')>>
+			You took the padlock. She did not look away from you, not once, not while you closed the door on her and not while you put the shackle through the new bolt and pressed it shut. Through the gap in the door, just before the lock clicked, she said something, very quietly, so only you would hear it.
+			<br /><br />
+			<<himari>>
+				<<jp '大丈夫' 'daijoubu'>>
+			<</himari>>
+			<br />
+			<<if _hsNewWord>>You did not know the word. Later, from the way she had said it, you understood it: <em>it's okay.</em><<else>><em>It's okay.</em><</if>> It was not okay. She was saying it for you.
+			<br /><br />
+			You turned the key and handed it to Negan. He weighed it in his palm, put it in his shirt pocket and patted your cheek, twice, like a dog that had learned a trick.
+			<br /><br />
+			<<negan>>
+				Good boy. See? Everybody learns.
+			<</negan>>
+			<br />
+			<strong>(You locked her in yourself. Negan's attention on her dropped.<<if _hsNewWord>> New word: daijoubu.<</if>>)</strong>
+			<br /><br />
+			<<link 'Leave'>>
+				<<goto 'Sanctuary'>>
+			<</link>>
+		<</linkreplace>>
+	</div>
+	<div id="hs_refuse">
+		<<set _hsRefuseLabel = 'Refuse'>>
+		<<linkreplace _hsRefuseLabel>>
+			<<run $('#hs_lock').hide()>>
+			<<set $characters.himari.quests.saw_reply = 'refused'>>
+			<<run setup.himari.addTrust(4)>>
+			<<run setup.himari.addAttention(10)>>
+			You did not take it. Negan looked at the padlock in his own hand for a moment, almost fondly, and then tossed it to the guard by the door, who locked her in without looking at anybody.
+			<br /><br />
+			<<negan>>
+				Okay. Your call, buddy. Then she doesn't eat for three days. And I'll be watching you a little closer. You're gonna love that.
+			<</negan>>
+			<br />
+			Behind the door, she had heard all of it. She did not make a sound. But when Negan's back was turned, she put her hand flat against the steel, on her side of it, at the height of yours.
+			<br /><br />
+			<strong>(You refused. Trust +4, but she goes hungry and Negan's attention on her rose.)</strong>
+			<br /><br />
+			<<link 'Leave'>>
+				<<goto 'Sanctuary'>>
+			<</link>>
+		<</linkreplace>>
+	</div>
+<<else>>
+	<<negan>>
+		Sit, sit. Let me tell you something funny. My guard on the third deck left his post the other day. Two minutes. Says when he got back she was on her bed, all quiet, and you were standing there holding the water can like a baby. Nothing to see.
+	<</negan>>
+	<br />
+	He smiled at you over the glass.
+	<br /><br />
+	<<negan>>
+		Nothing to see. I love that. I just don't believe it.
+	<</negan>>
+	<br />
+	He whistled through his teeth. A minute later the door opened and a guard brought her in on her chain, barefoot, in the white lace, with the collar on her throat. Negan patted the old leather couch and she sat down on it, beside his chair, and did not look at you once.
+	<br /><br />
+	Negan leaned over and touched her face, her cheek and her jaw, slow and easy, and ran his fingers along the collar at her throat. She looked up at him, because that was safer. He was not looking at her while he did it. He was looking at you.
+	<br /><br />
+	<center>
+		<<image 'people/himari/saw_office.jpg'>>
+	</center>
+	<br />
+	<<negan>>
+		So. Anything you want to tell me, handler?
+	<</negan>>
+	<br />
+	<div id="hs_blank">
+		<<set _hsBlankLabel = 'Hold his eyes. Nothing happened.'>>
+		<<linkreplace _hsBlankLabel>>
+			<<run $('#hs_away').hide()>>
+			<<set $characters.himari.quests.saw_reply = 'held_gaze'>>
+			<<run setup.himari.addTrust(3)>>
+			<<run setup.himari.addAttention(-10)>>
+			You told him nothing happened, and you kept your eyes on his while his hand moved on her, and you did not let your face do anything at all. It was the hardest thing you had done in a long time.
+			<br /><br />
+			She never once looked at you. You realised later she was doing it on purpose. She was protecting you.
+			<br /><br />
+			Negan watched you for a long moment. Then he took his hand away and laughed, and waved the guard to take her back down.
+			<br /><br />
+			<<negan>>
+				Huh. Okay. Cold fish. I like that in a handler.
+			<</negan>>
+			<br />
+			<strong>(Negan let it go. Trust +3, and his attention on her dropped.)</strong>
+			<br /><br />
+			<<link 'Leave'>>
+				<<goto 'Sanctuary'>>
+			<</link>>
+		<</linkreplace>>
+	</div>
+	<div id="hs_away">
+		<<set _hsAwayLabel = 'Look away'>>
+		<<linkreplace _hsAwayLabel>>
+			<<run $('#hs_blank').hide()>>
+			<<set $characters.himari.quests.saw_reply = 'looked_away'>>
+			<<run setup.himari.addAttention(10)>>
+			You could not watch it. Your eyes went to the window, to the floor, anywhere. Negan laughed, softly, and took his hand off her.
+			<br /><br />
+			<<negan>>
+				Thought so. Soft. That's not a crime, buddy. Yet.
+			<</negan>>
+			<br />
+			The guard took her back down. In the doorway she stumbled on her chain, and for half a second her eyes came up and found yours, and there was no blame in them at all, only fear, and not for herself.
+			<br /><br />
+			<strong>(Negan noticed. His attention on her rose.)</strong>
+			<br /><br />
+			<<link 'Leave'>>
+				<<goto 'Sanctuary'>>
+			<</link>>
+		<</linkreplace>>
+	</div>
+<</if>>
