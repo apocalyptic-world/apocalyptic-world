@@ -135,6 +135,12 @@
   	<<pickup $backpack 'car_battery' 1>>
   	<<goto `passage()`>> 
   <</link>>
+	<<link 'Add radio parts (broken radio, tuning module, duck tape)'>>
+		<<pickup $backpack 'radio_broken' 1>>
+		<<pickup $backpack 'radio_part' 1>>
+		<<pickup $backpack 'duck_tape' 1>>
+		<<goto `passage()`>>
+	<</link>>
 	<<link 'Add blueprint [Library]'>>
   	<<pickup $backpack 'blueprint_library' 1>>
   	<<goto `passage()`>> 
@@ -262,6 +268,26 @@
 				<<goto 'Explore event - mysterious scream'>>
 				<<script>>Dialog.close();<</script>>
 			<</link>>
+			<<if !setup.radio.hasPart() && !setup.radio.repaired()>>
+				<<link 'Explore: Radio shack (The Missing Part)'>>
+					<<goto 'Explore event - radio shack'>>
+					<<script>>Dialog.close();<</script>>
+				<</link>>
+			<</if>>
+			<<if !setup.photoStudio.found()>>
+				<<link "Explore: The Photographer's Bunker">>
+					<<goto 'Explore event - photographer bunker'>>
+					<<script>>Dialog.close();<</script>>
+				<</link>>
+			<</if>>
+			<<if $quietField && setup.quietField.visitPick()>>
+				<<link 'Event: Visiting the graves'>>
+					<<set $tmpEvent = setup.quietField.visitPick()>>
+					<<set $locationEvents.cabin = true>>
+					<<goto 'Quiet field - at the grave'>>
+					<<script>>Dialog.close();<</script>>
+				<</link>>
+			<</if>>
 			<<if (_availableGuests[0] ?? []).length >= 2 && ($game.location.bathhouse ?? false)>>
 				<<link 'Bathhouse: Threesome'>>
 					<<set $tmpEvent = {
