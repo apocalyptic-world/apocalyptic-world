@@ -316,6 +316,40 @@ Object.assign(setup.radio, {
     }
 });
 
+/* ---- Journal: what is still open on the radio (the Sanctuary band shows under Himari) ---- */
+setup.radio.journal = function () {
+    const v = variables(), out = [];
+    const hasRadio = (v.backpack?.count?.('radio_broken') ?? 0) > 0 || (v.storage?.count?.('radio_broken') ?? 0) > 0;
+    if (!this.repaired()) {
+        if (this.hasPart() && hasRadio) out.push('Fix the old radio at the workbench: broken radio, tuning module and duck tape');
+        else if (this.hasPart()) out.push('You have the tuning module. Find the broken radio it belongs to');
+        else if (hasRadio && v.game.day >= this.PART_MIN_DAY) out.push('The broken radio is missing its tuning module. Keep exploring, it may turn up');
+        return out;
+    }
+    const s = this.state(), heardAny = Object.keys(s.heard ?? {}).length > 0;
+    const logLeft = ['names', 'numbers', 'distress'].filter(k => !this.heard(k) && this.available(k));
+    if (this.hasLog() && logLeft.length) out.push('The logbook from the shack lists 91.7 (from 22:00), 99.1 (after midnight) and 103.3. Turn the dial in the bedroom');
+    else if (!heardAny) out.push('The radio stands in the bedroom. Turn the dial at night and listen');
+    if (this.heard('names')) {
+        const n = this.names();
+        if (n.choice === 'record' && this.namesToRecord().length) out.push('There are names not on Callum\'s tape yet. Tune in to 91.7 (22:00–03:00) and go to the exchange');
+        else if (n.went_day === undefined) out.push('A man reads names on 91.7 (22:00–03:00), from the old exchange on the Kell road. Go there from the radio');
+    }
+    if (this.heard('distress') && this.distress().went_day === undefined) out.push('A girl calls for help on 103.3 from a grain silo at Barrow Farm. Go there from the radio. Every day counts');
+    if (this.heard('night') && !this.night().joined) {
+        const n = this.night();
+        if (n.met_day !== undefined) out.push('Juno is at Harrow Hill. Tune in to 94.5 (21:00–02:00) to visit her' + (setup.guestRoom.hasRoom() ? '' : '; free a bed if you want her to come home with you'));
+        else if (n.nights >= this.NIGHT_TELL) out.push('Juno told you where she is. Tune in to 94.5 (21:00–02:00) and go to Harrow Hill');
+        else out.push('Juno is on 94.5 every night (21:00–02:00). Keep listening');
+    }
+    if (this.heard('numbers')) {
+        out.push(this.numbersDone()
+            ? 'You emptied this week\'s cache from 99.1. New numbers next week'
+            : 'This week\'s numbers on 99.1 (00:00–04:00) point to a supply cache. Go there from the radio');
+    }
+    return out;
+};
+
 setup.radio.STATIONS.sanctuary.unlocked = () => !!setup.himari?.done?.('onehand');
 setup.radio.STATIONS.night.unlocked = () => !setup.radio.night().joined;
 setup.radio.STATIONS.names.unlocked = () => setup.radio.names().choice !== 'stop';
