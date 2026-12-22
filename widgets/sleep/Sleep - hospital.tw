@@ -31,6 +31,9 @@
             <<set _childsCount = 1>>
             <<if setup.percentageChance((_mother.traits ?? []).includes('breeder') ? 40 : 10)>>
                 <<set _childsCount++>>
+                <<if setup.percentageChance((_mother.traits ?? []).includes('breeder') ? 15 : 5)>>
+                    <<set _childsCount++>>
+                <</if>>
             <</if>>
 
             <<set _childNames = []>>
@@ -48,7 +51,7 @@
 
             <<run setup.humans.endPregnancy(_mother)>>
             <<unset $newChild>>
-            <<set _textDesc = _childNames.length > 1 ? '<strong>twins</strong>. ' : ''>>
+            <<set _textDesc = _childNames.length > 2 ? '<strong>triplets</strong>: ' : _childNames.length > 1 ? '<strong>twins</strong>: ' : ''>>
         
             <<run setup.sleepMessages.add(setup.displayName(_mother) + ' went into labor. She went to the hospital and gave birth to ' + _textDesc + _childNames.join(', ') + '.', 'hospital')>>
 

@@ -32,7 +32,7 @@ setup.loyalty = {
         { min: 0, title: 'Wary' }
     ],
 
-    /* in priority order: the first one a guest qualifies for is theirs */
+    /* a guest gets a random one of those they qualify for (bonusFor); good_company only when none fits */
     BONUSES: {
         bodyguard: { title: 'Bodyguard', test: (n) => (n.skills ?? []).includes('fighter'),
             text: '25% chance to take a hit meant for you in fights',
@@ -81,9 +81,10 @@ setup.loyalty = {
         return setup.loyalty.isDevoted(npc) ? setup.loyalty.BONUSES[npc.companionBonus] : null;
     },
 
-    /** The bonus a guest would get at 100 (the first one they qualify for). */
+    /** A random bonus out of the ones this guest qualifies for; Good Company only when nothing else fits. */
     bonusFor(npc) {
-        return Object.keys(setup.loyalty.BONUSES).find((id) => setup.loyalty.BONUSES[id].test(npc));
+        const fits = Object.keys(setup.loyalty.BONUSES).filter((id) => id !== 'good_company' && setup.loyalty.BONUSES[id].test(npc));
+        return fits.length ? fits[Math.floor(Math.random() * fits.length)] : 'good_company';
     },
 
     icon(id) {
