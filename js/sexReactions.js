@@ -1284,6 +1284,66 @@ setup.sexReactions = {
 			] }
 		],
 
+		/* Rough play (js/roughSex.js). Only the first choke of a scene gets here: after that she has her own say (Mc fuck rough).
+		   Eager partners (masochists, willing basement guests) relish it; slaves take it as giving themselves over. */
+		spank: [
+			{ when: npc => (npc.traits ?? []).includes('masochist'), chance: 70, lines: [
+				"*yelp* Ahh!  Again, %mcName%...  Harder this time.",
+				"Mmmh, yes!  Leave a mark, %mcName%.  I want to feel it tomorrow.",
+				"*gasping* That sting goes straight through me, %mcName%...  Don't stop.",
+				"Ooh!  *shuddering* You know exactly what I need, %mcName%.",
+				"*arching back for more* Is that all you've got, %mcName%?  Make it burn."
+			] },
+			{ when: npc => setup.sexReactions.wife(npc, 30), lines: [
+				"*yelp* %McName%!  *giggling* Does my husband like what he sees?",
+				"Mmmh, I've been a bad wife, haven't I, %mcName%?  Punish me.",
+				"*breathless* Only you get to do that to me, %mcName%.  Only you."
+			] },
+			{ when: npc => !!npc.basementVoluntary, lines: [
+				"*yelp* Ahh!  This is why I came down here, %mcName%...",
+				"Mmmh!  Yes, %mcName%, put me in my place.",
+				"*biting back a moan* Thank you, %mcName%...  May I have another?",
+				"Ooh, that stings so good, %mcName%.  More, please."
+			] },
+			{ when: npc => setup.roughSex.isEager(npc), lines: [
+				"*yelp* Mmmh, harder, %mcName%!",
+				"Ahh!  I love when you're rough with me, %mcName%."
+			] },
+			{ lines: [
+				"*flinching, then pushing back into your hand* Ahh...  Yes, %mcName%.",
+				"*quietly* I'll be good, %mcName%...  I promise.",
+				"*gasping* Mmh...  whatever you want, %mcName%.",
+				"*a shaky breath* I deserved that, didn't I, %mcName%?",
+				"*trembling* I'm yours, %mcName%.  Do what you like with me."
+			] }
+		],
+
+		choke: [
+			{ when: npc => (npc.traits ?? []).includes('masochist'), chance: 70, lines: [
+				"*gasping as you let go* Oh, %mcName%...  My head's spinning.  That was incredible.",
+				"*hoarse* Mmmh...  Yes...  I love feeling you hold my life in your hand, %mcName%.",
+				"*coughing, then grinning* Again later, %mcName%.  Not yet...  but later.",
+				"*rubbing at the red marks* I'm going to feel this for days, %mcName%.  Good.",
+				"*breathless* Everything went bright...  Don't you dare stop fucking me, %mcName%."
+			] },
+			{ when: npc => setup.sexReactions.wife(npc, 30), lines: [
+				"*gasping* I trust you with everything, my husband.  Even this.",
+				"*hoarse whisper* Mmmh...  Your hand on my throat, %mcName%...  I'm all yours."
+			] },
+			{ when: npc => setup.roughSex.isEager(npc), lines: [
+				"*gasping for air* Ahh...  %mcName%...  My heart's racing.  I love it.",
+				"*hoarse* Mmmh, that rush, %mcName%...  Everything's tingling.",
+				"*breathless laugh* Wow.  That was intense, %mcName%.  Don't stop now.",
+				"*swallowing hard* I could feel my pulse under your fingers, %mcName%...  So hot."
+			] },
+			{ lines: [
+				"*gasping* Ahh...  *a shaky nod* Yes, %mcName%...",
+				"*hoarse* I'll do anything you want, %mcName%.",
+				"*catching her breath, eyes wide* I'm yours, %mcName%...  Completely.",
+				"*trembling* Mmh...  Thank you for letting me breathe, %mcName%."
+			] }
+		],
+
 		generic: [
 			{ lines: [
 				"That feels so good, %mcName%!",

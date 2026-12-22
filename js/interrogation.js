@@ -94,9 +94,10 @@ setup.interrogation = {
         }
         if (outcome === 'stash' || outcome === 'camp') return { outcome, lead: this.addLead(outcome, npc, false) };
         if (outcome === 'settlement') {
-            const wasLocked = !State.variables.game.worldMapUnlocked;
+            const g = State.variables.game;
+            const wasLocked = !g.worldMapUnlocked;
             const s = this.revealHostile();
-            return s ? { outcome, settlement: { name: s.name, unlockedMap: wasLocked } } : { outcome: 'camp', lead: this.addLead('camp', npc, false) };
+            return s ? { outcome, settlement: { name: s.name, unlockedMap: wasLocked && !!g.worldMapUnlocked, noVehicle: !g.worldMapUnlocked } } : { outcome: 'camp', lead: this.addLead('camp', npc, false) };
         }
         if (setup.percentageChance(50)) {
             const zone = setup.expedition.revealZone();
@@ -105,7 +106,11 @@ setup.interrogation = {
         return { outcome: 'nothing' };
     },
 
-    /** An undiscovered hostile settlement, or a new one; unlocks the world map when it was still locked. */
+    /**
+     * An undiscovered hostile settlement, or a new one; unlocks the world map when it was still locked.
+     * Without the garage the map stays locked (nothing to drive there): the settlement is still discovered,
+     * so it is waiting on the map once the car's first-settlement event opens it.
+     */
     revealHostile() {
         const g = State.variables.game;
         const day = g.day ?? 1;
@@ -119,7 +124,7 @@ setup.interrogation = {
         setup.settlements.discover(s, day);
         setup.settlements.logEvent(s, 'Location given up by a captive under questioning');
         setup.settlements.save(setup.settlements.getAll());
-        if (!g.worldMapUnlocked) {
+        if (!g.worldMapUnlocked && (g.location.garage ?? false)) {
             g.worldMapUnlocked = true;
             g.location.world = true;
         }

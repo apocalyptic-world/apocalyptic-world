@@ -132,6 +132,11 @@ Save.onLoad.add(function (save) {
         delete variables.characters.undefined;
     }
 
+    // Captured fight archetypes (Brute, Archer, Medic, Leader) bring their skill with them; older captives get it here (setup.fight.archetypes.captured)
+    for (const npc of [...(variables.guests ?? []), ...(variables.slaves ?? [])]) {
+        if (npc?.archetype) setup.fight.archetypes.captured(npc);
+    }
+
     if (typeof save.state.history[save.state.index].variables.characters.dom === 'undefined') {
         save.state.history[save.state.index].variables.characters.dom = {
             quests: {},

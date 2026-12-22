@@ -12,8 +12,44 @@
 <</if>>
 
 <table id="slaves" class="npc-list">
+	/* slaves assigned to the nightclub (same as the guests below) */
+	<<for _clubSlaveI, _clubSlave range ($slaves ?? [])>>
+		<<capture _clubSlaveI, _clubSlave>>
+		<<set _isSick = (typeof $slaves[_clubSlaveI].sick !== 'undefined')>>
+		<<set _isRest = (typeof $slaves[_clubSlaveI].rest !== 'undefined')>>
+		<<set _dayOff = _isSick || _isRest>>
+		<<if _clubSlave.assignedTo !== 'nightclub' || !setup.isAtWork(_clubSlave, $weather)>>
+			<<continue>>
+		<</if>>
+		<<set _hasWorkers = true>>
+		<<set _genderClass = 'gender-' + setup.genderClass(_clubSlave)>>
+		<<run setup.npcDrink($slaves[_clubSlaveI], setup.BAR_BOTTLE_SHARE)>>
+		<tr class="item">
+			<td style="width: 25%">
+				<span @class="''+_genderClass+''">
+				  <<link _clubSlave.name>>
+					<<set $tmpGirl to _clubSlave>>
+					<<set $tmpGirl.location = 'gloryhole'>>
+					<<set $tmpGirlBack = 'Nightclub - bathroom'>>
+					<<set $tmpGirlCapture to false>>
+					<<set $tmpGirlInvite to false>>
+					<<set $tmpGirl.rape to false>>
+					<<set $slaveId = _clubSlaveI>>
+					<<run delete $charId>>
+					<<run delete $guestId>>
+					<<set $tmpGirlViewBack = 'NPC view'>>
+					<<goto $tmpGirlViewBack>>
+				  <</link>>
+				</span>
+				<<=setup.npcListInfo(_clubSlave)>>
+			</td>
+			<td>
+				<<npcListView _clubSlave _clubSlaveI 'slave'>>
+			</td>
+		</tr>
+		<</capture>>
+	<</for>>
 	<<for _streetGuestI, _streetGuest range ($guests ?? [])>>
-        <<set _hasWorkers = true>>
 		<<capture _streetGuestI, _streetGuest>>
 		<<set _isSick = (typeof $guests[_streetGuestI].sick !== 'undefined')>>
 		<<set _isRest = (typeof $guests[_streetGuestI].rest !== 'undefined')>>
@@ -21,6 +57,7 @@
 		<<if _streetGuest.assignedTo !== 'nightclub' || !setup.isAtWork(_streetGuest, $weather)>>
 			<<continue>>
 		<</if>>
+		<<set _hasWorkers = true>>
 		<<set _genderClass = 'gender-' + setup.genderClass(_streetGuest)>>
 		<<set _assignedToStreets = true>>
 		<<run setup.npcDrink($guests[_streetGuestI], setup.BAR_BOTTLE_SHARE)>>

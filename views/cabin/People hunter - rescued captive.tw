@@ -1,0 +1,170 @@
+:: People hunter - rescued captive
+/* Morning after a level 2 bandit hunter freed a bandit's captive (setup.peopleHunter.banditNight, $game.banditRescue).
+   The wakeUp chain only comes here while the hunter still lives with you. */
+<<set _resc = setup.peopleHunter.pendingRescue()>>
+<<set $locationEvents.cabin = false>> /* reached from the cabin's event queue too: let the next queued event show */
+<<if !_resc>>
+	<<goto 'Wood cabin'>>
+<<else>>
+<<set _hunter = setup.getNpcById(_resc.hunterId)>>
+<<set _captive = _resc.npc>>
+<<set _hMc = setup.npc.mcName(_hunter), _hMcUc = setup.npc.mcName(_hunter, true), _cMc = setup.npc.mcName(_captive)>>
+<<set _bHim = [1, 3].includes(_resc.banditGender) ? 'him' : 'her', _bHis = [1, 3].includes(_resc.banditGender) ? 'his' : 'her'>>
+<<set _hSadist = (_hunter.traits ?? []).includes('sadistic')>>
+<h1 class="ptitle"><<cabinName>></h1>
+<br />
+
+<center><!-- image prompt: early morning at the wooden gate of a small fortified post-apocalyptic survivor settlement, scrap-metal walls and patched timber, pale dawn light and low mist. A tough young woman bandit hunter in worn leather and a dusty coat, a knife on her belt and a coil of rope over her shoulder, stands beside a thin, exhausted young woman wrapped in a borrowed coat. The rescued woman has rope burns on her wrists, tangled hair and dirt on her face, and looks warily toward the viewer. Muted earthy colors, realistic style. --></center>
+<br />
+
+You find <strong><<=setup.displayName(_hunter)>></strong> waiting by the gate when you step outside. <<=ucfirst(setup.pronounceWhat(_hunter))>> is not alone. A woman you have never seen stands half a step behind <<=setup.pronounceWho(_hunter)>>, wrapped in <<=setup.pronounceWhos(_hunter)>> spare coat, rubbing at the raw red marks a rope left around her wrists.
+<br /><br />
+<<sayNpc _hunter>>
+	<<=_hMcUc>>, the bandit I brought in, <<=_resc.banditName>>, had a camp up in the hills. I found her tied to a post behind <<=_bHis>> tent. No telling how long she'd been out there. I wasn't going to leave her.
+<</sayNpc>>
+<br />
+The woman turns to <<=setup.displayName(_hunter)>> first, and her voice cracks on the words.
+<br /><br />
+<<sayNpc _captive>>
+	Thank you. I'd stopped believing anyone would come. I'm <<=_captive.name>>.
+<</sayNpc>>
+<br />
+Then her eyes move to you. She has worked out who gives the orders here, and she waits, very still, to hear what you will do with her.
+<br /><br />
+<<set $tmpGirl = _captive>>
+<<unset $guestId, $slaveId, $charId, $childId>>
+<<include 'NPC info'>>
+<br /><br />
+
+<div id="phr_choices">
+
+<div id="phr_free">
+<<set _phrFreeLabel = 'Let ' + setup.pronounceWho(_captive) + ' go free'>>
+<<linkreplace _phrFreeLabel>>
+	<<run $('#phr_guest, #phr_settle, #phr_capture').hide()>>
+	<<run delete $game.banditRescue>>
+	<<run setup.npc.addHistory(_captive, 'rescued', { place: 'a bandit camp' })>>
+	<<addmins 15>>
+	You tell her she is free to go wherever she wants. <<=setup.displayName(_hunter)>> presses a little food into her hands for the road.
+	<br /><br />
+	<<sayNpc _hunter>>
+		Stay off the hill roads. There may be more of them out there, but there's one less than yesterday.
+	<</sayNpc>>
+	<br />
+	She nods, clutching the bundle to her chest, and looks back at you one last time.
+	<br /><br />
+	<<sayNpc _captive>>
+		I won't forget this, <<=_cMc>>. Either of you.
+	<</sayNpc>>
+	<br />
+	She walks out through the gate and does not look back again.
+	<br /><br />
+	<<link 'Continue'>><<unset $tmpGirl>><<goto 'Wood cabin'>><</link>>
+<</linkreplace>>
+</div>
+
+<div id="phr_guest">
+<<if setup.guestRoom.hasRoom()>>
+	<<set _phrGuestLabel = 'Invite ' + setup.pronounceWho(_captive) + ' to the guest house'>>
+	<<linkreplace _phrGuestLabel>>
+		<<run $('#phr_free, #phr_settle, #phr_capture').hide()>>
+		<<run delete $game.banditRescue>>
+		<<set _captive.relationship = randomInteger(20, 40), _captive.happy = randomInteger(30, 50)>>
+		<<run $guests.push(_captive)>>
+		<<run setup.npc.addHistory(_captive, 'rescued', { place: 'a bandit camp' })>>
+		<<addmins 30>>
+		You tell her there is a bed in the guest house for her, and food, for as long as she wants to stay.
+		<br /><br />
+		<<sayNpc _captive>>
+			A bed? A real one? I... yes. Thank you, <<=_cMc>>. I'll pull my weight, I promise.
+		<</sayNpc>>
+		<br />
+		<<=setup.displayName(_hunter)>> puts a hand on her shoulder and steers her toward the guest house.
+		<br /><br />
+		<<sayNpc _hunter>>
+			Come on, I'll show you where everything is. You're safe here, nobody's tying you to anything again.
+		<</sayNpc>>
+		<br />
+		<strong>(<<=_captive.name>> joined your people as a guest.)</strong>
+		<br /><br />
+		<<link 'Continue'>><<unset $tmpGirl>><<goto 'Guest house'>><</link>>
+	<</linkreplace>>
+<<else>>
+	<div class="link-internal" style="background: #ccc">Invite <<=setup.pronounceWho(_captive)>> to the guest house (no free bed)</div>
+<</if>>
+</div>
+
+<div id="phr_settle">
+<<if setup.baseManagement.population.hasFreeHouse()>>
+	<<set _phrSettleLabel = 'Invite ' + setup.pronounceWho(_captive) + ' to the settlement'>>
+	<<linkreplace _phrSettleLabel>>
+		<<run $('#phr_free, #phr_guest, #phr_capture').hide()>>
+		<<run delete $game.banditRescue>>
+		<<set $player.baseManagement.settlers = ($player.baseManagement.settlers ?? 0) + 1>>
+		<<if !_captive.gender>>
+			<<set $player.baseManagement.settlersFemales = ($player.baseManagement.settlersFemales ?? 0) + 1>>
+		<</if>>
+		<<addmins 30>>
+		You tell her one of the houses in the settlement stands empty. If she wants it, it's hers, and a place among people who look out for each other.
+		<br /><br />
+		<<sayNpc _captive>>
+			A home? After all that? I don't know what to say, <<=_cMc>>.
+		<</sayNpc>>
+		<br />
+		<<=setup.displayName(_hunter)>> grins and nudges her toward the path that leads down into the settlement.
+		<br /><br />
+		<<sayNpc _hunter>>
+			Say yes. Then come find me when you're settled. I'll teach you how to use a knife, so this never happens to you again.
+		<</sayNpc>>
+		<br />
+		<strong>(<<=_captive.name>> moved to the settlement.)</strong>
+		<br /><br />
+		<<link 'Continue'>><<unset $tmpGirl>><<goto 'Wood cabin'>><</link>>
+	<</linkreplace>>
+<<else>>
+	<div class="link-internal" style="background: #ccc">Invite <<=setup.pronounceWho(_captive)>> to the settlement (no free house)</div>
+<</if>>
+</div>
+
+<div id="phr_capture">
+<<if setup.peopleHunter.basementHasRoom()>>
+	<<set _phrCaptureLabel = 'Lock ' + setup.pronounceWho(_captive) + ' in the basement'>>
+	<<linkreplace _phrCaptureLabel>>
+		<<run $('#phr_free, #phr_guest, #phr_settle').hide()>>
+		<<run delete $game.banditRescue>>
+		<<set _captive.relationship = -50, _captive.happy = -20>>
+		<<run $slaves.push(_captive)>>
+		<<run setup.npc.addHistory(_captive, 'captured', { place: 'a bandit camp' })>>
+		<<statsAdd 'people_captured'>>
+		<<addmins 30>>
+		You take her by the arm. It takes her a moment to understand where you are leading her, and then she starts to pull away.
+		<br /><br />
+		<<sayNpc _captive>>
+			No. No, please, I just got out of one of these! You can't!
+		<</sayNpc>>
+		<br />
+		<<if _hSadist>>
+			<<=setup.displayName(_hunter)>> watches her struggle with a thin smile and makes no move to help her.
+			<br /><br />
+			<<sayNpc _hunter>>
+				Better your cell than <<=_bHis>> post, sweetheart. At least you'll be fed.
+			<</sayNpc>>
+		<<else>>
+			<<=setup.displayName(_hunter)>> opens <<=setup.pronounceWhos(_hunter)>> mouth, then shuts it again and looks away.
+			<br /><br />
+			<<sayNpc _hunter>>
+				...Your call, <<=_hMc>>. I just bring them in.
+			<</sayNpc>>
+		<</if>>
+		<br />
+		The cell door closes behind her. Her sobbing follows you all the way up the stairs.
+		<br /><br />
+		<<link 'Continue'>><<unset $tmpGirl>><<goto 'Basement'>><</link>>
+	<</linkreplace>>
+<<else>>
+	<div class="link-internal" style="background: #ccc">Lock <<=setup.pronounceWho(_captive)>> in the basement (<<=($game.location.basement ?? false) ? 'no free cell' : 'no basement'>>)</div>
+<</if>>
+</div>
+
+</div>
+<</if>>

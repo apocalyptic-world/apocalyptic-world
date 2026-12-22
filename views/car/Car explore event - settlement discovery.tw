@@ -4,11 +4,8 @@
 
 <<set _isFirst = !($game.worldMapUnlocked ?? false)>>
 <<if _isFirst>>
-	<<if !setup.settlements.getAll().length>>
-		<<set _settlement = setup.settlements.add({ type: 'raider_camp' })>>
-	<<else>>
-		<<set _settlement = setup.settlements.getAll()[0]>>
-	<</if>>
+	/* the first-settlement scene shows a raider camp; skip any already known (e.g. given up under interrogation before the car) */
+	<<set _settlement = setup.settlements.getAll().find(s => !s.discovered && !s.destroyed && s.type === 'raider_camp') ?? setup.settlements.add({ type: 'raider_camp' })>>
 	<<set $game.worldMapUnlocked = true>>
 	<<set $game.location.world = true>>
 <<else>>

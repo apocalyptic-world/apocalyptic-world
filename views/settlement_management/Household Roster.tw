@@ -91,6 +91,10 @@
 			var c = (CARETAKER[type] || {})[key];
 			return c ? { text: c.text, neg: !!c.neg } : null;
 		}
+		/* people hunter personality traits depend on the approach picked (setup.peopleHunter.TRAIT_MODS) */
+		if (job === 'people_hunter' && type === 'personality') {
+			return setup.peopleHunter.traitImpact(key);
+		}
 		var e = (R[type] || {})[key];
 		if (!e || e.jobs.indexOf(job) < 0) return null;
 		return { text: val(e.text, job), neg: !!val(e.neg, job) };
@@ -169,7 +173,7 @@
 				add('Days', s[job] ?? 0, 'Nights worked here');
 				break;
 			case 'people_hunter':
-				add('Level', setup.peopleHunter.level(npc), 'Level 2 needs 80+ strength, 80+ relationship and the scavenger skill: ' + setup.peopleHunter.catchChance(npc) + '% a night to bring someone back', setup.peopleHunter.level(npc) === 2 ? pay(4) : pay(2));
+				add('Level', setup.peopleHunter.level(npc), setup.peopleHunter.label() + '. ' + setup.peopleHunter.level2Text() + ': ' + setup.peopleHunter.catchChance(npc) + '% a night to bring someone back' + (setup.peopleHunter.isBandit() && setup.peopleHunter.level(npc) === 2 ? '; also protects forest workers, and now and then frees a captive' : ''), setup.peopleHunter.level(npc) === 2 ? pay(4) : pay(2));
 				add('Strength', str, 'Below 40 she can\'t hunt; 80+ for level 2', risk(str, [40, 60, 80]));
 				break;
 			case 'caretaker':
@@ -206,7 +210,7 @@
 		strip_club: COAT_WORK,
 		forest:     Object.assign({ axe: 'Doubles wood', knife: 'Safer trips; halves animal attacks', bow: 'Safer trips', crossbow: 'Safer trips' }, COAT_WORK),
 		hunter:     Object.assign({ bow: 'Required to hunt' }, COAT_WORK),
-		people_hunter: Object.assign({ knife: 'Required to hunt', rope: 'Used up for every catch', binoculars: 'Level 2: a small chance of a stunning catch' }, COAT_WORK),
+		people_hunter: Object.assign({ knife: 'Required to hunt (a bandit hunter can use a sword or a crossbow instead)', sword: 'Bandit hunter: armed for patrol', crossbow: 'Bandit hunter: armed for patrol (needs arrows)', rope: 'Used up for every catch', binoculars: 'Slave hunter, level 2: a small chance of a stunning catch. Bandit hunter: stops 75% of attacks instead of 50%' }, COAT_WORK),
 		scavenging: Object.assign({ knife: 'Safer trips', sword: 'Safer trips', bow: 'Safer trips', crossbow: 'Safer trips', body_armor: 'Much safer trips' }, COAT_BOTH),
 		quarry:     COAT_SICK,
 		garden:     COAT_SICK,
@@ -233,6 +237,9 @@
 		}
 		if (['garden','quarry','scavenging'].indexOf(job) >= 0 && !has('coat_wolf')) {
 			add('coat_wolf', 'No wolf coat: 10% chance of catching a cold each night of a cold snap' + (job === 'scavenging' ? ', and can\'t go scavenging' : ''), 'item-missing');
+		}
+		if (job === 'people_hunter' && !has('rope')) {
+			add('rope', 'No rope: can\'t tie anyone up' + (setup.peopleHunter.isBandit() ? ', so bandits she catches are let go' : ', so she stays home'), 'item-missing');
 		}
 		if (job === 'forest' && !has('axe')) {
 			add('axe', 'No axe: collects half the wood', 'item-missing');

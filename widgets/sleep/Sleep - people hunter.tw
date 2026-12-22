@@ -1,9 +1,12 @@
 :: sleepPeopleHunter [include]
 
-/* People hunter (js/peopleHunter.js): roams the area and now and then brings a woman back to the basement.
-   Included from the guest loop of the sleep widget with _npc = the hunter. */
+/* People hunter (js/peopleHunter.js), included from the guest loop of the sleep widget with _npc = the hunter.
+   Bandit hunter (Policies): patrols and catches bandits, all in setup.peopleHunter.banditNight.
+   Slave hunter: roams the area and now and then brings a woman back to the basement. */
 <<set _npc.stats ??= {}>>
-<<if !setup.npcInventoryHas(_npc, 'knife')>>
+<<if setup.peopleHunter.isBandit()>>
+	<<run setup.peopleHunter.banditNight(_npc)>>
+<<elseif !setup.npcInventoryHas(_npc, 'knife')>>
 	<<run setup.sleepMessages.addJob(_npc.name + ' stayed home: a people hunter needs a knife.', 'people_hunter')>>
 <<elseif !setup.peopleHunter.basementHasRoom()>>
 	<<run setup.sleepMessages.addJob(_npc.name + ' stayed home: there is no room left in the basement.', 'people_hunter')>>
@@ -11,7 +14,7 @@
 	<<run setup.sleepMessages.addJob(_npc.name + ' stayed home: there is no rope to tie anyone up with.', 'people_hunter')>>
 <<else>>
 	<<set _npc.stats.people_hunter = (_npc.stats.people_hunter ?? 0) + 1>>
-	<<if setup.percentageChance(setup.peopleHunter.INJURY_CHANCE)>>
+	<<if setup.percentageChance(setup.peopleHunter.injuryChance(_npc))>>
 		<<set _phDays = randomInteger(2, 4)>>
 		<<set _npc.sick = { days: _phDays, desc: 'hurt while hunting', id: 'hunting' }>>
 		<<run setup.sleepMessages.addMain('<span class="warning">' + _npc.name + ' came back from the hunt hurt and needs ' + _phDays + ' days to recover.</span>')>>

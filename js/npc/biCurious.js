@@ -4,7 +4,8 @@
  *
  * Threesomes and group sex (the MC's threesome and foursome scenes, guest house encounters with 3 or more) raise it by
  * GAIN for each gender in it she doesn't like, and by CLIMAX more when she climaxes. Every rise has a (points / 1.5)%
- * chance that she starts liking that gender. Forced sex takes FORCED off for the forcer's gender on every action; it
+ * chance that she starts liking that gender. Making out at a slumber party (js/sleep/slumberParty.js) raises it too, for
+ * the partner who went along with it. Forced sex takes FORCED off for the forcer's gender on every action; it
  * never takes away a like she already has.
  *
  * Not in generalSexStats: that's the act counter (setup.sexActs), whose load-time cleanup drops anything but numbers.

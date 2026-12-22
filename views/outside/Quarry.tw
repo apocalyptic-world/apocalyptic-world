@@ -6,6 +6,9 @@
 <br />
 The mine and quarry could become a cornerstone for your settlement's growth, providing raw materials for construction, crafting, and trade.
 <br /><br />
+<<if $guests.some(g => g.assignedTo === 'quarry' && setup.isAtWork(g, $weather))>>
+	Guests working in the quarry:
+<</if>>
 <table id="slaves" class="npc-list">
 <<for _guestI, _guest range $guests>>
 	<<capture _guestI, _guest>>
@@ -46,13 +49,9 @@ The mine and quarry could become a cornerstone for your settlement's growth, pro
 /* overseer + basement workers (setup.quarry) */
 <<set _qOverseer = setup.quarry.overseer()>>
 <<if _qOverseer>>
-	<<set _qWorkers = $slaves.filter(s => s.assignedTo === 'quarry' && setup.isAtWork(s, $weather)).map(s => s.name)>>
 	<div class="quarry-overseer">
 		<strong><<=_qOverseer.name>></strong> oversees the quarry<<=setup.isAtWork(_qOverseer, $weather) ? '' : ' (not on duty now)'>>.
 		<<=setup.quarry.isStrong(_qOverseer) ? 'Nobody dares to run.' : 'Not strong enough to scare a runaway.'>>
-		<<if _qWorkers.length>>
-			<br />Basement workers: <<=_qWorkers.join(', ')>>.
-		<</if>>
 		/* Approach the overseer while they're out here on duty, the same way as the mistress in the basement */
 		<<if setup.isAtWork(_qOverseer, $weather)>>
 			<<set _qOverseerI = $guests.indexOf(_qOverseer)>>
@@ -71,6 +70,48 @@ The mine and quarry could become a cornerstone for your settlement's growth, pro
 			<</link>>
 		<</if>>
 	</div>
+	/* basement workers, listed like the guests above */
+	<<if $slaves.some(s => s.assignedTo === 'quarry' && setup.isAtWork(s, $weather))>>
+		<br />
+		Slaves working in the quarry:
+		<table id="slaves" class="npc-list">
+		<<for _slaveI, _slave range $slaves>>
+			<<capture _slaveI, _slave>>
+				<<if _slave.assignedTo !== 'quarry' || !setup.isAtWork(_slave, $weather)>>
+					<<continue>>
+				<</if>>
+				<tr class="item">
+					<td style="width: 300px">
+						<<set _genderClass = 'gender-' + setup.genderClass(_slave)>>
+						<<set _customColorStyle = (typeof _slave.color !== 'undefined') ? ' npc-color color-' + _slave.color : ''>>
+						<<if setup.getAge(_slave) < 17>>
+							<span class="name-no-click"><<=_slave.name>></span>
+						<<else>>
+							<span @class="''+_genderClass+_customColorStyle+''">
+							<<link _slave.name>>
+								<<set $tmpGirl to _slave>>
+								<<set $tmpGirl.location = 'quarry'>>
+								<<set $tmpGirlBack = 'Quarry'>>
+								<<set $tmpGirl.rape to false>>
+								<<set $tmpGirlCapture to false>>
+								<<set $tmpGirlInvite to false>>
+								<<set $slaveId = _slaveI>>
+								<<unset $guestId, $charId, $childId>>
+								<<set $tmpGirlViewBack = 'NPC view'>>
+								<<goto 'NPC view'>>
+							<</link>>
+							</span>
+						<</if>>
+						<<=setup.npcListInfo(_slave)>>
+					</td>
+					<td>
+						<<npcListView _slave _slaveI 'slave'>>
+					</td>
+				</tr>
+			<</capture>>
+		<</for>>
+		</table>
+	<</if>>
 <</if>>
 <br /><br />
 <center>
