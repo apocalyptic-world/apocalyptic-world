@@ -164,6 +164,19 @@
 			<<goto `passage()`>>
 		<</link>>
 	<</if>>
+  <<for _cwWall range ['wood_wall', 'stone_wall']>>
+	<<capture _cwWall>>
+		<<set _cwWallNow = $player?.baseManagement?.buildings?.[_cwWall] ?? 0>>
+		<<if _cwWallNow < 100>>
+			<<link `(_cwWall === 'wood_wall' ? 'Wood' : 'Stone') + ' wall +10% (now ' + _cwWallNow + '%)'`>>
+				<<set $player.baseManagement ??= {}>>
+				<<set $player.baseManagement.buildings ??= {}>>
+				<<set $player.baseManagement.buildings[_cwWall] = Math.min(($player.baseManagement.buildings[_cwWall] ?? 0) + 10, 100)>>
+				<<goto `passage()`>>
+			<</link>>
+		<</if>>
+	<</capture>>
+  <</for>>
   <<link 'Clear companion list'>>
   	<<run setup.companions.clear()>>
   	<<goto `passage()`>>
