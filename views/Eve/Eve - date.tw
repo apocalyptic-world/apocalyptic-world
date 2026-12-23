@@ -41,7 +41,7 @@
     <</if>>
 <</if>>
 <<if recall($suppCode)>>
-    <<if timeBetween('08:00', '16:00') && $player?.car?.fuel >= 20 && $player?.car?.health > 0>>
+    <<if timeBetween('08:00', '16:00') && ($game.location.garage ?? false) && $player?.car?.fuel >= 20 && $player?.car?.health > 0>>
         <<link 'Drive out and walk in the forest'>>
             <<set $player.companionsHome = $player.companions>>
             <<run setup.companions.clear()>>
