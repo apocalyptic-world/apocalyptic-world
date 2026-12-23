@@ -158,6 +158,12 @@
   	<<pickup $backpack 'antibiotics' 1>>
 	<<goto `passage()`>>
   <</link>>
+	<<if $characters.laura.quests.productionSamples !== undefined>>
+		<<link 'Add lab samples (x3)'>>
+			<<set $characters.laura.quests.productionSamples = ($characters.laura.quests.productionSamples ?? 0) + 3>>
+			<<goto `passage()`>>
+		<</link>>
+	<</if>>
   <<link 'Clear companion list'>>
   	<<run setup.companions.clear()>>
   	<<goto `passage()`>>
@@ -268,6 +274,12 @@
 				<<goto 'Explore event - mysterious scream'>>
 				<<script>>Dialog.close();<</script>>
 			<</link>>
+			<<if $characters.vincent?.quests?.car_fixed ?? false>>
+				<<link 'Explore: Find a settlement'>>
+					<<goto 'Car explore event - settlement discovery'>>
+					<<script>>Dialog.close();<</script>>
+				<</link>>
+			<</if>>
 			<<if !setup.radio.hasPart() && !setup.radio.repaired()>>
 				<<link 'Explore: Radio shack (The Missing Part)'>>
 					<<goto 'Explore event - radio shack'>>
