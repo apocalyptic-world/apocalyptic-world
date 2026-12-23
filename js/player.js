@@ -190,6 +190,16 @@ setup.player = {
         if (warrior) {
             return { npc: warrior, place: "Octavia's camp" };
         }
+        // guests away on an expedition (or still walking home from one) are out of $guests until they return
+        const exp = setup.expedition?.g()?.expedition;
+        const member = (exp?.members ?? []).find(m => m?.id === id);
+        if (member) {
+            return { npc: member, place: exp.name };
+        }
+        const straggler = (setup.expedition?.g()?.expeditionStragglers ?? []).find(s => s?.npc?.id === id);
+        if (straggler) {
+            return { npc: straggler.npc, place: 'the wasteland' };
+        }
         return null;
     },
     /**
