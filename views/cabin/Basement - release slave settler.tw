@@ -24,9 +24,13 @@ You look at <strong><<=setup.displayName($tmpGirl)>></strong> and open <<=setup.
 <<=ucfirst(setup.pronounceWhos($tmpGirl))>> face softens with a mixture of relief and gratitude, reaching for your hand with a grip that speaks of survival, 
 of a person ready to build a life from the ground up, no matter how hard it may be. 
 <br /><br />
-<<sayNpc $tmpGirl>>
-    Thank you so much!
-<</sayNpc>>
+<<if ($tmpGirl.traits ?? []).includes('feral')>>
+    <<sayFeral $tmpGirl>>presses <<=setup.pronounceWhos($tmpGirl)>> forehead against your hand and makes a soft, happy sound<</sayFeral>>
+<<else>>
+    <<sayNpc $tmpGirl>>
+        Thank you so much!
+    <</sayNpc>>
+<</if>>
 <br />
 You lead <<=setup.pronounceWho($tmpGirl)>> down the worn path through the heart of the settlement, the dirt packed hard from footsteps. 
 The air feels a little warmer here, out of the shadows of the basement, and <<=setup.pronounceWhat($tmpGirl)>> relaxes just a fraction as <<=setup.pronounceWhat($tmpGirl)>> realizes <<=setup.pronounceWhat($tmpGirl)>>'s actually free. 
