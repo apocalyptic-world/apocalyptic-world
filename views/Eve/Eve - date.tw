@@ -40,6 +40,27 @@
         </div>
     <</if>>
 <</if>>
+<<if recall($suppCode)>>
+    <<if timeBetween('08:00', '16:00') && $player?.car?.fuel >= 20 && $player?.car?.health > 0>>
+        <<link 'Drive out and walk in the forest'>>
+            <<set $player.companionsHome = $player.companions>>
+            <<run setup.companions.clear()>>
+            <<goto 'Eve - date \[car ride\]'>>
+        <</link>>
+    <<else>>
+        <div class="link-internal" style="background: #ccc">
+            Drive out and walk in the forest
+        </div>
+    <</if>>
+    <<linkdesc>>
+        Time between 08:00-16:00, car in driving condition
+    <</linkdesc>>
+<<else>>
+    <div class="link-internal disabled" style="background: #ccc">
+        Drive out and walk in the forest
+        <<notPatreonIcon>>
+    </div>
+<</if>>
 <<link 'Leave'>>
 	<<goto 'Eve room'>>
 <</link>>
