@@ -77,6 +77,10 @@ $(document).one(':passagedisplay', function (eventObject) {
 	}
 
 	function decreaseTime() {
+		if (!document.body.contains(board)) {
+			clearInterval(decreaseTimeInterval);
+			return;
+		}
 		if (time === 0) {
 		  finishGame();
 		} else {
