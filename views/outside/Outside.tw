@@ -16,7 +16,7 @@
 	  <<grid outside forest Forest Forest 30 _isDisabled>>
   <</if>>
   <<if ($game.location.farm ?? false)>>
-  	<<set _isDisabled = (!timeBetween('08:00', '17:00') ? 30 : 1)>>
+  	<<set _isDisabled = (!timeBetween('08:00', '17:00') && !(setup.blair.underTreePending() && timeBetween('17:00', '21:59')) ? 30 : 1)>>
     <<grid outside farm Farm Farm 0 _isDisabled>>
   <</if>>
   <<if ($game.location.underground ?? false)>>

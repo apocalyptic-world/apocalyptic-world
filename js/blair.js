@@ -288,12 +288,16 @@ setup.blair.motherTalkReady = function () {
  * once she has been to the tree.
  */
 setup.blair.underTreeReady = function () {
+    return setup.blair.underTreePending() && !setup.companions.has('blair') && timeBetween('17:00', '22:59');
+};
+
+/** Under the Tree is due (any time of day). The farm normally closes at 17:00; Outside keeps it open in the evening while this is true. */
+setup.blair.underTreePending = function () {
     const v = variables();
     const q = setup.blair.npc()?.quests;
     const vq = v.characters?.vincent?.quests;
     if (!q || !vq || !setup.blair.livesHere() || typeof q.mother_talk_day === 'undefined') return false;
-    if (typeof vq.under_tree_day !== 'undefined' || v.game.day < q.mother_talk_day + 5) return false;
-    return !setup.companions.has('blair') && timeBetween('18:00', '22:59');
+    return typeof vq.under_tree_day === 'undefined' && v.game.day >= q.mother_talk_day + 5;
 };
 
 /** Who tells her: 'mc' (straight away) or 'vincent' (he goes to her himself, she comes to you two days later). */
