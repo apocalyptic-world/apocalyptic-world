@@ -302,7 +302,10 @@
 <<run $slaves.filter(n=>n)>>
 <<set $scavengingDidntReturn = null>>
 <<set $forestKidnapEvent = null>>
-<<set $forestTollEvent = null>>
+/* A toll ambush another morning event pushed aside stays for the next morning, so the 'Hunt them down' choice isn't lost */
+<<if !$forestTollEvent?.ambush>>
+	<<set $forestTollEvent = null>>
+<</if>>
 <<set _guestCount = setup.guestRoom.occupants().length>>
 <<set _guestBeds = setup.guestRoom.capacity()>>
 <<set _bedsFree = _guestBeds - _guestCount>>
