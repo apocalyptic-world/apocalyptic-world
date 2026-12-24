@@ -24,7 +24,9 @@
     <</if>>
 	<<set _showSex = true>>
 
-    <<if ['anal','anal_b_pussy','anal_a_pussy_lick','anal_b_bj'].includes($sexAction) >>
+    /* every act where the MC fucks her ass (anal, anal_a_*, anal_b_*, anal_pussy_lick, anal_anal_reverse) has to get past
+       her tight ass first; not fingering/fisting, and not anal_reverse (she fucks him) */
+    <<if /^anal(_[ab]_|_pussy_lick$|_anal_reverse$|$)/.test($sexAction)>>
         <<include 'Mc fuck anal'>>
     <</if>>
     <<if !_canFuck && ['bj','handjob'].includes($sexAction)>>
