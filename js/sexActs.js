@@ -323,6 +323,9 @@ setup.sexActs = (function () {
         anal: (mc, npc) => acts.fucksAss(mc, npc)
     };
 
+    /** Group scene actions whose stat category is only the experience they give: fingers or a fist, not the MC's cock. */
+    const HAND_ACTIONS = ['anal_fingering', 'anal_fisting'];
+
     /** Group scene actions that need more than their stat categories: key → acts between the MC and girls [1, 2(, 3)]. */
     const GROUP_SCENE_ACTIONS = {
         sn: (mc, girls) => {
@@ -514,8 +517,13 @@ setup.sexActs = (function () {
             }
         },
 
-        /** Records a group scene stat category ('bj', 'dp', 'pussy', 'anal') between the MC and npc, once per scene. */
-        mcSceneCategory: function (category, npc) {
+        /** Records a group scene stat category ('bj', 'dp', 'pussy', 'anal') between the MC and npc, once per scene.
+            actionKey: the scene action it belongs to; fingering and fisting are recorded as such (HAND_ACTIONS). */
+        mcSceneCategory: function (category, npc, actionKey) {
+            if (HAND_ACTIONS.includes(actionKey)) {
+                this.mcSceneAction(actionKey, npc);
+                return;
+            }
             const recordIt = MC_SCENE_CATEGORIES[category];
             if (recordIt) {
                 onceThisScene(npc, 'category:' + category, () => recordIt(variables().player, npc));
