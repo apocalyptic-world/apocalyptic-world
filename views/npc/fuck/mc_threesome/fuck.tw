@@ -1,11 +1,14 @@
 :: Mc threesome fuck [sex]
 
+/* $partner1 is the partner in focus, $partner2 the other one. They are the same objects as $tmpGirl / $tmpGirl2, which the
+   included passages still use, so a change through either name counts for both. Only for this passage: unset at the end */
+<<set $partner1 = $tmpGirl, $partner2 = $tmpGirl2>>
 <<include 'Mc threesome actions'>>
 
 <div id="action-scene">
 <<if typeof $sexAction !== 'undefined'>>
-    <<set $tmpGirl.quests ??= {}>>
-    <<set $tmpGirl.quests.lastInteractionDay = $game.day>>
+    <<set $partner1.quests ??= {}>>
+    <<set $partner1.quests.lastInteractionDay = $game.day>>
     <<addmins 5>>
     /* Lactation stimulation from her nipples counts once per scene (setup.lactation.sceneTick) */
     <<run setup.lactation.sceneTick()>>
@@ -32,8 +35,8 @@
     <<if !_canFuck && ['bj','handjob'].includes($sexAction)>>
         <<include 'MC fuck flaccid'>>
     <</if>>
-    <<if ['cum_in_pussy', 'double_cum'].includes($sexAction) && $tmpGirl.traits.includes('breeder') && _sexActions[$sexAction]?.positive>>
-        <<set $tmpGirl.horny += 30>>
+    <<if ['cum_in_pussy', 'double_cum'].includes($sexAction) && $partner1.traits.includes('breeder') && _sexActions[$sexAction]?.positive>>
+        <<set $partner1.horny += 30>>
     <</if>>
 
     <<if _showSex>>
@@ -41,101 +44,109 @@
             <<include 'Mc threesome buttons'>>
         <</if>>
         <<set _sexActionLong = _prefix + $sexAction>>
-	    <<actionImage $tmpGirl _sexActionLong>>
+	    <<actionImage $partner1 _sexActionLong>>
 
-        <<if $tmpGirl.virgin && _sexActions[$sexAction]?.stats=='pussy' || Array.isArray(_sexActions[$sexAction]?.stats) && ['pussy'].includes(_sexActions[$sexAction]?.stats)>>
-            <<run setup.npc.addHistory($tmpGirl, 'virgin_lost', { with: 'mc' })>>
-            <<set $tmpGirl.virgin = false>>
-            <<=setup.displayName($tmpGirl, true)>> seems tense, a bit of <strong>blood</strong> trickles out of her newly <strong>deflowered</strong> pussy.
+        <<if $partner1.virgin && _sexActions[$sexAction]?.stats=='pussy' || Array.isArray(_sexActions[$sexAction]?.stats) && ['pussy'].includes(_sexActions[$sexAction]?.stats)>>
+            <<run setup.npc.addHistory($partner1, 'virgin_lost', { with: 'mc' })>>
+            <<set $partner1.virgin = false>>
+            <<=setup.displayName($partner1, true)>> seems tense, a bit of <strong>blood</strong> trickles out of her newly <strong>deflowered</strong> pussy.
             <br />
         <</if>>
-        <<if $tmpGirl2.virgin && _sexActions[$sexAction]?.stats2=='pussy'>>
-            <<run setup.npc.addHistory($tmpGirl2, 'virgin_lost', { with: 'mc' })>>
-            <<set $tmpGirl2.virgin = false>>
-            <<=setup.displayName($tmpGirl2, true)>> seems tense, a bit of <strong>blood</strong> trickles out of her newly <strong>deflowered</strong> pussy.
+        <<if $partner2.virgin && _sexActions[$sexAction]?.stats2=='pussy'>>
+            <<run setup.npc.addHistory($partner2, 'virgin_lost', { with: 'mc' })>>
+            <<set $partner2.virgin = false>>
+            <<=setup.displayName($partner2, true)>> seems tense, a bit of <strong>blood</strong> trickles out of her newly <strong>deflowered</strong> pussy.
             <br />
         <</if>>
         <br />
         
         <<if (_sexActions[$sexAction] ?? false) && _sexActions[$sexAction].positive>>
-            <<set _npcHornyGained = setup.sex.calcNpcHornyIncrease($tmpGirl, (_sexActions[$sexAction].hornyGive ?? 20), $sexAction)>>
-            <<set $tmpGirl.horny = Math.min($tmpGirl.horny + _npcHornyGained, 100)>>
+            <<set _npcHornyGained = setup.sex.calcNpcHornyIncrease($partner1, (_sexActions[$sexAction].hornyGive ?? 20), $sexAction)>>
+            <<set $partner1.horny = Math.min($partner1.horny + _npcHornyGained, 100)>>
         <</if>>
         <<if (_sexActions[$sexAction] ?? false) && _sexActions[$sexAction].positive2>>
-            <<set _npcHornyGained2 = setup.sex.calcNpcHornyIncrease($tmpGirl2, (_sexActions[$sexAction].hornyGive2 ?? 20), $sexAction)>>
-            <<set $tmpGirl2.horny = Math.min($tmpGirl2.horny + _npcHornyGained2, 100)>>
+            <<set _npcHornyGained2 = setup.sex.calcNpcHornyIncrease($partner2, (_sexActions[$sexAction].hornyGive2 ?? 20), $sexAction)>>
+            <<set $partner2.horny = Math.min($partner2.horny + _npcHornyGained2, 100)>>
         <</if>>
         /* Licking the nipples of a woman producing milk: a chance of a mouthful, her horny gain up by half, and more
            stimulation for milk left after a birth than one-on-one (setup.lactation.nippleLick) */
-        <<set _nippleLick = setup.lactation.nippleAction($tmpGirl, $sexAction, _sexActions[$sexAction]?.positive ? _npcHornyGained : 0, true)>>
+        <<set _nippleLick = setup.lactation.nippleAction($partner1, $sexAction, _sexActions[$sexAction]?.positive ? _npcHornyGained : 0, true)>>
         <<set _nippleMilk = _nippleLick.milk, _nippleMilkHorny = _nippleLick.horny>>
         <<if _nippleMilk>>
             <<energy 3>>
             <<if $player.horny < 80>><<horny `Math.min(5, 80 - $player.horny)`>><</if>>
         <</if>>
-        <<set _npcHorny = clone($tmpGirl.horny)>>
+        <<set _npcHorny = clone($partner1.horny)>>
         <<showmeter '$npcHornyBar' '_npcHorny / 100'>>
         <<updatemeter '$npcHornyBar' `_npcHorny / 100`>>
         <br />
         <<set
-            $tmpGirl.relationship = Math.min($tmpGirl.relationship + setup.perks.loverRel(1), 100),
-            $tmpGirl2.relationship = Math.min($tmpGirl2.relationship + setup.perks.loverRel(1), 100),
-            $tmpGirl.happy = Math.min($tmpGirl.happy + 1, 100),
-            $tmpGirl2.happy = Math.min($tmpGirl2.happy + 1, 100)
+            $partner1.relationship = Math.min($partner1.relationship + setup.perks.loverRel(1), 100),
+            $partner2.relationship = Math.min($partner2.relationship + setup.perks.loverRel(1), 100),
+            $partner1.happy = Math.min($partner1.happy + 1, 100),
+            $partner2.happy = Math.min($partner2.happy + 1, 100)
         >>
-        /* They bond with each other on actions one of them enjoys (capped per scene), and more when $tmpGirl2 helped bring her to climax (setup.relationshipBetween.afterGroupAction) */
+        /* They bond with each other on actions one of them enjoys (capped per scene), and more when one helped bring the other to climax (setup.relationshipBetween.afterGroupAction) */
         <<set _groupEnjoyed = !!(_sexActions[$sexAction]?.positive || _sexActions[$sexAction]?.positive2)>>
-        <<set _groupClimax = !!_sexActions[$sexAction]?.positive && $tmpGirl.horny >= 100>>
-        <<set _groupBond = setup.relationshipBetween.afterGroupAction([$tmpGirl, $tmpGirl2], 'threesome', $sexAction, _groupEnjoyed, _groupClimax)>>
+        <<set _groupClimaxers = []>>
+        <<if _sexActions[$sexAction]?.positive && $partner1.horny >= 100>><<run _groupClimaxers.push($partner1)>><</if>>
+        <<if _sexActions[$sexAction]?.positive2 && $partner2.horny >= 100>><<run _groupClimaxers.push($partner2)>><</if>>
+        <<set _groupBond = setup.relationshipBetween.afterGroupAction([$partner1, $partner2], 'threesome', $sexAction, _groupEnjoyed, _groupClimaxers)>>
         <<set _groupClimaxBond = _groupBond.climax>>
-        <<=setup.displayName($tmpGirl, true)>> and <<=setup.displayName($tmpGirl2, true)>> are enjoying themselves.<strong> (Happy / Relationship + 1<<if _groupBond.bond>>, with each other + <<=_groupBond.bond>><</if>>)</strong>
+        <<=setup.displayName($partner1, true)>> and <<=setup.displayName($partner2, true)>> are enjoying themselves.<strong> (Happy / Relationship + 1<<if _groupBond.bond>>, with each other + <<=_groupBond.bond>><</if>>)</strong>
          <br />
         <<if _nippleMilk>>
-            <<=setup.pronounceWhos($tmpGirl, true)>> milk fills your mouth.<strong> (Your energy + 3)</strong>
+            <<=setup.pronounceWhos($partner1, true)>> milk fills your mouth.<strong> (Your energy + 3)</strong>
             <br />
         <</if>>
 
-        <<if (_sexActions[$sexAction] ?? false) && $tmpGirl.corruption < _sexActions[$sexAction].maxCorruption && $tmpGirl2.corruption < _sexActions[$sexAction].maxCorruption>>
-            <<set $tmpGirl.corruption = Math.min($tmpGirl.corruption + 1, 100)>>
-            <<set $tmpGirl2.corruption = Math.min($tmpGirl2.corruption + 1, 100)>>
-            <<=setup.displayName($tmpGirl, true)>> and <<=setup.displayName($tmpGirl2, true)>> are getting more corrupted.<strong> (Corruption + 1)</strong>
+        <<if (_sexActions[$sexAction] ?? false) && $partner1.corruption < _sexActions[$sexAction].maxCorruption && $partner2.corruption < _sexActions[$sexAction].maxCorruption>>
+            <<set $partner1.corruption = Math.min($partner1.corruption + 1, 100)>>
+            <<set $partner2.corruption = Math.min($partner2.corruption + 1, 100)>>
+            <<=setup.displayName($partner1, true)>> and <<=setup.displayName($partner2, true)>> are getting more corrupted.<strong> (Corruption + 1)</strong>
             <br />
-        <<elseif (_sexActions[$sexAction] ?? false) && $tmpGirl.corruption < _sexActions[$sexAction].maxCorruption>>
-            <<set $tmpGirl.corruption = Math.min($tmpGirl.corruption + 1, 100)>>
-            <<=setup.displayName($tmpGirl, true)>> is getting more corrupted.<strong> (Corruption + 1)</strong>
+        <<elseif (_sexActions[$sexAction] ?? false) && $partner1.corruption < _sexActions[$sexAction].maxCorruption>>
+            <<set $partner1.corruption = Math.min($partner1.corruption + 1, 100)>>
+            <<=setup.displayName($partner1, true)>> is getting more corrupted.<strong> (Corruption + 1)</strong>
             <br />
-        <<elseif (_sexActions[$sexAction] ?? false) && $tmpGirl2.corruption < _sexActions[$sexAction].maxCorruption>>
-            <<set $tmpGirl2.corruption = Math.min($tmpGirl2.corruption + 1, 100)>>
-            <<=setup.displayName($tmpGirl2, true)>> is getting more corrupted.<strong> (Corruption + 1)</strong>
+        <<elseif (_sexActions[$sexAction] ?? false) && $partner2.corruption < _sexActions[$sexAction].maxCorruption>>
+            <<set $partner2.corruption = Math.min($partner2.corruption + 1, 100)>>
+            <<=setup.displayName($partner2, true)>> is getting more corrupted.<strong> (Corruption + 1)</strong>
             <br />
         <</if>>
 
-        <<if (_sexActions[$sexAction] ?? false) && _sexActions[$sexAction].positive && _sexActions[$sexAction].positive2 && $tmpGirl.horny < 100 && $tmpGirl2.horny < 100>>
-            <<=setup.displayName($tmpGirl, true)>> and <<=setup.displayName($tmpGirl2, true)>> are getting hornier and hornier. <strong>(Horny +<<=_npcHornyGained>><<if _nippleMilkHorny>> (+<<=_nippleMilkHorny>>)<</if>> / +<<=_npcHornyGained2>>)</strong>
+        <<if (_sexActions[$sexAction] ?? false) && _sexActions[$sexAction].positive && _sexActions[$sexAction].positive2 && $partner1.horny < 100 && $partner2.horny < 100>>
+            <<=setup.displayName($partner1, true)>> and <<=setup.displayName($partner2, true)>> are getting hornier and hornier. <strong>(Horny +<<=_npcHornyGained>><<if _nippleMilkHorny>> (+<<=_nippleMilkHorny>>)<</if>> / +<<=_npcHornyGained2>>)</strong>
             <br />
         <<else>>
             <<if (_sexActions[$sexAction] ?? false) && _sexActions[$sexAction].positive>>
-                <<if $tmpGirl.horny >= 100>>
+                <<if $partner1.horny >= 100>>
                     <<include 'Mc fuck orgasm'>>
-                    <<=setup.displayName($tmpGirl, true)>> has an orgasm!<strong> (Happy / Relationship + 5<<if _groupClimaxBond>>, with <<=setup.displayName($tmpGirl2, true)>> + <<=_groupClimaxBond>><</if>>)</strong>
+                    <<=setup.displayName($partner1, true)>> has an orgasm!<strong> (Happy / Relationship + 5<<if _groupClimaxBond>>, with <<=setup.displayName($partner2, true)>> + <<=_groupClimaxBond>><</if>>)</strong>
                     <br />
                     <<set
-                        $tmpGirl.relationship = Math.min($tmpGirl.relationship + setup.perks.loverRel(5), 100),
-                        $tmpGirl.happy = Math.min($tmpGirl.happy + 5, 100)>>
-                    <<set $tmpGirl.orgasms ??= 0>>
-                    <<set $tmpGirl.orgasms++>>
-                    <<run setup.sex.giveAfterglow($tmpGirl)>>
+                        $partner1.relationship = Math.min($partner1.relationship + setup.perks.loverRel(5), 100),
+                        $partner1.happy = Math.min($partner1.happy + 5, 100)>>
+                    <<set $partner1.orgasms ??= 0>>
+                    <<set $partner1.orgasms++>>
+                    <<run setup.sex.giveAfterglow($partner1)>>
                 <<else>>
-                    <<=setup.displayName($tmpGirl, true)>>'s body reacts positively to you. <strong>(Horny + <<=_npcHornyGained>><<if _nippleMilkHorny>> (+<<=_nippleMilkHorny>>)<</if>>)</strong>
+                    <<=setup.displayName($partner1, true)>>'s body reacts positively to you. <strong>(Horny + <<=_npcHornyGained>><<if _nippleMilkHorny>> (+<<=_nippleMilkHorny>>)<</if>>)</strong>
                     <br />
                 <</if>>	
             <</if>>
             <<if (_sexActions[$sexAction] ?? false) && _sexActions[$sexAction].positive2>>
-                <<if $tmpGirl2.horny >= 100>>
-                    <<set $tmpGirl2.horny -= 20>>
-                    <<=setup.displayName($tmpGirl2, true)>> is getting impatient. <strong>(Horny - 20)</strong>
+                <<if $partner2.horny >= 100>>
+                    /* no 'Mc fuck orgasm' here: its images show the partner in focus */
+                    <<=setup.displayName($partner2, true)>> has an orgasm!<strong> (Happy / Relationship + 5<<if _groupClimaxBond>>, with <<=setup.displayName($partner1, true)>> + <<=_groupClimaxBond>><</if>>)</strong>
+                    <<set
+                        $partner2.relationship = Math.min($partner2.relationship + setup.perks.loverRel(5), 100),
+                        $partner2.happy = Math.min($partner2.happy + 5, 100)>>
+                    <<set $partner2.orgasms ??= 0>>
+                    <<set $partner2.orgasms++>>
+                    <<run setup.sex.giveAfterglow($partner2)>>
                 <<else>>
-                    <<=setup.displayName($tmpGirl2, true)>> is getting hornier and hornier. <strong>(Horny + <<=_npcHornyGained2>>)</strong>
+                    <<=setup.displayName($partner2, true)>> is getting hornier and hornier. <strong>(Horny + <<=_npcHornyGained2>>)</strong>
                 <</if>>
                 <br />
             <</if>>
@@ -149,18 +160,18 @@
             <</if>>
             
             <<for _sexStat range _sexStats>>
-                <<set $tmpGirl[_sexStat]++>>
-                <<run setup.sexActs.mcSceneCategory(_sexStat, $tmpGirl)>>
+                <<set $partner1[_sexStat]++>>
+                <<run setup.sexActs.mcSceneCategory(_sexStat, $partner1)>>
             <</for>>
         <</if>>
 
         <<if _sexActions[$sexAction]?.stats2>>
-            <<set $tmpGirl2[_sexActions[$sexAction].stats2]++>>
-            <<run setup.sexActs.mcSceneCategory(_sexActions[$sexAction].stats2, $tmpGirl2)>>
+            <<set $partner2[_sexActions[$sexAction].stats2]++>>
+            <<run setup.sexActs.mcSceneCategory(_sexActions[$sexAction].stats2, $partner2)>>
         <</if>>
-        <<run setup.sexActs.groupSceneAction($sexAction, $tmpGirl, $tmpGirl2)>>
+        <<run setup.sexActs.groupSceneAction($sexAction, $partner1, $partner2)>>
 
-	<<if (SugarCube?.settings?.sexReactions ?? true) && !$sexForced &&  $tmpGirl.relationship >= 40 && setup.percentageChance(35)>>
+	<<if (SugarCube?.settings?.sexReactions ?? true) && !$sexForced &&  $partner1.relationship >= 40 && setup.percentageChance(35)>>
 	    <br />
 	    <<include 'Threeactions'>>
 
@@ -169,18 +180,22 @@
 
         <<include 'Mc fuck traits'>>
         /* Attraction to genders she doesn't like yet (js/npc/biCurious.js) */
-        <<print setup.biCurious.show(setup.biCurious.mcGroupScene([$tmpGirl, $tmpGirl2], _groupClimax ? $tmpGirl : null))>>
+        <<print setup.biCurious.show(setup.biCurious.mcGroupScene([$partner1, $partner2], _groupClimaxers))>>
         <<if ['cum_in_pussy', 'double_cum'].includes($sexAction)>>
-            <<run setup.sexActs.mcSceneAction('cum_in_pussy', $tmpGirl)>>
+            <<run setup.sexActs.mcSceneAction('cum_in_pussy', $partner1)>>
             <<include 'Mc fuck cum in pussy'>>
         <</if>>
 
-        <<if $tmpGirl.horny >= 100>>
+        <<if $partner1.horny >= 100>>
             <<script>>
             setTimeout(function () {
                 variables().tmpGirl.horny = 0;
             }, 400);
             <</script>>
+        <</if>>
+        /* no meter on screen for $partner2, so no need to wait like above */
+        <<if _groupClimaxers.includes($partner2)>>
+            <<set $partner2.horny = 0>>
         <</if>>
     <</if>>
 <</if>>
@@ -192,3 +207,4 @@
 <br />
 <<include 'Mc threesome buttons'>>
 </div>
+<<unset $partner1, $partner2>>
