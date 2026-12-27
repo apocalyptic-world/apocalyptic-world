@@ -27,7 +27,7 @@
 			</center>
 			<<set _isabelId = $characters.isabel.id ?? 'isabel'>>
 			<<set _isabelOffspring = []>>
-			<<for _onpc range ($guests ?? []).concat($slaves ?? []).concat($nursery ?? [])>>
+			<<for _onpc range setup.npcs.all({ nursery: true })>>
 				<<if (_onpc.family?.mother === _isabelId || _onpc.family?.father === _isabelId) && setup.getAge(_onpc) >= 5>>
 					<<run _isabelOffspring.push(_onpc)>>
 				<</if>>

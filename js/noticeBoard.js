@@ -99,7 +99,7 @@ setup.noticeBoard = {
     /* ── helpers ─────────────────────────────────────────────────────────── */
 
     guest: function (id) {
-        return (variables().guests ?? []).find(g => g.id === id) ?? null;
+        return setup.npcs.byId(id, 'guest');
     },
 
     /** Adult guests who can pin a note. who: 'women' (women and trans women), 'men' (men and trans men), or everyone */

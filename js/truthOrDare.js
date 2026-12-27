@@ -26,7 +26,7 @@ setup.tod = {
     /* ── players ─────────────────────────────────────────────────────────── */
 
     npc: function (id) {
-        return (variables().guests ?? []).find(g => g.id === id) ?? null;
+        return setup.npcs.byId(id, 'guest');
     },
 
     canPlay: function (g) {

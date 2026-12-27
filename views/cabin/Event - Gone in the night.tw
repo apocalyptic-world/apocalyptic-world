@@ -123,7 +123,7 @@
 <<set _gnShe = setup.pronounceWhat(_gnNpc)>>
 <<set _gnHer = setup.pronounceWho(_gnNpc)>>
 <<set _gnHers = setup.pronounceWhos(_gnNpc)>>
-<<set _gnCaptured = $slaves.some(function (s) { return s.id === _gnB.npc.id; })>>
+<<set _gnCaptured = setup.npcs.byId(_gnB.npc.id, 'slave') !== null>>
 <<set _gnKilled = $prevFight?.defeatedEnemies?.[0]?.killed ?? false>>
 <<run setup.betrayal.returnLoot(_gnB.loot)>>
 <<run setup.settlements.undoLeakIntel(_gnB.leak)>>

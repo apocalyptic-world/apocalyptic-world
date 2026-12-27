@@ -9,12 +9,21 @@ setup.npcs = setup.npcs ?? {};
  * The NPC with this id: guest, slave, nursery child, character (dead ones too) or the MC ('mc'); null when there is
  * nobody. It is the NPC in the list, not a copy, so changes to it are kept. Same search as setup.getNpcById, but a
  * missing id and a character not met yet (a placeholder without a name) give null.
+ * list: look only among the 'guest', 'slave' or 'nursery' NPCs, for "is she (still) a guest?".
  *
  *   setup.npcs.byId($forestTollEvent.npcId)
+ *   setup.npcs.byId($tmpGirl.id, 'slave') !== null
  */
-setup.npcs.byId = function (id) {
+setup.npcs.byId = function (id, list = null) {
+    const lists = { guest: 'guests', slave: 'slaves', nursery: 'nursery' };
+    if (list !== null && !Object.hasOwn(lists, list)) {
+        throw new Error('setup.npcs.byId: unknown list "' + list + '"');
+    }
     if (id === undefined || id === null || id === '') {
         return null;
+    }
+    if (list !== null) {
+        return (variables()[lists[list]] ?? []).find(npc => npc?.id === id) ?? null;
     }
     const npc = setup.getNpcById(id);
     return npc && (id === 'mc' || npc.name) ? npc : null;

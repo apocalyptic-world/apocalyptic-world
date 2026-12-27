@@ -93,8 +93,7 @@ setup.quietField = {
 
     /** Guests and basement NPCs living here now */
     household() {
-        const v = variables();
-        return (v.guests ?? []).concat(v.slaves ?? []);
+        return setup.npcs.all();
     },
 
     scenesOn() {
@@ -121,7 +120,7 @@ setup.quietField = {
             src: face.src && !String(face.src).startsWith('data:') ? face.src : null, initials: face.i,
             age: npc.birthDate ? setup.getAge(npc) : null, minor: !!npc.birthDate && setup.getAge(npc) < 18,
             day, came: arrival ? { event: arrival.event, day: arrival.day, place: arrival.place ?? null } : null,
-            job: npc.assignedTo ?? null, basement: (v.slaves ?? []).some(n => n.id === npc.id),
+            job: npc.assignedTo ?? null, basement: setup.npcs.byId(npc.id, 'slave') !== null,
             wife: npc.married && npc.family?.husband === 'mc', pregnant: (npc.pregnancy ?? 0) >= 60,
             how: site.how, kind: site.kind, byMc: !!site.byMc, oldAge: !!site.oldAge,
             inventory: Object.fromEntries(Object.entries(npc.inventory ?? {}).filter(([item, n]) => n > 0 && Item.get(item))),
@@ -134,7 +133,7 @@ setup.quietField = {
         if (known) return known;
         if (npc.assignedTo === 'streets') return { kind: 'streets', how: 'found dead in the streets of the city' };
         if ((npc.food ?? 100) <= -20) return { kind: 'home', how: 'starved' };
-        if ((variables().slaves ?? []).some(n => n.id === npc.id)) return { kind: 'home', how: 'dead in the basement', byMc: true };
+        if (setup.npcs.byId(npc.id, 'slave') !== null) return { kind: 'home', how: 'dead in the basement', byMc: true };
         return { kind: 'home', how: 'died at home' };
     },
 

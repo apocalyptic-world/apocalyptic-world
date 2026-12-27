@@ -322,7 +322,7 @@ setup.churchEncounters = {
             cast: function (nun) {
                 const self = setup.churchEncounters;
                 const v = variables();
-                const cooks = setup.getNpcsForLocation((v.guests ?? []).concat(v.slaves ?? []), 'kitchen')
+                const cooks = setup.getNpcsForLocation(setup.npcs.all(), 'kitchen')
                     .filter(npc => self.canTalk(npc, [nun]) && setup.isAtWork(npc, v.weather));
                 return cooks.length ? { nun: nun, host: cooks[0] } : null;
             }
@@ -709,8 +709,7 @@ setup.churchEncounters = {
 
     /** Adults living in the household, for who someone might have been with */
     household: function () {
-        const v = variables();
-        return (v.guests ?? []).concat(v.slaves ?? []).filter(npc => npc.id && setup.getAge(npc) >= 18);
+        return setup.npcs.all().filter(npc => npc.id && setup.getAge(npc) >= 18);
     },
 
     /** Every pair from the list that passes test */
@@ -934,7 +933,7 @@ setup.churchEncounters = {
     /** Workers coming back through the gate from an outside job they went out to today; slaves too if withSlaves */
     returningWorkers: function (leaveOut = [], withSlaves = false) {
         const v = variables();
-        return (v.guests ?? []).concat(withSlaves ? v.slaves ?? [] : []).filter(npc => {
+        return setup.npcs.all({ slaves: withSlaves }).filter(npc => {
             const back = this.RETURNS[npc.assignedTo];
             const schedule = setup.outsideWorkHours[npc.assignedTo];
             return back && schedule
@@ -953,7 +952,7 @@ setup.churchEncounters = {
      */
     breakWorkers: function (leaveOut = [], withSlaves = false) {
         const v = variables();
-        return (v.guests ?? []).concat(withSlaves ? v.slaves ?? [] : []).filter(npc => this.BREAK_JOBS.includes(npc.assignedTo)
+        return setup.npcs.all({ slaves: withSlaves }).filter(npc => this.BREAK_JOBS.includes(npc.assignedTo)
             && !leaveOut.includes(npc)
             && setup.getAge(npc) >= 18
             && !this.isFeral(npc)
@@ -969,7 +968,7 @@ setup.churchEncounters = {
     scholarsOnBreak: function (leaveOut = [], withSlaves = false) {
         const v = variables();
         const school = setup.eveningSchool;
-        return (v.guests ?? []).concat(withSlaves ? v.slaves ?? [] : []).filter(npc => !leaveOut.includes(npc)
+        return setup.npcs.all({ slaves: withSlaves }).filter(npc => !leaveOut.includes(npc)
             && setup.getAge(npc) >= 18
             && !this.isFeral(npc)
             && this.awake(npc)

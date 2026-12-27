@@ -368,7 +368,7 @@
 	/* Forced-event pool: horny men who like women, except a husband whose wife lives here and is available - he goes to her */
 	<<set _forcedMen = setup.commonValues([_guestsLikesGirls, _hornyGuests, _guests18yoMen]).filter(function (gi) {
 		return !($guests[gi].family?.wives ?? []).some(function (wid) {
-			const wife = $guests.find(function (g) { return g.id === wid; });
+			const wife = setup.npcs.byId(wid, 'guest');
 			return wife && setup.getAge(wife) >= 18 && (wife.likesGuys ?? true) && !wife.chastityBelt;
 		});
 	})>>

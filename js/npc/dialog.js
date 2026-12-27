@@ -237,7 +237,7 @@ Object.assign(setup.npc ??= {}, {
 
 		// "You give me hope…" / "Don't ask me how I'm doing…" are said to the MC by someone living with him by choice:
 		// only guests (not slaves, nursery children, characters or strangers)
-		const isGuest = npc.id != null && (variables().guests ?? []).some(guest => guest.id === npc.id);
+		const isGuest = setup.npcs.byId(npc.id, 'guest') !== null;
 		if (isGuest && happy > 40) pool.push(...db.emotional_positive);
 		else if (isGuest && happy < -20) pool.push(...db.emotional_negative);
 

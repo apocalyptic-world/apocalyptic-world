@@ -70,10 +70,9 @@ setup.xanaxBlackout = {
     pending: [],
 
     beginNight: function () {
-        const v = variables();
         this.out = new Set();
         this.pending = [];
-        for (const npc of (v.guests ?? []).concat(v.slaves ?? [])) {
+        for (const npc of setup.npcs.all()) {
             if (setup.onXanax(npc) && (npc.drunk ?? 0) > 0 && setup.percentageChance(npc.drunk)) {
                 this.out.add(npc.id);
             }

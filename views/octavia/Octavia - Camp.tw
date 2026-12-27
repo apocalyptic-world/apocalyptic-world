@@ -124,7 +124,7 @@
 		<<dialog "Invitation">>
 			<<set _octId = $characters.octavia.id ?? 'octavia'>>
 			<<set _octOffspring = []>>
-			<<for _onpc range ($guests ?? []).concat($slaves ?? []).concat($nursery ?? [])>>
+			<<for _onpc range setup.npcs.all({ nursery: true })>>
 				<<if (_onpc.family?.mother === _octId || _onpc.family?.father === _octId) && setup.getAge(_onpc) >= 5>>
 					<<run _octOffspring.push(_onpc)>>
 				<</if>>

@@ -94,7 +94,7 @@ setup.getWhippitTierGoodwill = function (tier) {
 
 // Returns a random NPC (guest or slave) sharing npc's job and currently at work, or null.
 setup.getWhippitCoworker = function (npc, weather) {
-    var pool = (variables().guests ?? []).concat(variables().slaves ?? []);
+    var pool = setup.npcs.all();
     var candidates = pool.filter(function (o) {
         return o.id !== npc.id && o.assignedTo === npc.assignedTo && setup.isAtWork(o, weather);
     });

@@ -143,7 +143,7 @@ This was not a few days of bed rest. A fever like this would keep people down fo
 			<<run setup.cabinInventory.drop('antibiotics', _fvSold)>>
 			<<set $player.money += _fvSold * _fvSellPrice>>
 			<<set $player.goodwill -= 3>>
-			<<for _fvG range $guests.concat($slaves)>>
+			<<for _fvG range setup.npcs.all()>>
 				<<set _fvG.happy = Math.max((_fvG.happy ?? 0) - 6, -100)>>
 			<</for>>
 			<<for _fvS range setup.fever.patients()>>

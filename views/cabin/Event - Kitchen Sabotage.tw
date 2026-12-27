@@ -6,9 +6,9 @@
 	<<image 'places/cabin/event_kitchen_sabotage.jpg' sfw>>
 </center>
 <br />
-<<set _sickNow = $guests.concat($slaves).filter(function (npc) { return npc.sick?.id === 'food_poisoning'; })>>
-<<set _reporterPool = $guests.concat($slaves).filter(function (npc) { return typeof npc.sick === 'undefined'; })>>
-<<set _reporter = _reporterPool.length ? setup.getRandomElement(_reporterPool) : setup.getRandomElement($guests.concat($slaves))>>
+<<set _sickNow = setup.npcs.all().filter(function (npc) { return npc.sick?.id === 'food_poisoning'; })>>
+<<set _reporterPool = setup.npcs.all().filter(function (npc) { return typeof npc.sick === 'undefined'; })>>
+<<set _reporter = _reporterPool.length ? setup.getRandomElement(_reporterPool) : setup.getRandomElement(setup.npcs.all())>>
 <<sayNpc _reporter>>
 	You should get down to the kitchen. A bunch of people got sick overnight — food poisoning, looks like. Half the settlement's doubled over.
 <</sayNpc>>
