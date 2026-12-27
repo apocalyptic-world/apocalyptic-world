@@ -163,7 +163,20 @@
 	<<if (SugarCube?.settings?.sexReactions ?? true) && !$sexForced &&  $tmpGirl.relationship >= 40 && setup.percentageChance(35)>>
 	    <br />
 	    <<include 'Threeactions'>>
+	    <<set _reactionShown = true>>
 
+	    <br />
+	<</if>>
+	/* Her husband has something to say too (js/coupleThreesome.js) */
+	<<if (SugarCube?.settings?.sexReactions ?? true) && !$sexForced && setup.coupleThreesome.isCouple($tmpGirl, $tmpGirl2) && setup.percentageChance(setup.coupleThreesome.HUSBAND_CHANCE)>>
+	    /* right under a Threeactions bubble its trailing break is enough */
+	    <<if !_reactionShown>><br /><</if>>
+	    <<set _husbandReaction = setup.coupleThreesome.husbandReaction($tmpGirl, $tmpGirl2, $sexAction)>>
+	    <<if _husbandReaction.feral>>
+	        <<sayFeral $tmpGirl2>><<= _husbandReaction.text>><</sayFeral>>
+	    <<else>>
+	        <<sayNpc $tmpGirl2>><<= _husbandReaction.text>><</sayNpc>>
+	    <</if>>
 	    <br />
 	<</if>>
 
