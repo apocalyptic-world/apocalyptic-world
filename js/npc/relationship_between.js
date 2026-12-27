@@ -639,8 +639,9 @@ setup.relationshipBetween = {
                     continue;
                 }
 
-                // Only male and female for now; id1 must be the male (proposer)
-                if (![setup.GENDER.WOMAN, setup.GENDER.MAN].every(gender => npc1.gender === gender || npc2.gender === gender)) {
+                // One man or trans man and one woman or trans woman, as when the MC offers a bride; id1 must be the male (proposer)
+                // TODO: same-sex couples never ask; the marriage data (family.husband / wives) and the wedding scenes assume a husband and a wife
+                if (setup.gender.isMale(npc1) === setup.gender.isMale(npc2)) {
                     continue;
                 }
 
@@ -658,8 +659,8 @@ setup.relationshipBetween = {
                     continue;
                 }
 
-                const maleId   = npc1.gender === setup.GENDER.MAN ? _npc1Id : _npc2Id;
-                const femaleId = npc1.gender === setup.GENDER.MAN ? _npc2Id : _npc1Id;
+                const maleId   = setup.gender.isMale(npc1) ? _npc1Id : _npc2Id;
+                const femaleId = setup.gender.isMale(npc1) ? _npc2Id : _npc1Id;
                 _matchesBetween.push([maleId, femaleId]);
             }
         }
