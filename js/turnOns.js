@@ -81,7 +81,7 @@ setup.turnOns = {
 
     /** Same rule as the titjob button (Mc fuck actions). */
     hasTitjob(npc) {
-        return [0, 2].includes(npc.gender ?? 0) && ['medium', 'big'].includes(npc.breasts);
+        return setup.gender.isFemale(npc) && ['medium', 'big'].includes(npc.breasts);
     },
 
     /** Acts the scene can offer this NPC at all (body, traits and content settings, as in Mc fuck actions). */
@@ -90,7 +90,7 @@ setup.turnOns = {
         return Object.keys(this.LIST).filter(key => {
             const t = this.LIST[key];
             if (key === 'topping' || key === 'getting_head') {
-                return (settings.gaysEnabled || settings.transEnabled) && ([1, 2].includes(npc.gender) || sadistic);
+                return (settings.gaysEnabled || settings.transEnabled) && (setup.humans.has(npc.gender, 'dick') || sadistic);
             }
             if (t.breasts && !this.hasTitjob(npc)) return false;
             return !t.genders || t.genders.includes(npc.gender ?? 0);

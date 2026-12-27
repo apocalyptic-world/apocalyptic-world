@@ -83,7 +83,7 @@ setup.lactation = {
 
     /** Rolls whether the MC gets milk from her nipples (only a woman producing milk). share: 0.5 for the combined actions. */
     nippleMilk: function (npc, share = 1) {
-        if (npc?.gender !== 0 || !this.producing(npc)) return false;
+        if (npc?.gender !== setup.GENDER.WOMAN || !this.producing(npc)) return false;
         const chance = (this.NIPPLE_MILK_CHANCE[npc?.breasts] ?? this.NIPPLE_MILK_CHANCE.small) + (this.isSensitive(npc) ? 10 : 0);
         return setup.percentageChance(chance * share);
     },

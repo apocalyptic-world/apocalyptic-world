@@ -348,10 +348,10 @@ setup.expedition = {
         if (kind === 'captive') {
             exp.once.captive = true;
             const gender = setup.percentageChance(70) ? 0 : 1;
-            const pool = gender === 1 ? setup.npcMaleNames : setup.npcFemaleNames;
+            const pool = gender === setup.GENDER.MAN ? setup.npcMaleNames : setup.npcFemaleNames;
             const name = either(pool);
             exp.recruits.push({ gender, name, origin: exp.name });
-            return 'They found ' + name + ' chained up in an abandoned camp and cut ' + (gender === 1 ? 'him' : 'her') + ' loose. ' + name + ' asked to come back with them.';
+            return 'They found ' + name + ' chained up in an abandoned camp and cut ' + (gender === setup.GENDER.MAN ? 'him' : 'her') + ' loose. ' + name + ' asked to come back with them.';
         }
         exp.once.rare = true;
         if (setup.percentageChance(50)) {
@@ -380,7 +380,7 @@ setup.expedition = {
         exp.members.splice(exp.members.indexOf(npc), 1);
         const [kind, id] = exp.dest.split(':');
         const s = kind === 'settlement' ? setup.settlements.getById(id) : null;
-        if (exp.hostile && s && !v.game.capturedGuest && npc.gender === 0) {
+        if (exp.hostile && s && !v.game.capturedGuest && npc.gender === setup.GENDER.WOMAN) {
             s.captiveId = npc.id;
             s.captiveName = npc.name;
             v.game.capturedGuest = { npc, settlementId: s.id, settlementName: s.name };
@@ -547,8 +547,8 @@ setup.expedition = {
         const v = variables(), made = [];
         for (const r of summary.recruits ?? []) {
             if (!setup.guestRoom.hasRoom()) break;
-            $.wiki(r.gender === 1 ? '<<newguy>>' : '<<newgirl>>');
-            const npc = r.gender === 1 ? v.tmpGuy : v.tmpGirl;
+            $.wiki(r.gender === setup.GENDER.MAN ? '<<newguy>>' : '<<newgirl>>');
+            const npc = r.gender === setup.GENDER.MAN ? v.tmpGuy : v.tmpGirl;
             if (!npc) continue;
             npc.name = r.name;
             npc.origin = r.origin;

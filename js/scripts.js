@@ -537,7 +537,7 @@ setup.generateUniqueKey = function(npc) {
 
 setup.getNpcAgeDescription = function(npc) {
     var age = setup.getAge(npc);
-    if(npc.gender == 0 || npc.gender == 2) {
+    if(setup.gender.isFemale(npc)) {
         if (age < 4) {
             return 'baby';
         } else if (age < 13) {
@@ -582,7 +582,7 @@ setup.objectSortReverse = function(unordered) {
 };
 
 setup.pronounceWho = function(npc, capitalize = false) {
-    if (npc.gender == 1 || npc.gender == 3 ) {
+    if (setup.gender.isMale(npc)) {
         if (capitalize) {
             return 'Him';
         }
@@ -595,7 +595,7 @@ setup.pronounceWho = function(npc, capitalize = false) {
 };
 
 setup.pronounceWhos = function(npc, capitalize = false) {
-    if (npc.gender == 1 || npc.gender == 3 ) {
+    if (setup.gender.isMale(npc)) {
         if (capitalize) {
             return 'His';
         }
@@ -608,7 +608,7 @@ setup.pronounceWhos = function(npc, capitalize = false) {
 };
 
 setup.pronounceWhat = function (npc, capitalize = false) {
-    if (npc.gender == 1 || npc.gender == 3 ) {
+    if (setup.gender.isMale(npc)) {
         if (capitalize) {
             return 'He';
         }
@@ -713,7 +713,7 @@ setup.displayName = function (npc) {
     if (npc.color) {
         _style += 'color: ' + npc.color;
     }
-    return '<span class="gender-' + setup.genderClass(npc) + '" style="' + _style  + '"><span class="glyph" data-balloon-length="medium" aria-label="Age: ' + setup.getAge(npc) + ', Beauty: ' + npc.beauty + ', Relationship: '+ npc.relationship+' ' + ((npc.virgin && !npc.gender) ? ', (Virgin)' : '') + '" data-balloon-pos="up-left"><strong>' + npc.name + '</strong></span></span>';
+    return '<span class="gender-' + setup.genderClass(npc) + '" style="' + _style  + '"><span class="glyph" data-balloon-length="medium" aria-label="Age: ' + setup.getAge(npc) + ', Beauty: ' + npc.beauty + ', Relationship: '+ npc.relationship+' ' + ((npc.virgin && setup.gender.isCisWoman(npc)) ? ', (Virgin)' : '') + '" data-balloon-pos="up-left"><strong>' + npc.name + '</strong></span></span>';
 };
 
 /* Hover text for a sick NPC: what is wrong and how long until recovery (used in the hospital list) */

@@ -71,12 +71,12 @@ setup.slumberParty = {
 
     canHost: function (npc) {
         return setup.npcInventoryHas(npc, 'cosmetics') && npc.happy >= 25 && typeof npc.sick === 'undefined'
-            && setup.getAge(npc) >= 18 && (npc.gender === 0 || npc.gender === 2) && !this.WORK_JOBS.includes(npc.assignedTo)
+            && setup.getAge(npc) >= 18 && setup.gender.isFemale(npc) && !this.WORK_JOBS.includes(npc.assignedTo)
             && !(npc.traits ?? []).includes('feral');
     },
 
     invitable: function (npc, host) {
-        return npc.id !== host.id && setup.getAge(npc) >= 18 && (npc.gender === 0 || npc.gender === 2) && !this.WORK_JOBS.includes(npc.assignedTo);
+        return npc.id !== host.id && setup.getAge(npc) >= 18 && setup.gender.isFemale(npc) && !this.WORK_JOBS.includes(npc.assignedTo);
     },
 
     pool: function (host, isGuest) {

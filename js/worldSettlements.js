@@ -771,7 +771,7 @@ setup.settlements = {
 
 		const gender   = setup.settlements.rollRecruitGender(s);
 		const _typeNames = setup.settlements.typeConfig[s.type];
-		const namePool = gender === 1
+		const namePool = gender === setup.GENDER.MAN
 			? (_typeNames.maleNames   || setup.npcMaleNames)
 			: (_typeNames.femaleNames || setup.npcFemaleNames);
 		const name     = namePool[window.randomInteger(0, namePool.length - 1)];
@@ -994,9 +994,9 @@ setup.settlements = {
 		if (!s || s.destroyed || !s.leader || !setup.settlements.isAllied(s)) return null;
 		const leader = s.leader;
 		if (setup.getAge(leader) < 18) return null;
-		if (leader.gender === 0 && (leader.likesGuys ?? true)) return 'female';
-		if (leader.gender === 1 && settings.gaysEnabled && (leader.likesGuys ?? true)) return 'male';
-		if (leader.gender === 2 && settings.transEnabled && (leader.likesGuys ?? true)) return 'trans';
+		if (leader.gender === setup.GENDER.WOMAN && (leader.likesGuys ?? true)) return 'female';
+		if (leader.gender === setup.GENDER.MAN && settings.gaysEnabled && (leader.likesGuys ?? true)) return 'male';
+		if (leader.gender === setup.GENDER.TRANS_WOMAN && settings.transEnabled && (leader.likesGuys ?? true)) return 'trans';
 		return null;
 	},
 
@@ -1107,7 +1107,7 @@ setup.settlements = {
 			if (s.leader.pregnancy > 270) {
 				const kid = s.leader.pregnancy_father === 'mc' ? setup.settlements.leaderGiveBirth(s) : null;
 				if (kid) {
-					setup.settlements.logEvent(s, s.leader.name + ' gave birth to your ' + (kid.gender === 1 ? 'son' : 'daughter') + ', ' + kid.name + '.');
+					setup.settlements.logEvent(s, s.leader.name + ' gave birth to your ' + (kid.gender === setup.GENDER.MAN ? 'son' : 'daughter') + ', ' + kid.name + '.');
 				} else {
 					setup.settlements.logEvent(s, s.leader.name + ' gave birth.');
 				}

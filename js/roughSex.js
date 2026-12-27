@@ -90,7 +90,7 @@ setup.roughSex = {
         const a = this.ACTIONS[action];
         if (!a || !npc) return false;
         if (['gloryhole', 'milk_barn'].includes(npc.location)) return false;
-        if (action === 'choke' && ![0, 2].includes(npc.gender)) return false;
+        if (action === 'choke' && !setup.gender.isFemale(npc)) return false;
         if (!this.isEager(npc) && !this.isSlave(npc)) return false;
         return (npc.corruption ?? 0) >= a.minCorruption;
     },

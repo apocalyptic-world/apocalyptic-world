@@ -61,7 +61,7 @@ setup.getNpcHappyLevel = function(nns) {
 setup.npcListInfo = function(npc, isSick, isRest) {
 	let output = '';
 	if (setup.getAge(npc) >= 18) {
-		if (npc.virgin && !npc.gender) {
+		if (npc.virgin && setup.gender.isCisWoman(npc)) {
 			output += '<span class="virgin-info" data-balloon-length="medium" aria-label="Virgin" data-balloon-pos="up-right"></span>';
 		}
 		if (npc.pregnancy) {

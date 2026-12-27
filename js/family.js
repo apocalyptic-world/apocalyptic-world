@@ -52,7 +52,7 @@ setup.family = {
     getRelationToMC: function(npc) {
         const pf = variables().player.family ?? {};
         const f = npc.family ?? {};
-        const pick = (fem, male) => (npc.gender === 0 || npc.gender === 2) ? fem : male;
+        const pick = (fem, male) => setup.gender.isFemale(npc) ? fem : male;
         const rels = [];
 
         if (npc.id && pf.mother === npc.id) rels.push('mother');
@@ -92,7 +92,7 @@ setup.family = {
         if (!npc?.id || this.getRelationToMC(npc)) return null;
         const pf = variables().player.family ?? {};
         const f = npc.family ?? {};
-        const pick = (fem, male) => (npc.gender === 0 || npc.gender === 2) ? fem : male;
+        const pick = (fem, male) => setup.gender.isFemale(npc) ? fem : male;
         const spousesOf = id => {
             const person = id ? setup.getNpcById(id) : null;
             return person ? [person.family?.husband, ...(person.family?.wives ?? [])].filter(Boolean) : [];

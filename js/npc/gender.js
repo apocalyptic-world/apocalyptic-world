@@ -14,9 +14,9 @@ Object.defineProperty(setup, 'GENDER', {
  * use setup.humans.has(gender, part) or setup.sexActs.hasPussy / hasCock / hasBreasts instead.
  */
 setup.gender = {
-	/** The person's gender as a setup.GENDER value. */
+	/** The person's gender as a setup.GENDER value. The MC has no gender field: he is a man. */
 	of: function(npc) {
-		return this.parse(npc?.gender) ?? setup.GENDER.WOMAN;
+		return this.parse(npc?.gender) ?? (npc?.id === 'mc' ? setup.GENDER.MAN : setup.GENDER.WOMAN);
 	},
 
 	/** Women and trans women ("she"). */
@@ -32,6 +32,11 @@ setup.gender = {
 	/** Women, trans women not included (what !npc.gender means). */
 	isCisWoman: function(npc) {
 		return this.of(npc) === setup.GENDER.WOMAN;
+	},
+
+	/** Trans women and trans men. */
+	isTrans: function(npc) {
+		return [setup.GENDER.TRANS_WOMAN, setup.GENDER.TRANS_MAN].includes(this.of(npc));
 	},
 
 	/** A gender value from a number or its text ('1', in some old saves); null for anything else. */

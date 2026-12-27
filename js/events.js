@@ -2,7 +2,7 @@ setup.neganQuest2HaveGirls = function()
 {
     // ids of the companions Negan takes: blonde, beautiful women from your guests or slaves (never characters)
     return setup.companions.list().filter(function (npc) {
-        return !npc.gender && npc.beauty >= 80 && npc.hair === 'blonde'
+        return setup.gender.isCisWoman(npc) && npc.beauty >= 80 && npc.hair === 'blonde'
             && ['guest', 'slave'].includes(setup.companions.listOf(npc));
     }).map(npc => npc.id);
 }

@@ -21,7 +21,7 @@ setup.companionEvents = {
             test: function (npc) {
                 // Female-only for now: the passage art depicts a woman. Drop this
                 // condition once male variants of the two images exist.
-                return [0, 2].includes(npc.gender) && (npc.happy ?? 0) > -50;
+                return setup.gender.isFemale(npc) && (npc.happy ?? 0) > -50;
             }
         },
         {
@@ -30,7 +30,7 @@ setup.companionEvents = {
             // Two-hander: one tin split five ways is arithmetic, not a dilemma.
             solo: true,
             test: function (npc) {
-                return [0, 2].includes(npc.gender) && variables().backpack.count('food') === 1;
+                return setup.gender.isFemale(npc) && variables().backpack.count('food') === 1;
             }
         },
         {
@@ -39,7 +39,7 @@ setup.companionEvents = {
             trip: 'car',
             test: function (npc) {
                 const car = variables().player.car ?? {};
-                return [0, 2].includes(npc.gender)
+                return setup.gender.isFemale(npc)
                     && (npc.relationship ?? 0) >= 40
                     && (car.health ?? 0) >= 40;
             }
@@ -50,7 +50,7 @@ setup.companionEvents = {
             trip: 'car',
             test: function (npc) {
                 const car = variables().player.car ?? {};
-                return [0, 2].includes(npc.gender) && (car.fuel ?? 0) < 30;
+                return setup.gender.isFemale(npc) && (car.fuel ?? 0) < 30;
             }
         }
     ],

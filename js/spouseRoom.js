@@ -37,7 +37,7 @@ setup.spouseRoom = {
         if (!setup.percentageChance(this.MORNING_CHANCE)) {
             return null;
         }
-        const pool = this.residents().filter(g => !g.gender && (g.likesGuys ?? true) && typeof g.sick === 'undefined' && !g.chastityBelt);
+        const pool = this.residents().filter(g => setup.gender.isCisWoman(g) && (g.likesGuys ?? true) && typeof g.sick === 'undefined' && !g.chastityBelt);
         return pool.length ? pool[window.randomInteger(0, pool.length - 1)] : null;
     }
 };

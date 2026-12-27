@@ -78,7 +78,7 @@ setup.nurseryCare = {
         const kids = this.kids();
         if (kids.some(kid => kid.family?.mother === npc.id)) return 'mother';
         if (kids.some(kid => kid.family?.father === npc.id)) return 'father';
-        return [0, 2].includes(npc.gender) ? 'woman' : 'man';
+        return setup.gender.isFemale(npc) ? 'woman' : 'man';
     },
 
     /**

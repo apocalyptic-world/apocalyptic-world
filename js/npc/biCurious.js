@@ -30,16 +30,16 @@ setup.biCurious = {
 
     /** The MC is male */
     genderOf: function (person) {
-        return this.isMc(person) ? 1 : person?.gender;
+        return this.isMc(person) ? setup.GENDER.MAN : person?.gender;
     },
 
     /** False when the content settings rule out npc liking gender (as in setup.setSexuality) */
     allowed: function (npc, gender) {
         const s = typeof settings !== 'undefined' ? settings : {};
         if (gender >= 2 && s.transEnabled === false) return false;
-        const sameSex = (gender === 1 || gender === 3) === (npc.gender === 1 || npc.gender === 3);
-        if (sameSex && (npc.gender === 1 || npc.gender === 3) && s.gaysEnabled === false) return false;
-        if (sameSex && (npc.gender === 0 || npc.gender === 2) && s.lesbiansEnabled === false) return false;
+        const sameSex = setup.gender.isMale({ gender }) === setup.gender.isMale(npc);
+        if (sameSex && setup.gender.isMale(npc) && s.gaysEnabled === false) return false;
+        if (sameSex && setup.gender.isFemale(npc) && s.lesbiansEnabled === false) return false;
         return true;
     },
 

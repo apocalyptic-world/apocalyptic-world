@@ -51,8 +51,8 @@ setup.fight = {
             }
           }
 
-        const fightType1 = ([0, 2].includes(fighter.gender) ? 'Female' : 'Male');
-        const fightType2 = ([0, 2].includes(enemy.gender) ? 'Female' : 'Male');
+        const fightType1 = (setup.gender.isFemale(fighter) ? 'Female' : 'Male');
+        const fightType2 = (setup.gender.isFemale(enemy) ? 'Female' : 'Male');
         const fightTypeText = fightType1 + 'Vs' + fightType2;
 
 

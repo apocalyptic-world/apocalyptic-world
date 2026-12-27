@@ -30,7 +30,7 @@ setup.tod = {
     },
 
     canPlay: function (g) {
-        if (!g || setup.getAge(g) < 18 || [1, 3].includes(g.gender) || (g.gender === 2 && !settings.transEnabled)) return false;
+        if (!g || setup.getAge(g) < 18 || setup.gender.isMale(g) || (g.gender === setup.GENDER.TRANS_WOMAN && !settings.transEnabled)) return false;
         if ((g.traits ?? []).includes('feral') || typeof g.sick !== 'undefined' || g.basementVoluntary) return false;
         if (variables().player?.baseManagement?.noIncest && setup.family.isBloodToMC(g)) return false;
         return !setup.isAtWork(g, variables().weather);
@@ -273,7 +273,7 @@ setup.tod = {
     dareFits: function (dare, target, partner) {
         const t = variables().tod;
         if (dare.likesGuys && !(target.likesGuys ?? true)) return false;
-        if (dare.female && target.gender !== 0) return false;
+        if (dare.female && target.gender !== setup.GENDER.WOMAN) return false;
         if (dare.notVirgin && (target.virgin || target.chastityBelt)) return false;
         if (dare.cum && t.mcSpent) return false;
         // she already stripped naked this game: nothing left to take off or flash
@@ -281,7 +281,7 @@ setup.tod = {
         if ((dare.partner === 'mc' && dare.tier !== 'mild') && t.mcSpent && (dare.horny ?? 0) >= 20) return false;
         if (dare.girls) {
             if (!settings.lesbiansEnabled || !partner || !(target.likesGirls ?? false) || !(partner.likesGirls ?? false)) return false;
-            if (dare.partnerFemale && partner.gender !== 0) return false;
+            if (dare.partnerFemale && partner.gender !== setup.GENDER.WOMAN) return false;
             if (variables().player?.baseManagement?.noIncest && setup.family.isIncest(target, partner)) return false;
         }
         return true;
