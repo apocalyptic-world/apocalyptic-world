@@ -198,6 +198,7 @@
             <<run setup.sexActs.mcSceneCategory(_stat3, $partner3)>>
         <</if>>
         <<run setup.sexActs.groupSceneAction($sexAction, $partner1, $partner2, $partner3)>>
+        <<run setup.sexActs.groupSceneFinish($sexAction, $partner1, $partner2, $partner3)>>
 
         <<if (SugarCube?.settings?.sexReactions ?? true) && !$sexForced && $partner1.relationship >= 40 && setup.percentageChance(25)>>
             <br />
@@ -209,7 +210,6 @@
         /* Attraction to genders she doesn't like yet (js/npc/biCurious.js) */
         <<print setup.biCurious.show(setup.biCurious.mcGroupScene([$partner1, $partner2, $partner3], _groupClimaxers))>>
         <<if $sexAction === 'cum_in_pussy'>>
-            <<run setup.sexActs.mcSceneAction('cum_in_pussy', $partner1)>>
             <<include 'Mc fuck cum in pussy'>>
         <</if>>
 

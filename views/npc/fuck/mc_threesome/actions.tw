@@ -2,6 +2,7 @@
 
 <<set _canFuck = !setup.conditionHas('temp_impotence')>>
 
+/* stats / stats2: what $tmpGirl / $tmpGirl2 does or gets with the MC; statsOther: what $tmpGirl gets from $tmpGirl2 */
 /* one branch per implemented partner combination; keep in sync with the table in js/sex.js (setup.sex.threesomeImplemented) */
 <<if $tmpGirl.gender === 0 && $tmpGirl2.gender === 0>>
     <<set _prefix = 'threesome_f_'>>
@@ -228,7 +229,8 @@
             show: _canFuck,
             positive: !$tmpGirl.virgin && $tmpGirl.anal >= 20,
             orConditionTrue: ($tmpGirl.traits ?? []).includes('analslut'),
-            stats: ['pussy', 'anal']
+            stats: 'anal',
+            statsOther: 'pussy'
         },
         anal_a_pussy_lick: {
             title: 'Fuck ass + girl licks pussy',
@@ -569,7 +571,8 @@
             orConditionTrue: ($tmpGirl.traits ?? []).includes('analslut'),
             positive2: true,
             hornyGive2: 20,
-            stats: 'pussy'
+            stats: 'anal',
+            statsOther: 'pussy'
         },
         anal_b_anal: {
             title: 'Double ass fucked',
@@ -593,6 +596,14 @@
             orConditionTrue: ($tmpGirl.traits ?? []).includes('analslut') && $tmpGirl.anal >= 90,
             maxMcHorny: 60,
             stats: 'anal'
+        },
+        /* the other man always cums: enough horny for an orgasm */
+        double_cum: {
+            show: false,
+            minAction: 70,
+            positive: $tmpGirl.anal >= 20,
+            positive2: true,
+            hornyGive2: 100
         },
         cum_on_face: {
             show: false,
@@ -859,7 +870,8 @@
             orConditionTrue: ($tmpGirl.traits ?? []).includes('analslut'),
             positive2: true,
             hornyGive2: 20,
-            stats: 'anal'
+            stats: 'anal',
+            statsOther: 'pussy'
         },
         bj_reverse: {
             title: 'Give a blowjob',

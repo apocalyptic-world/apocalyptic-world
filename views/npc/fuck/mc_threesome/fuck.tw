@@ -52,6 +52,12 @@
             <<=setup.displayName($partner1, true)>> seems tense, a bit of <strong>blood</strong> trickles out of her newly <strong>deflowered</strong> pussy.
             <br />
         <</if>>
+        <<if $partner1.virgin && _sexActions[$sexAction]?.statsOther === 'pussy'>>
+            <<run setup.npc.addHistory($partner1, 'virgin_lost', { with: $partner2.id })>>
+            <<set $partner1.virgin = false>>
+            <<=setup.displayName($partner1, true)>> seems tense, a bit of <strong>blood</strong> trickles out of her newly <strong>deflowered</strong> pussy.
+            <br />
+        <</if>>
         <<if $partner2.virgin && _sexActions[$sexAction]?.stats2=='pussy'>>
             <<run setup.npc.addHistory($partner2, 'virgin_lost', { with: 'mc' })>>
             <<set $partner2.virgin = false>>
@@ -165,11 +171,18 @@
             <</for>>
         <</if>>
 
+        <<if _sexActions[$sexAction]?.statsOther>>
+            <<set $partner1[_sexActions[$sexAction].statsOther]++>>
+            <<run setup.sexActs.partnerSceneCategory(_sexActions[$sexAction].statsOther, $partner2, $partner1)>>
+        <</if>>
+
         <<if _sexActions[$sexAction]?.stats2>>
             <<set $partner2[_sexActions[$sexAction].stats2]++>>
             <<run setup.sexActs.mcSceneCategory(_sexActions[$sexAction].stats2, $partner2)>>
         <</if>>
         <<run setup.sexActs.groupSceneAction($sexAction, $partner1, $partner2)>>
+        /* the endings; 'double_cum' is recorded below, it depends on who is where */
+        <<run setup.sexActs.groupSceneFinish($sexAction, $partner1, $partner2)>>
 
 	<<if (SugarCube?.settings?.sexReactions ?? true) && !$sexForced &&  $partner1.relationship >= 40 && setup.percentageChance(35)>>
 	    <br />
@@ -181,8 +194,18 @@
         <<include 'Mc fuck traits'>>
         /* Attraction to genders she doesn't like yet (js/npc/biCurious.js) */
         <<print setup.biCurious.show(setup.biCurious.mcGroupScene([$partner1, $partner2], _groupClimaxers))>>
-        <<if ['cum_in_pussy', 'double_cum'].includes($sexAction)>>
-            <<run setup.sexActs.mcSceneAction('cum_in_pussy', $partner1)>>
+        <<set _otherInPussy = $sexAction === 'double_cum' && $doubleCumMcInAss>>
+        <<if $sexAction === 'double_cum'>>
+            <<run setup.sexActs.partnerFinish(_otherInPussy ? 'cum_in_pussy' : 'cum_in_ass', $partner2, $partner1)>>
+        <</if>>
+        <<if _otherInPussy>>
+            <<run setup.sexActs.mcSceneAction('cum_in_ass', $partner1)>>
+            <<if setup.pregnancyChance($partner1, $partner2)>>
+                <<set $partner1.pregnancy_father = $partner2.id>>
+                <<set $partner1.pregnancy = 0>>
+            <</if>>
+        <<elseif ['cum_in_pussy', 'double_cum'].includes($sexAction)>>
+            <<if $sexAction === 'double_cum'>><<run setup.sexActs.mcSceneAction('cum_in_pussy', $partner1)>><</if>>
             <<include 'Mc fuck cum in pussy'>>
         <</if>>
 

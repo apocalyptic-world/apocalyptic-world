@@ -340,6 +340,15 @@ setup.sexActs = (function () {
         }
     };
 
+    /** Group scene endings that reach more than girl 1, as the scene texts tell them (Texts/female/threesome.js, foursome.js,
+        Texts/transfemale). Every other ending is the MC's on girl 1 alone. */
+    const SHARED_FINISHES = {
+        threesome: ['cum_in_mouth', 'cum_on_face', 'cum_on_tits', 'cum_on_stomach', 'cum_on_back'],
+        foursome: ['cum_on_face', 'cum_on_stomach']
+    };
+    /** With a man as girl 2 ('threesome_m_…': "%name2% and you cum …"), he finishes on girl 1 too. */
+    const FINISHES_WITH_MAN = ['cum_in_ass', 'cum_in_mouth', 'cum_on_ass', 'cum_on_back', 'cum_on_face', 'cum_on_stomach', 'cum_on_tits'];
+
     /** Mistress scene action keys (views/npc/fuck/mistress/fuck.tw) → acts between the mistress and the slave. */
     const MISTRESS_SCENE_ACTIONS = {
         mistress_handjob: (mistress, slave) => acts.givesHandJob(slave, mistress),
@@ -467,6 +476,40 @@ setup.sexActs = (function () {
                 onceThisTurn(npc, actionKey, () => recordIt(variables().player, npc));
             } else {
                 onceThisScene(npc, actionKey, () => recordIt(variables().player, npc));
+            }
+        },
+
+        /** Records a finish (FINISHES) of another partner in the MC's group scene, on npc: once per click, like the MC's. */
+        partnerFinish: function (actionKey, partner, npc) {
+            if (FINISHES.has(actionKey)) {
+                onceThisTurn(npc, actionKey + ':by:' + (partner?.id ?? partner?.name), () => MC_SCENE_ACTIONS[actionKey](partner, npc));
+            }
+        },
+
+        /** Records what another partner does to npc in the MC's group scene ('pussy', 'anal'), once per scene. Counts nothing
+            when partner has no cock or strap-on. */
+        partnerSceneCategory: function (category, partner, npc) {
+            const recordIt = MC_SCENE_CATEGORIES[category];
+            if (recordIt && canPenetrate(partner)) {
+                onceThisScene(npc, 'category:' + category + ':by:' + (partner?.id ?? partner?.name), () => recordIt(partner, npc));
+            }
+        },
+
+        /** Records a threesome / foursome ending ($sexAction) on everyone it reaches: girls = [1, 2(, 3)]. Anything that is
+            no ending is ignored, and so is 'double_cum': the scene records it, as it depends on who is where. */
+        groupSceneFinish: function (actionKey, ...girls) {
+            if (actionKey === 'triple_facial') {
+                girls.forEach(girl => this.mcSceneAction('cum_on_face', girl));
+                return;
+            }
+            if (!FINISHES.has(actionKey)) {
+                return;
+            }
+            this.mcSceneAction(actionKey, girls[0]);
+            if (girls.length === 2 && girls[1]?.gender === 1) {
+                if (FINISHES_WITH_MAN.includes(actionKey)) this.partnerFinish(actionKey, girls[1], girls[0]);
+            } else if (SHARED_FINISHES[girls.length === 2 ? 'threesome' : 'foursome'].includes(actionKey)) {
+                girls.slice(1).forEach(girl => this.mcSceneAction(actionKey, girl));
             }
         },
 
