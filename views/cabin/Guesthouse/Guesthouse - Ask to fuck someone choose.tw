@@ -40,7 +40,10 @@
 	<</if>>
 <</for>>
 
-<<if ($tmpGirl.horny < 20 && !($tmpGirl.traits ?? []).includes('nymphomaniac'))>>
+/* The scenes find everyone by their place in $guests, so someone who isn't a guest (e.g. Octavia) can't take part */
+<<if _k === -1>>
+	That's not something I do with your guests.
+<<elseif ($tmpGirl.horny < 20 && !($tmpGirl.traits ?? []).includes('nymphomaniac'))>>
 	I'm not in the mood, maybe some other time.
 <<elseif _interestedGuests.length == 0 && _spouseIdxs.length == 0>>
 	Didn't find anyone interested, maybe some other time.
