@@ -486,7 +486,8 @@ setup.sexActs = (function () {
             }
         },
 
-        /** Records what another partner does to npc in the MC's group scene ('pussy', 'anal'), once per scene. Counts nothing
+        /** Records what npc does or gets with another partner in the MC's group scene ('bj', 'dp', 'pussy',
+            'anal'), once per scene. Counts nothing
             when partner has no cock or strap-on. */
         partnerSceneCategory: function (category, partner, npc) {
             const recordIt = MC_SCENE_CATEGORIES[category];

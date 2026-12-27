@@ -2,7 +2,8 @@
 
 <<set _canFuck = !setup.conditionHas('temp_impotence')>>
 
-/* stats / stats2: what $tmpGirl / $tmpGirl2 does or gets with the MC; statsOther: what $tmpGirl gets from $tmpGirl2 */
+/* stats / stats2: what $tmpGirl / $tmpGirl2 does or gets with the MC; statsOther: what $tmpGirl does or gets with
+   $tmpGirl2 as the one with the cock (or strap-on); stats2Other: the same for $tmpGirl2, with $tmpGirl's */
 /* one branch per implemented partner combination; keep in sync with the table in js/sex.js (setup.sex.threesomeImplemented) */
 <<if $tmpGirl.gender === 0 && $tmpGirl2.gender === 0>>
     <<set _prefix = 'threesome_f_'>>
@@ -152,7 +153,8 @@
             positive: !$tmpGirl.virgin,
             hornyGive: (!($tmpGirl.traits ?? []).includes('analslut') ? 20 : 5),
             orConditionTrue: ($tmpGirl.traits ?? []).includes('cumslut'),
-            stats: ['pussy', 'bj']
+            stats: 'bj',
+            statsOther: 'pussy'
         },
         bj_b_anal: {
             title: 'Blowjob + girl ass fucked',
@@ -163,7 +165,8 @@
             positive: $tmpGirl.anal >= 20,
             hornyGive: (($tmpGirl.traits ?? []).includes('analslut') ? 20 : 5),
             orConditionTrue: ($tmpGirl.traits ?? []).includes('analslut') && ($tmpGirl.traits ?? []).includes('cumslut'),
-            stats: ['anal', 'bj']
+            stats: 'bj',
+            statsOther: 'anal'
         },
         pussy_pussy_lick: {
             title: 'Fuck pussy & lick pussy',
@@ -209,7 +212,7 @@
             positive2: !$tmpGirl2.virgin,
             hornyGive2: (!($tmpGirl2.traits ?? []).includes('analslut') ? 20 : 5),
             stats: 'pussy',
-            stats2: 'pussy'
+            stats2Other: 'pussy'
         },
         pussy_b_anal: {
             title: 'Fuck pussy + girl ass fucked',
@@ -219,7 +222,8 @@
             show: _canFuck && $tmpGirl.anal >= 20,
             positive: !$tmpGirl.virgin && $tmpGirl.anal >= 20,
             orConditionTrue: ($tmpGirl.traits ?? []).includes('analslut'),
-            stats: ['pussy', 'anal']
+            stats: 'pussy',
+            statsOther: 'anal'
         },
         anal_b_pussy: {
             title: 'Fuck ass + girl pussy fucked',
@@ -254,7 +258,8 @@
             positive: $tmpGirl.anal >= 20,
             hornyGive: (($tmpGirl.traits ?? []).includes('analslut') ? 20 : 5),
             orConditionTrue: ($tmpGirl.traits ?? []).includes('analslut'),
-            stats: ['anal', 'bj']
+            stats: 'anal',
+            statsOther: 'bj'
         },
         handjob_anal_reverse: {
             title: 'Handjob & get ass fucked',
@@ -263,8 +268,7 @@
             maxCorruption: 100,
             show: ($tmpGirl2.traits ?? []).includes('sadistic') && settings.gaysEnabled,
             positive2: ($tmpGirl2.traits ?? []).includes('sadistic'),
-            hornyGive2: 5,
-            stats: 'anal'
+            hornyGive2: 5
         },
         nipple_lick_anal_reverse: {
             title: 'Lick tits & get ass fucked',
@@ -275,8 +279,7 @@
             positive: true,
             hornyGive: 5,
             positive2: ($tmpGirl2.traits ?? []).includes('sadistic'),
-            hornyGive2: 5,
-            stats: 'anal'
+            hornyGive2: 5
         },
         bj_anal_reverse: {
             title: 'Blowjob & get ass fucked',
@@ -286,7 +289,7 @@
             show: ($tmpGirl2.traits ?? []).includes('sadistic') && settings.gaysEnabled,
             positive2: ($tmpGirl2.traits ?? []).includes('sadistic'),
             hornyGive2: 5,
-            stats: ['bj', 'anal']
+            stats: 'bj'
         },
         pussy_lick_anal_reverse: {
             title: 'Lick pussy & get ass fucked',
@@ -297,8 +300,7 @@
             positive: true,
             hornyGive: (!($tmpGirl.traits ?? []).includes('analslut') ? 20 : 5),
             positive2: ($tmpGirl2.traits ?? []).includes('sadistic'),
-            hornyGive2: 5,
-            stats: 'anal'
+            hornyGive2: 5
         },
         sn_anal_reverse: {
             title: 'Blowjob, lick pussy & get ass fucked',
@@ -652,7 +654,7 @@
             positive: $tmpGirl.anal >= 20,
             hornyGive: 20,
             orConditionTrue: ($tmpGirl.traits ?? []).includes('analslut'),
-            stats: 'anal'
+            statsOther: 'anal'
         },
         handjob: {
             title: 'Handjob',
@@ -669,7 +671,7 @@
             positive2: $tmpGirl2.anal >= 20,
             hornyGive2: 20,
             maxCorruption: 20,
-            stats2: 'anal'
+            stats2Other: 'anal'
         },
         handjob_b_bj: {
             title: 'Handjob + tgirl gets a blowjob',
@@ -679,7 +681,7 @@
             orConditionTrue: ($tmpGirl.traits ?? []).includes('cumslut'),
             positive2: true,
             hornyGive2: 20,
-            stats: 'bj'
+            statsOther: 'bj'
         },
         handjob_b_pussy: {
             title: 'Handjob + girl pussy fucked',
@@ -691,7 +693,7 @@
             hornyGive: (!($tmpGirl.traits ?? []).includes('analslut') ? 20 : 5),
             positive2: true,
             hornyGive2: 20,
-            stats: 'pussy'
+            statsOther: 'pussy'
         },        
         bj: {
             title: 'Blowjob',
@@ -721,7 +723,7 @@
             hornyGive2: 20,
             maxCorruption: 100,
             stats: 'bj',
-            stats2: 'anal'
+            stats2Other: 'anal'
         },
         bj_b_handjob: {
             title: 'Blowjob + tgirl gets handjob',
@@ -743,7 +745,8 @@
             hornyGive: (!($tmpGirl.traits ?? []).includes('analslut') ? 20 : 5),
             positive2: true,
             hornyGive2: 20,
-            stats: 'pussy'
+            stats: 'bj',
+            statsOther: 'pussy'
         },
         bj_b_anal: {
             title: 'Blowjob + girl ass fucked',
@@ -756,7 +759,8 @@
             positive2: true,
             hornyGive2: 20,
             orConditionTrue: ($tmpGirl.traits ?? []).includes('analslut') && ($tmpGirl.traits ?? []).includes('cumslut'),
-            stats: ['anal', 'bj']
+            stats: 'bj',
+            statsOther: 'anal'
         },
         dp: {
             title: 'Deepthroat',
@@ -787,7 +791,7 @@
             positive2: true,
             hornyGive2: 20,
             maxMcHorny: 60,
-            stats: 'bj'
+            statsOther: 'bj'
         },
         pussy: {
             title: 'Fuck pussy',
@@ -924,8 +928,7 @@
             positive: true,
             hornyGive: 5,
             positive2: ($tmpGirl2.traits ?? []).includes('sadistic'),
-            hornyGive2: 5,
-            stats: 'anal'
+            hornyGive2: 5
         },
         handjob_anal_reverse: {
             title: 'Handjob & get ass fucked',
@@ -1024,7 +1027,7 @@
             hornyGive: 5,
             maxMcHorny: 30,
             orConditionTrue: ($tmpGirl2.traits ?? []).includes('cumslut'),
-            stats2: 'bj'
+            stats2Other: 'bj'
         },
         nipple_lick_b_anal: {
             title: 'Lick nipples + tgirl gets fucked',
@@ -1035,7 +1038,7 @@
             positive: $tmpGirl.anal >= 20,
             hornyGive: 20,
             orConditionTrue: ($tmpGirl.traits ?? []).includes('analslut'),
-            stats: 'anal'
+            statsOther: 'anal'
         },
         handjob: {
             title: 'Handjob',
@@ -1080,7 +1083,7 @@
             positive: true,
             hornyGive: 20,
             stats: 'bj',
-            stats2: 'bj'
+            stats2Other: 'bj'
         },
         bj_a_pussy: {
             title: 'Blowjob + tgirl fucks pussy',
@@ -1091,7 +1094,7 @@
             positive: true,
             hornyGive: 20,
             stats: 'bj',
-            stats2: 'pussy'
+            stats2Other: 'pussy'
         },
         bj_b_anal: {
             title: 'Blowjob + tgirl gets fucked',
@@ -1174,7 +1177,7 @@
             hornyGive: 20,
             orConditionTrue: ($tmpGirl.traits ?? []).includes('analslut'),
             stats: 'anal',
-            stats2: 'bj'
+            stats2Other: 'bj'
         },
         anal_a_pussy: {
             title: 'Fuck ass + tgirl fucks pussy',
@@ -1188,7 +1191,7 @@
             positive2: true,
             hornyGive2: (!($tmpGirl2.traits ?? []).includes('analslut') ? 20 : 5),
             stats: 'anal',
-            stats2: 'pussy'
+            stats2Other: 'pussy'
         },
         anal_a_anal: {
             title: 'Fuck ass + tgirl fucks ass',
@@ -1202,7 +1205,7 @@
             positive2: $tmpGirl2.anal >= 20,
             hornyGive2: (($tmpGirl2.traits ?? []).includes('analslut') ? 20 : 5),
             stats: 'anal',
-            stats2: 'anal'
+            stats2Other: 'anal'
         },
         bj_reverse: {
             title: 'Give a blowjob',
@@ -1237,7 +1240,7 @@
             positive2: ($tmpGirl2.traits ?? []).includes('sadistic'),
             hornyGive2: 5,
             maxMcHorny: 60,
-            stats: 'anal'
+            statsOther: 'anal'
         },
         handjob_anal_reverse: {
             title: 'Handjob & get ass fucked',
@@ -1302,7 +1305,7 @@
             hornyGive: 20,
             positive2: ($tmpGirl2.traits ?? []).includes('sadistic'),
             hornyGive2: 5,
-            stats: 'anal'
+            statsOther: 'anal'
         },
         cum_on_face: {
             show: false,
