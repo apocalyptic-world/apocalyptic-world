@@ -145,7 +145,7 @@ setup.relationshipBetween = {
     /* Foursome actions are all single acts; in these the other two are on her (the texts in Texts/female/foursome.js) */
     FOURSOME_JOINED: ['kissing', 'pussy', 'anal'],
 
-    /* Did the other partners take part in this action with her? (foursomes: only $tmpGirl climaxes) */
+    /* Did the partners take part in this action together? */
     groupJoined: function(kind, action) {
         if (!action) return false;
         if (kind === 'foursome') return this.FOURSOME_JOINED.includes(action);
