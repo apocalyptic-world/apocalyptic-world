@@ -46,6 +46,9 @@ Save.onLoad.add(function (save) {
 
     let variables = save.state.history[save.state.index].variables; // shortcut to be used when we cleanup
 
+    // First, so everything below can rely on it: people without a gender get one guessed from their name and body
+    setup.gender.repairSave(save.state.history);
+
     // Migrate worldSettlements from old metadata/root-variable storage into $game.worldSettlements
     if (save.metadata && save.metadata.worldSettlements && save.metadata.worldSettlements.length > 0) {
         variables.game.worldSettlements = save.metadata.worldSettlements;
