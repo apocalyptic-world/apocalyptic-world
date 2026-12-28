@@ -1150,7 +1150,14 @@ setup.settlements = {
 				}
 			},
 			function () { setup.settlements.modifyRelationship(s, 3, 'Settlement prospering'); setup.settlements.logEvent(s, 'The settlement is doing well this season.'); },
-			function () { s.resources.metal = (s.resources.metal || 0) + window.randomInteger(5, 15); setup.settlements.logEvent(s, 'Scavengers returned with a supply cache.'); },
+			function () {
+				// Cache a good this settlement actually deals in, so it never ends up holding a
+				// resource it can't trade away or be donated (e.g. a cult stuck with dead metal).
+				var cacheGoods = (setup.settlements.typeConfig[s.type] || {}).tradeGoods || [];
+				var cacheRes   = cacheGoods.length ? cacheGoods[window.randomInteger(0, cacheGoods.length - 1)] : 'metal';
+				s.resources[cacheRes] = (s.resources[cacheRes] || 0) + window.randomInteger(5, 15);
+				setup.settlements.logEvent(s, 'Scavengers returned with a supply cache.');
+			},
 			function () {
 				s.population = Math.max(1, s.population - window.randomInteger(1, 3));
 				s.resources.food = Math.max(0, (s.resources.food || 0) - window.randomInteger(5, 20));
