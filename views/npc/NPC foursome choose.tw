@@ -2,7 +2,23 @@
 
 <<set _eligible = [], _foursomeLoc = $tmpGirl.location>>
 
-<<if _foursomeLoc === 'church'>>
+<<if setup.spouseRoom.inBedroom($tmpGirl)>>
+	/* A wife in the MC's room: who's around depends on the hour (setup.spouseRoom.bedroomPool) */
+	<<set _fcPool = setup.spouseRoom.bedroomPool($tmpGirl, _charactersInLocation)>>
+	<<for _fci range _fcPool.guests>>
+		<<set _fcg = $guests[_fci]>>
+		<<if _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
+		<<if !setup.percentageChance(setup.sexChance(_fcg))>><<continue>><</if>>
+		<<run _eligible.push({type: 'guest', id: _fci})>>
+	<</for>>
+	<<for _fci range _fcPool.chars>>
+		<<set _fcg = $characters[_fci]>>
+		<<if !_fcg || _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
+		<<if !setup.percentageChance(setup.sexChance(_fcg))>><<continue>><</if>>
+		<<run _eligible.push({type: 'char', id: _fci})>>
+	<</for>>
+
+<<elseif _foursomeLoc === 'church'>>
 	<<for _fci, _fcg range $guests>>
 		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
 		<<if _fcg.assignedTo !== 'church' || !setup.isAtWork(_fcg, $weather)>><<continue>><</if>>
@@ -77,7 +93,7 @@
 		<table id="slaves" class="npc-list">
 		<<for _fentry range _eligible>>
 			<<capture _fentry>>
-				<<set _fnpc = _fentry.type === 'guest' ? $guests[_fentry.id] : $slaves[_fentry.id]>>
+				<<set _fnpc = _fentry.type === 'guest' ? $guests[_fentry.id] : (_fentry.type === 'char' ? $characters[_fentry.id] : $slaves[_fentry.id])>>
 				<tr class="item">
 					<td>
 						<<=setup.displayName(_fnpc)>> <<=setup.npcListInfo(_fnpc)>>
@@ -94,7 +110,7 @@
 		</table>
 	<<else>>
 		<<set _remaining = _eligible.filter(function(e) { return !(e.type === $foursomePickedFirst.type && e.id === $foursomePickedFirst.id); })>>
-		<<set _fpFirstNpc = $foursomePickedFirst.type === 'guest' ? $guests[$foursomePickedFirst.id] : $slaves[$foursomePickedFirst.id]>>
+		<<set _fpFirstNpc = $foursomePickedFirst.type === 'guest' ? $guests[$foursomePickedFirst.id] : ($foursomePickedFirst.type === 'char' ? $characters[$foursomePickedFirst.id] : $slaves[$foursomePickedFirst.id])>>
 		<<if _remaining.length < 1>>
 			Not enough willing participants left.
 			<br /><br />
@@ -110,7 +126,7 @@
 			<table id="slaves" class="npc-list">
 			<<for _rentry range _remaining>>
 				<<capture _rentry, _fpFirstNpc>>
-					<<set _rnpc = _rentry.type === 'guest' ? $guests[_rentry.id] : $slaves[_rentry.id]>>
+					<<set _rnpc = _rentry.type === 'guest' ? $guests[_rentry.id] : (_rentry.type === 'char' ? $characters[_rentry.id] : $slaves[_rentry.id])>>
 					<tr class="item">
 						<td>
 							<<=setup.displayName(_rnpc)>> <<=setup.npcListInfo(_rnpc)>>
@@ -120,6 +136,9 @@
 								<<if $foursomePickedFirst.type === 'guest'>>
 									<<set $guestId2 = $foursomePickedFirst.id>>
 									<<unset $slaveId2, $charId2>>
+								<<elseif $foursomePickedFirst.type === 'char'>>
+									<<set $charId2 = $foursomePickedFirst.id>>
+									<<unset $guestId2, $slaveId2>>
 								<<else>>
 									<<set $slaveId2 = $foursomePickedFirst.id>>
 									<<unset $guestId2, $charId2>>
@@ -128,11 +147,14 @@
 								<<if _rentry.type === 'guest'>>
 									<<set $guestId3 = _rentry.id>>
 									<<unset $slaveId3, $charId3>>
+								<<elseif _rentry.type === 'char'>>
+									<<set $charId3 = _rentry.id>>
+									<<unset $guestId3, $slaveId3>>
 								<<else>>
 									<<set $slaveId3 = _rentry.id>>
 									<<unset $guestId3, $charId3>>
 								<</if>>
-								<<set $tmpGirl3 = _rentry.type === 'guest' ? $guests[_rentry.id] : $slaves[_rentry.id]>>
+								<<set $tmpGirl3 = _rentry.type === 'guest' ? $guests[_rentry.id] : (_rentry.type === 'char' ? $characters[_rentry.id] : $slaves[_rentry.id])>>
 								<<unset $foursomePickedFirst, $charId, $slaveId>>
 								<<set $tmpGirlViewBack = 'NPC view - guest'>>
 								<<foursome $tmpGirl $tmpGirl2 $tmpGirl3>>

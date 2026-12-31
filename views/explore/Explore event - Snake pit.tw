@@ -10,7 +10,7 @@
 <br />
 <<if $tmpEvent.outcome>>
 <<if $tmpEvent.outcome === 'rescued' && _npc>>
-    You pulled <<=setup.displayName(_npc)>> out of the snake pit and sent <<=setup.pronounceWho(_npc)>> home to recover.
+    You pulled <<=setup.displayName(_npc)>> out of the snake pit and sent <<=setup.pronounceWho(_npc)>><<if $game.location.hospital ?? false>> to the hospital<<else>> home<</if>> to recover.
 <<else>>
     The snake pit is behind you now. There is nothing more to do here.
 <</if>>
@@ -62,7 +62,10 @@ It's deep enough that the fall alone must have hurt, but worse still, the pit is
         <<companionRemoveItem _randomCompanion>>
         <<set $tmpEvent.outcome = 'rescued'>>
         <br /><br />
-        <strong><<=setup.displayName(_npc)>> has a snake bite and went home to recover.</strong>
+        <<=setup.displayName(_npc)>> is pale and shaking, and the bites are already swelling. <<=setup.pronounceWhat(_npc, true)>> is in no shape to keep going, so <<=setup.pronounceWhat(_npc)>> leaves your party for now.
+        You get <<=setup.pronounceWho(_npc)>> back to the settlement<<if $game.location.hospital ?? false>> and straight to the hospital<<else>> to rest<</if>>.
+        <br /><br />
+        <<=setup.recoveryNote(_npc)>>
         <br /><br />
         <<link 'Leave'>>
             <<goto 'Outside'>>
@@ -75,7 +78,7 @@ It's deep enough that the fall alone must have hurt, but worse still, the pit is
 <div id="option_leave">
     <<linkreplace _linkLeave>>
         <<run $('#option_help, #option_help_desc').hide()>>
-        You stand at the edge of the pit, watching your companion struggle amidst the writhing snakes. The desperation in his eyes tugs at your heart, but the cold logic of survival prevails. 
+        You stand at the edge of the pit, watching your companion struggle amidst the writhing snakes. The desperation in <<=setup.pronounceWhos(_npc)>> eyes tugs at your heart, but the cold logic of survival prevails. 
         The wasteland is harsh and unforgiving, and you cannot risk your own life and the lives of your remaining companions for a single person, no matter how much it pains you.
         <br /><br />
         As you leave, the sound of your fallen comrade’s cries fades into the distance.

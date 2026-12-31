@@ -13,7 +13,7 @@
 <<set _pronWho = setup.pronounceWho(_victim)>>
 The dim light of dawn filters through the makeshift windows of your camp as you go over the daily plans with your small team. 
 The air carries a slight chill, a reminder of the ever-present uncertainty of this new world. Suddenly, the sound of hurried footsteps echoes through the camp. 
-You look up to see one of the forest workers, sweat dripping from his brow and eyes wide with panic, rushing toward you.
+You look up to see one of the forest workers, sweat dripping from <<=setup.pronounceWhos(_npc)>> brow and eyes wide with panic, rushing toward you.
 <br /><br />
 <<sayNpc _npc>>
     You gotta come quick! It's <<=setup.displayName(_victim)>>! <<=_pronWhat>>'s been crushed by a tree! _pronWhat's stuck and we can't get <<=_pronWho>> out!
@@ -58,12 +58,14 @@ The other workers are gathered around, their faces etched with concern and helpl
             <br />
             Together, you and the team heave, using every bit of strength to shift the massive trunk just enough to free <<=setup.displayName(_victim)>>.
             <br />
-            You rush <<=_pronWho>>  back to the camp with broken bones.
+            You rush <<=_pronWho>> back to the camp with broken bones.
             <<set _victim.sick = {
                 days: 30,
                 desc: 'Broken bones',
                 id: 'broken_bones'
             }>>
+            <br /><br />
+            <<=setup.recoveryNote(_victim)>>
             <<run $('#option_leave').show()>>
             <br /><br />
         <</linkreplace>>
