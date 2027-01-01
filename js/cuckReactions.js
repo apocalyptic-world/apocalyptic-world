@@ -13,6 +13,10 @@
  * LINES[key][tier]: key is the sex action (ALIASES share keys), 'climax' / 'pre_climax' by her horny like Reactions,
  * or 'generic'. %mcName% / %McName% become what the husband calls the MC, %wife% her name.
  * A feral husband gets a body-language bubble from FERAL instead (no tiers).
+ *
+ * The other way around, a wife watching the MC with her husband uses WIFE_LINES / WIFE_FERAL, under the same rules:
+ * 'low' is hurt and jealous, 'mid' is shocked but curious, 'high' is eager and encouraging. %husband% is his name.
+ * A man can have several wives (family.wives); one of those present is picked for each reaction.
  */
 setup.cuckReactions = {
 	CHANCE: 35,
@@ -33,53 +37,75 @@ setup.cuckReactions = {
 
 	/** Her husband if he's watching this scene (adults only, consenting scenes only), or null */
 	watcher(wife, V = variables()) {
-		const husbandId = wife?.family?.husband;
-		if (!husbandId || husbandId === 'mc' || V.sexForced || setup.getAge(wife) < 18) return null;
-		const atHome = (V.guests ?? []).find(npc => npc && String(npc.id) === String(husbandId));
-		const husband = atHome ?? (V.slaves ?? []).find(npc => npc && String(npc.id) === String(husbandId));
-		if (!husband || husband.id === wife.id || setup.getAge(husband) < 18) return null;
-		return this.present(wife, husband, !!atHome, V) ? husband : null;
+		return this.watchingSpouse(wife, wife?.family?.husband, V);
 	},
 
-	/** Is husband where the scene with wife is happening? */
-	present(wife, husband, isGuest, V) {
-		if (typeof husband.sick !== 'undefined' && (V.game?.location?.hospital ?? false)) return false;
-		const atWork = setup.isAtWork(husband, V.weather);
-		if (wife.location === 'bedroom' && V.tmpGirlBack === 'Guest house') {
-			return isGuest && !atWork && husband.location !== 'school' && setup.churchEncounters.awake(husband);
+	/** His wives who are watching this scene, same rules as watcher */
+	watchingWives(husband, V = variables()) {
+		return (husband?.family?.wives ?? []).map(id => this.watchingSpouse(husband, id, V)).filter(wife => wife !== null);
+	},
+
+	/** Who reacts to the MC having sex with partner: the watching husband, or one of the watching wives, or null */
+	spouseWatcher(partner, V = variables()) {
+		const husband = this.watcher(partner, V);
+		if (husband) return husband;
+		const wives = this.watchingWives(partner, V);
+		return wives.length > 0 ? wives[Math.floor(Math.random() * wives.length)] : null;
+	},
+
+	/** The spouse of partner with this id, if watching this scene, or null */
+	watchingSpouse(partner, spouseId, V) {
+		if (!spouseId || spouseId === 'mc' || V.sexForced || setup.getAge(partner) < 18) return null;
+		const atHome = (V.guests ?? []).find(npc => npc && String(npc.id) === String(spouseId));
+		const spouse = atHome ?? (V.slaves ?? []).find(npc => npc && String(npc.id) === String(spouseId));
+		if (!spouse || spouse.id === partner.id || setup.getAge(spouse) < 18) return null;
+		return this.present(partner, spouse, !!atHome, V) ? spouse : null;
+	},
+
+	/** Is spouse where the scene with partner is happening? */
+	present(partner, spouse, isGuest, V) {
+		if (typeof spouse.sick !== 'undefined' && (V.game?.location?.hospital ?? false)) return false;
+		const atWork = setup.isAtWork(spouse, V.weather);
+		if (partner.location === 'bedroom' && V.tmpGirlBack === 'Guest house') {
+			return isGuest && !atWork && spouse.location !== 'school' && setup.churchEncounters.awake(spouse);
 		}
-		return !!husband.assignedTo && husband.assignedTo === wife.location && atWork;
+		return !!spouse.assignedTo && spouse.assignedTo === partner.location && atWork;
 	},
 
-	tier(husband) {
-		const sub = husband.sub ?? 0;
+	tier(spouse) {
+		const sub = spouse.sub ?? 0;
 		let tier = sub < this.LOW_SUB ? 0 : (sub < this.HIGH_SUB ? 1 : 2);
-		if ((husband.relationship ?? 0) >= this.BUMP_RELATIONSHIP) tier = Math.min(tier + 1, 2);
+		if ((spouse.relationship ?? 0) >= this.BUMP_RELATIONSHIP) tier = Math.min(tier + 1, 2);
 		return ['low', 'mid', 'high'][tier];
 	},
 
-	/** { text, feral } for husband watching wife during action, or null */
-	reaction(wife, husband, action, V = variables()) {
-		const horny = wife.horny ?? 0;
+	/** { text, feral } for spouse (partner's husband, or one of his wives) watching partner during action, or null */
+	reaction(partner, spouse, action) {
+		const isWife = String(spouse.id) !== String(partner.family?.husband);
+		const linesByKey = isWife ? this.WIFE_LINES : this.LINES;
+		const feralByKey = isWife ? this.WIFE_FERAL : this.FERAL;
+		const has = name => Object.prototype.hasOwnProperty.call(linesByKey, name);
+		const horny = partner.horny ?? 0;
 		let key;
 		if (horny >= 100 && setup.percentageChance(90)) key = 'climax';
 		else if (horny >= 80 && setup.percentageChance(50)) key = 'pre_climax';
 		else {
-			key = this.ALIASES[action] ?? action;
-			if (!Object.prototype.hasOwnProperty.call(this.LINES, key)) key = 'generic';
+			// an action's own lines come before its alias (WIFE_LINES has bj_reverse and anal_reverse)
+			key = has(action) ? action : (this.ALIASES[action] ?? action);
+			if (!has(key)) key = 'generic';
 		}
 		const pick = list => list[Math.floor(Math.random() * list.length)];
-		if ((husband.traits ?? []).includes('feral')) {
-			return { feral: true, text: pick(this.FERAL[key] ?? this.FERAL.generic) };
+		if ((spouse.traits ?? []).includes('feral')) {
+			return { feral: true, text: pick(feralByKey[key] ?? feralByKey.generic) };
 		}
-		const lines = this.LINES[key][this.tier(husband)];
+		const lines = linesByKey[key][this.tier(spouse)];
 		if (!lines?.length) return null;
 		return {
 			feral: false,
 			text: pick(lines)
-				.replace(/%McName%/g, setup.npc.mcName(husband, true))
-				.replace(/%mcName%/g, setup.npc.mcName(husband, false))
-				.replace(/%wife%/g, wife.name)
+				.replace(/%McName%/g, setup.npc.mcName(spouse, true))
+				.replace(/%mcName%/g, setup.npc.mcName(spouse, false))
+				.replace(isWife ? /%husband%/g : /%wife%/g, partner.name)
 		};
 	},
 
@@ -454,6 +480,305 @@ setup.cuckReactions = {
 				"*watching eagerly* You're so good with her, %mcName%.",
 				"*smiling* She's so happy with you.",
 				"That's it...  treat her right, %mcName%."
+			]
+		}
+	},
+
+	/** A feral wife watching her husband, like FERAL */
+	WIFE_FERAL: {
+		climax: [
+			"goes rigid as he cries out, then answers with a long, wavering howl",
+			"bares her teeth at you, then sinks back down, eyes never leaving him",
+			"creeps up and sniffs at his sweat-soaked skin, whining softly"
+		],
+		pre_climax: [
+			"edges closer on all fours, nostrils flaring at his scent",
+			"rocks on her heels, breathing as fast as he is",
+			"digs her nails into the floor, staring at him with wide, dark eyes"
+		],
+		generic: [
+			"watches from the corner, head tilted, eyes fixed on him",
+			"lets out a low, possessive growl, then falls silent and keeps watching",
+			"edges closer, then backs away again, unable to settle",
+			"circles the two of you slowly, then drops into a crouch to stare"
+		]
+	},
+
+	/** A wife watching her husband, like LINES. No lines for acts that need a woman's body: those fall back to generic. */
+	WIFE_LINES: {
+		anal: {
+			low: [
+				"*arms wrapped around herself* He told me he was tired tonight.",
+				"*voice tight* He never makes those sounds with me.",
+				"*staring* So this is what he wanted all along.  He could have said something.",
+				"*bitterly* Take your time, %mcName%.  I'm only his wife."
+			],
+			mid: [
+				"*wide-eyed* He's really letting you...  I had no idea he'd like that.",
+				"*blushing* Why am I still looking?",
+				"*quietly* Look at his face, %mcName%...  I've never seen him let go like that.",
+				"*fidgeting with her ring* I should be furious.  *leaning closer* I'll be furious later."
+			],
+			high: [
+				"*eagerly* Deeper, %mcName%!  Look how much he loves it!",
+				"*smiling* That's it, %husband%...  relax and let him in.",
+				"*breathless* You look so good together...  don't stop on my account.",
+				"*biting her lip* He's always the one on top with me...  I like him better like this."
+			]
+		},
+
+		anal_reverse: {
+			low: [
+				"*hurt* He hasn't taken me like that in months, %mcName%.",
+				"*jaw tight* So that's where all his energy goes.",
+				"*looking away, then back* He never holds my hips like that."
+			],
+			mid: [
+				"*staring* You're letting my husband do that to you, %mcName%?",
+				"*flushed* I didn't know he had that in him...  *quietly* or that you'd want it in you.",
+				"*breathing faster* So that's what he looks like from the outside..."
+			],
+			high: [
+				"*eagerly* Harder, %husband%!  Show him what I get to enjoy!",
+				"*grinning* He's good, isn't he, %mcName%?  I'm glad I'm not the only one who knows.",
+				"*watching closely* Don't hold back, %husband%...  he can take it."
+			]
+		},
+
+		bj: {
+			low: [
+				"*crossing her arms* On his knees.  He won't even kneel to help me with the laundry.",
+				"*quietly* He looks happier down there than he has all week.",
+				"*bitterly* I kiss that mouth, %mcName%.",
+				"*turning away, then glancing back* ...He's not even embarrassed."
+			],
+			mid: [
+				"*hand over her mouth* He's...  he's actually good at that.",
+				"*blushing* I didn't know he liked...  that.  Why am I still looking?",
+				"*tilting her head* Is that how I look when I do it?",
+				"*quietly* He's so focused on you, %mcName%..."
+			],
+			high: [
+				"*eagerly* Use your tongue, %husband%, just like I do for you!",
+				"*smiling* He's a fast learner, %mcName%.  He had a good teacher.",
+				"*kneeling down for a better look* Take a little more, honey...  you can do it.",
+				"*breathless* My husband with his mouth full of you...  I could watch this all day."
+			]
+		},
+
+		bj_reverse: {
+			low: [
+				"*hurt* He told me he wasn't in the mood when I offered.",
+				"*muttering* I suppose you do it better, %mcName%.",
+				"*arms folded* That's supposed to be mine."
+			],
+			mid: [
+				"*staring* You're the one on your knees, %mcName%?  I didn't expect that.",
+				"*flushed* He's gripping the sheets...  what are you doing that I don't?",
+				"*quietly* I should look away.  *doesn't*"
+			],
+			high: [
+				"*eagerly* He loves it when you go slow at the tip, %mcName%.  Trust me.",
+				"*smiling* Look at him, he's never been that hard for me.",
+				"*laughing softly* Leave a little for me, %mcName%...  or don't."
+			]
+		},
+
+		dp: {
+			low: [
+				"*wincing* He complains when I cook with too much pepper, but that he can swallow.",
+				"*staring* All the way down...  for you.",
+				"*voice low* He'd never go to that much trouble for me."
+			],
+			mid: [
+				"*wide-eyed* Where is he putting all of that?",
+				"*touching her own throat* I can't even do that...",
+				"*quietly* Breathe, %husband%...  gods, look at him."
+			],
+			high: [
+				"*eagerly* All the way, %husband%!  I knew you could!",
+				"*admiring* He takes you deeper than I ever could, %mcName%.",
+				"*smiling* Look at those watery eyes...  he's so proud of himself."
+			]
+		},
+
+		sn: {
+			low: [
+				"*jaw clenched* Both of you at once.  And nothing left for me.",
+				"*hurt* He always says that position hurts his neck."
+			],
+			mid: [
+				"*blushing* I don't even know where to look...",
+				"*quietly* You two fit together a little too well..."
+			],
+			high: [
+				"*eagerly* Don't let him win, %husband%!  Make him cum first!",
+				"*grinning* My two favorite men, with their mouths full."
+			]
+		},
+
+		handjob: {
+			low: [
+				"*watching his hand* He's gentler with you than he is with me.",
+				"*muttering* Of course he knows how to do that.",
+				"*twisting her ring* That's the hand with the wedding ring on it, %mcName%."
+			],
+			mid: [
+				"*flushed* He really knows what he's doing...",
+				"*leaning forward* He keeps looking up to see if you like it...",
+				"*quietly* It's only his hand.  *swallowing* So why is my heart racing?"
+			],
+			high: [
+				"*eagerly* A little faster, %husband%...  look, he likes that!",
+				"*smiling* He has wonderful hands, doesn't he, %mcName%?",
+				"*admiring* You barely fit in his grip, %mcName%..."
+			]
+		},
+
+		kissing: {
+			low: [
+				"*eyes wet* That's how he kissed me on our wedding day.",
+				"*bristling* I could forgive the rest.  Not that.",
+				"*clears her throat, but neither of you stops*"
+			],
+			mid: [
+				"*touching her lips* He closes his eyes for you, too...",
+				"*blushing* It's strange, seeing him kiss a man...  *quietly* strange, but not bad.",
+				"*unsure* Should I...  should I leave you two alone?  *doesn't move*"
+			],
+			high: [
+				"*sighing happily* You're beautiful together.",
+				"*smiling* He's a good kisser, isn't he, %mcName%?  Enjoy him.",
+				"*softly* Kiss him again, %mcName%...  he melts when you do that."
+			]
+		},
+
+		_ass_play: {
+			low: [
+				"*frowning* He jumps out of bed if I so much as touch him there.",
+				"*tense* And he's just letting you."
+			],
+			mid: [
+				"*blinking* He likes that?  He never told me he liked that.",
+				"*flushed* He's pushing back against you, %mcName%..."
+			],
+			high: [
+				"*taking mental notes* So that's the spot...  thank you, %mcName%.",
+				"*eagerly* Keep teasing him, %mcName%, he's squirming!"
+			]
+		},
+
+		_fisting: {
+			low: [
+				"*pale* Your whole hand...  he'll be useless for days.",
+				"*looking away* I can't watch this.  *watches*"
+			],
+			mid: [
+				"*hoarse* How is that even possible?",
+				"*gripping her skirt* Is he all right?  He sounds...  very all right."
+			],
+			high: [
+				"*breathless* Your whole hand, %mcName%...  and he's asking for more!",
+				"*stroking his hair* You're doing so well, %husband%."
+			]
+		},
+
+		cum_in_ass: {
+			low: [
+				"*going very still* ...You finished inside my husband.",
+				"*voice tight* And tonight he'll come back to my bed like nothing happened."
+			],
+			mid: [
+				"*staring* He's shivering...  did it feel that good?",
+				"*hoarse* I can see it running down his thigh..."
+			],
+			high: [
+				"*eagerly* Fill him up, %mcName%!  He's earned it.",
+				"*smiling* He'll be thinking about you every time he sits down tomorrow."
+			]
+		},
+
+		_cum_on_body: {
+			low: [
+				"*flat* I'm not washing that off him.",
+				"*jaw tight* He's smiling.  Covered in you, and smiling."
+			],
+			mid: [
+				"*wide-eyed* There's so much of it...",
+				"*quietly* It suits him.  *blushing* I can't believe I said that."
+			],
+			high: [
+				"*admiring* You made a proper mess of him, %mcName%.  He looks wonderful.",
+				"*laughing softly* Hold still, %husband%...  I want to remember this."
+			]
+		},
+
+		_cum_oral: {
+			low: [
+				"*staring* He swallowed.  And he makes faces at my soup.",
+				"*bitterly* Don't you dare kiss me tonight, %husband%."
+			],
+			mid: [
+				"*swallowing along with him* He...  he didn't even hesitate.",
+				"*flushed* He's licking his lips...  does he like the taste?"
+			],
+			high: [
+				"*eagerly* Every drop, %husband%!  It's rude to leave any.",
+				"*smiling* Come here and kiss me, %husband%...  I want a taste too."
+			]
+		},
+
+		climax: {
+			low: [
+				"*tears in her eyes* He's never lost control like that with me.",
+				"*bitterly* Congratulations, %mcName%.  You know my husband better than I do.",
+				"*staring at his shaking body* ...I thought I knew every sound he makes."
+			],
+			mid: [
+				"*hand on her chest* He came so hard...  I didn't know he could.",
+				"*breathing as fast as he is* Gods, %husband%...",
+				"*blushing* I think...  I think I'd like to see that again."
+			],
+			high: [
+				"*eagerly* Yes!  Cum for him, %husband%!  Let it all out!",
+				"*beaming* Look at him shake, %mcName%...  you did that.",
+				"*breathless* Thank you, %mcName%...  I love seeing him this happy."
+			]
+		},
+
+		pre_climax: {
+			low: [
+				"*biting her lip* I know that look.  He's close.  *quietly* It used to be for me.",
+				"*tense* Just finish him, %mcName%.  I can't take much more of this.",
+				"*clutching her sleeves* He's trembling..."
+			],
+			mid: [
+				"*holding her breath* He's almost there, isn't he?",
+				"*flushed* He's begging...  he never begs.",
+				"*leaning in* His toes are curling..."
+			],
+			high: [
+				"*eagerly* He's so close, %mcName%!  Don't you dare stop now!",
+				"*whispering* Let go, %husband%...  I want to see it.",
+				"*watching rapt* That's the face, %mcName%...  just a little more!"
+			]
+		},
+
+		generic: {
+			low: [
+				"*watching with folded arms, lips pressed together*",
+				"He told me he was tired tonight.",
+				"*twisting her wedding ring, eyes on the two of you*"
+			],
+			mid: [
+				"*blushing, peeking through her fingers*",
+				"I should go.  *stays exactly where she is*",
+				"*quietly* I didn't know he liked this..."
+			],
+			high: [
+				"*watching eagerly* Take good care of him, %mcName%.",
+				"*smiling* He's so happy with you.",
+				"Don't mind me...  I'm enjoying the view."
 			]
 		}
 	}
