@@ -2,7 +2,7 @@
 <h1 class="ptitle"><<=$game.cabinName ?? ''>></h1>
 <br />
 <<set _ltT = $game.loyaltyTrial>>
-<<set _ltNpc = _ltT ? $guests.find(function (g) { return g.id === _ltT.guestId; }) : null>>
+<<set _ltNpc = _ltT ? setup.npcs.byId(_ltT.guestId, 'guest') : null>>
 <<if !_ltNpc>>
 	<<unset $game.loyaltyTrial>>
 	<<goto 'Wood cabin'>>

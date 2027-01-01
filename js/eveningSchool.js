@@ -204,8 +204,7 @@ setup.eveningSchool = {
 
     /** Everyone enrolled in cls (guests, then slaves), whether or not they're in class right now. */
     enrolledIn: function (cls) {
-        const v = variables();
-        return (v.guests ?? []).concat(v.slaves ?? []).filter(npc => npc.teach === cls && this.isEnrolled(npc));
+        return setup.npcs.all().filter(npc => npc.teach === cls && this.isEnrolled(npc));
     },
 
     /** Status line for the School bulletin notice, shown whenever no evening session is running. */
@@ -368,10 +367,9 @@ setup.eveningSchool = {
     nightlyLearning: function () {
         const night = this.night;
         if (!night) return;
-        const v = variables();
         const has = (npc, ...traits) => traits.some(t => setup.personality.has(npc, t));
 
-        for (const npc of (v.guests ?? []).concat(v.slaves ?? [])) {
+        for (const npc of setup.npcs.all()) {
             if (!night.attended.has(npc.id) || this.isInstructor(npc)) continue;
             const cls = npc.teach;
             const instructorId = night.instructors[cls];

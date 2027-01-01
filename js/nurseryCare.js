@@ -43,8 +43,7 @@ setup.nurseryCare = {
 
     /** Everyone assigned to the job, on shift or not */
     caretakers: function () {
-        const v = variables();
-        return (v.guests ?? []).concat(v.slaves ?? []).filter(npc => npc.assignedTo === 'caretaker');
+        return setup.npcs.all().filter(npc => npc.assignedTo === 'caretaker');
     },
 
     onDuty: function () {
@@ -234,8 +233,7 @@ setup.nurseryCare = {
 
     /** Someone who left the job gives up their ward, as does anyone whose ward grew up or left the nursery */
     clearLapsedWards: function () {
-        const v = variables();
-        for (const npc of (v.guests ?? []).concat(v.slaves ?? [])) {
+        for (const npc of setup.npcs.all()) {
             if (npc.nurseryCare?.ward && (npc.assignedTo !== 'caretaker' || !this.wardOf(npc))) {
                 npc.nurseryCare.ward = null;
             }

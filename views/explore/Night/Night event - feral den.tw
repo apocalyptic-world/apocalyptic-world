@@ -80,7 +80,7 @@ One of them was awake. <<= _fdHe>> was crouched at the mouth of the underpass, p
 <<set _nightBack = setup.night.backPassage()>>
 /* already captured or killed on the generic Fight - won screen */
 <<set _fdFought = $prevFight?.defeatedEnemies?.[0]>>
-<<if !$nightFeral || (_fdFought && (_fdFought.killed || $slaves.some(s => s.id === _fdFought.id)))>>
+<<if !$nightFeral || (_fdFought && (_fdFought.killed || setup.npcs.byId(_fdFought.id, 'slave') !== null))>>
 	<<unset $nightFeral>>
 	<<goto _nightBack>>
 <</if>>

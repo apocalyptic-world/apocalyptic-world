@@ -37,11 +37,10 @@ setup.firstWords.arrivalDay = function (npc, day) {
 };
 
 setup.firstWords.candidates = function (day) {
-    const v = variables();
     const teacher = setup.firstWords.hasTeacher();
     const needPlay = teacher ? Math.ceil(setup.firstWords.MIN_PLAY_DAYS / 2) : setup.firstWords.MIN_PLAY_DAYS;
     const needStay = teacher ? Math.ceil(setup.firstWords.MIN_STAY_DAYS / 2) : setup.firstWords.MIN_STAY_DAYS;
-    return (v.guests ?? []).concat(v.slaves ?? []).filter(function (npc) {
+    return setup.npcs.all().filter(function (npc) {
         if (!(npc.traits ?? []).includes('feral') || setup.getAge(npc) < 18 || typeof npc.sick !== 'undefined') {
             return false;
         }

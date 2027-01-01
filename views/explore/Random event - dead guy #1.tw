@@ -195,7 +195,7 @@ He drops into a fighting crouch and starts closing the distance. Not running —
 			<</link>>
 		</div>
 		<</if>>
-		<<if ($game.location.basement ?? false) && $slaves.length < $basementLimit && !$slaves.some(function(s) { return s.id === $dg1Feral.id; })>>
+		<<if ($game.location.basement ?? false) && $slaves.length < $basementLimit && setup.npcs.byId($dg1Feral.id, 'slave') === null>>
 		<div id="dg1s_capture">
 			<<set _captureName = 'Capture as slave'>>
 			<<linkreplace `_captureName`>>
@@ -366,7 +366,7 @@ He's crouched at the treeline, patient and still. Not approaching. Not leaving e
 	<br /><br />
 
 	<div id="dg1w_opts">
-		<<if ($game.location.basement ?? false) && $slaves.length < $basementLimit && !$slaves.some(function(s) { return s.id === $tmpGirl.id; })>>
+		<<if ($game.location.basement ?? false) && $slaves.length < $basementLimit && setup.npcs.byId($tmpGirl.id, 'slave') === null>>
 		<div id="dg1w_capture">
 			<<set _captureName = 'Capture as slave'>>
 			<<linkreplace `_captureName`>>
@@ -404,7 +404,7 @@ He's crouched at the treeline, patient and still. Not approaching. Not leaving e
 <br /><br />
 
 <div id="dg1as_opts">
-	<<if $dg1Path == 'subdue' && ($game.location.basement ?? false) && $slaves.length < $basementLimit && !$slaves.some(function(s) { return s.id === $tmpGirl.id; })>>
+	<<if $dg1Path == 'subdue' && ($game.location.basement ?? false) && $slaves.length < $basementLimit && setup.npcs.byId($tmpGirl.id, 'slave') === null>>
 	<div id="dg1as_capture">
 		<<set _captureName = 'Capture as slave'>>
 		<<linkreplace `_captureName`>>

@@ -37,7 +37,7 @@ setup.hunterMishap = {
     /** After the guest loop and its removals */
     resolve: function () {
         const hunters = this.out
-            .map(id => (variables().guests ?? []).find(g => g.id === id))
+            .map(id => setup.npcs.byId(id, 'guest'))
             .filter(Boolean);
         this.out = [];
         const accidents = [];

@@ -39,7 +39,7 @@ setup.brokenGuest.nightly = function (day) {
 /** The guest the event is about, or null when she is gone by the morning. */
 setup.brokenGuest.npc = function () {
     const e = variables().game.brokenGuest;
-    return e ? (variables().guests ?? []).find(g => g.id === e.guestId) ?? null : null;
+    return e ? setup.npcs.byId(e.guestId, 'guest') : null;
 };
 
 /** What she wrecked: up to 5 food from storage or the backpack (no shop storage = backpack). */
