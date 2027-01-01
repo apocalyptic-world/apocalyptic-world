@@ -145,7 +145,7 @@ setup.relationshipBetween = {
     /* Foursome actions are all single acts; in these the other two are on her (the texts in Texts/female/foursome.js) */
     FOURSOME_JOINED: ['kissing', 'pussy', 'anal'],
 
-    /* Did the other partners take part in this action with her? (only $tmpGirl climaxes in these scenes) */
+    /* Did the partners take part in this action together? */
     groupJoined: function(kind, action) {
         if (!action) return false;
         if (kind === 'foursome') return this.FOURSOME_JOINED.includes(action);
@@ -154,7 +154,7 @@ setup.relationshipBetween = {
     },
 
     /* After one action: npcs = [$tmpGirl, $tmpGirl2, ...]; enjoyed = at least one of them liked the action (its positive
-       flags); climaxed = $tmpGirl climaxed on it. Returns { bond, climax }: what each pair gained with each other, and the
+       flags); climaxed = $tmpGirl climaxed on it, or a list of the npcs who did. Returns { bond, climax }: what each pair gained with each other, and the
        climax bond given (0 when none). The per-scene tally lives in $sexActsThisScene, reset by setup.sexActs.startScene. */
     afterGroupAction: function(npcs, kind, action, enjoyed, climaxed) {
         const result = { bond: 0, climax: 0 };
@@ -179,8 +179,13 @@ setup.relationshipBetween = {
                 result.bond = bond;
             }
         }
-        if (climaxed && group[0] === npcs[0] && this.groupJoined(kind, action)) {
-            for (const partner of group.slice(1)) like(group[0], partner, this.SEX_CLIMAX_BOND);
+        const climaxers = (Array.isArray(climaxed) ? climaxed : [climaxed ? npcs[0] : null]).filter(npc => group.includes(npc));
+        if (climaxers.length > 0 && this.groupJoined(kind, action)) {
+            for (const climaxer of climaxers) {
+                for (const partner of group) {
+                    if (partner !== climaxer) like(climaxer, partner, this.SEX_CLIMAX_BOND);
+                }
+            }
             result.climax = this.SEX_CLIMAX_BOND;
         }
         if (result.bond || result.climax) {

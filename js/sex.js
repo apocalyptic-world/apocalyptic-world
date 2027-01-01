@@ -74,10 +74,10 @@ setup.sex = {
             && (npc.orgasms ?? 0) >= this.VIRGIN_WILLING_ORGASMS;
     },
 
-    /** True if the action penetrates anybody's pussy (stats, stats2 or stats3 holds 'pussy'). */
+    /** True if the action penetrates anybody's pussy (one of its stats fields holds 'pussy'). */
     isPussyAction: function(action)
     {
-        return ['stats', 'stats2', 'stats3'].some(key => [].concat(action?.[key] ?? []).includes('pussy'));
+        return ['stats', 'stats2', 'stats3', 'statsOther', 'stats2Other'].some(key => [].concat(action?.[key] ?? []).includes('pussy'));
     },
 
     /*
