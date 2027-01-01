@@ -1,8 +1,24 @@
 :: Explore event - Snake pit
 <h1 class="ptitle">FOREST</h1>
-<<set _randomCompanion = setup.getRandomElement(setup.companions.ids())>>
+/* $tmpEvent.snakePit = id of the one who falls, .outcome = 'rescued' | 'left'. Using an item from the inventory draws this
+   screen again: without these a second companion fell in */
+<<if !$tmpEvent?.snakePit>>
+    <<set $tmpEvent = { snakePit: setup.getRandomElement(setup.companions.ids()) }>>
+<</if>>
+<<set _randomCompanion = $tmpEvent.snakePit>>
 <<set _npc = setup.companionGet(_randomCompanion)>>
 <br />
+<<if $tmpEvent.outcome>>
+<<if $tmpEvent.outcome === 'rescued' && _npc>>
+    You pulled <<=setup.displayName(_npc)>> out of the snake pit and sent <<=setup.pronounceWho(_npc)>> home to recover.
+<<else>>
+    The snake pit is behind you now. There is nothing more to do here.
+<</if>>
+<br /><br />
+<<link 'Leave'>>
+    <<goto 'Outside'>>
+<</link>>
+<<else>>
 You and your companions tread carefully through the dense, overgrown forest. 
 The air is thick with the scent of damp earth and the sounds of distant, unseen creatures. 
 Sunlight filters through the canopy, casting dappled shadows on the forest floor. 
@@ -44,6 +60,9 @@ It's deep enough that the fall alone must have hurt, but worse still, the pit is
             id: 'snake_bite'
         }>>
         <<companionRemoveItem _randomCompanion>>
+        <<set $tmpEvent.outcome = 'rescued'>>
+        <br /><br />
+        <strong><<=setup.displayName(_npc)>> has a snake bite and went home to recover.</strong>
         <br /><br />
         <<link 'Leave'>>
             <<goto 'Outside'>>
@@ -62,8 +81,10 @@ It's deep enough that the fall alone must have hurt, but worse still, the pit is
         As you leave, the sound of your fallen comrade’s cries fades into the distance.
         <br /><br />
         <<companionRemove _randomCompanion 'killed'>>
+        <<set $tmpEvent.outcome = 'left'>>
         <<link 'Leave'>>
             <<goto 'Outside'>>
         <</link>>
     <</linkreplace>>
 </div>
+<</if>>
