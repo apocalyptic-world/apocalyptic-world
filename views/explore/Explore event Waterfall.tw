@@ -23,8 +23,13 @@ flushed. With great difficulty you take your eyes off her and carefully survey t
 else is visible. Female clothes are drying on a nearby rock. The woman appears to be bathing
 alone.
 <br />
+<<set _flaccid = setup.player.hasFlaccidDick()>>
+<<if _flaccid>>
+Any other day your pants would already be too tight. Today nothing down there moves at all.
+<<else>>
 Your swelling cock is making wearing pants increasingly uncomfortable.
 <<horny 100>>
+<</if>>
 <br /><br />
 <<set $player.stats.waterfall ??= {
 	visits: 0,
@@ -43,8 +48,12 @@ while shedding your gear and clothes. The woman finally notices you when you ste
 water a few feet away from her.
 Half expecting her to make a run for it, you flex and pose so she can see that neither fight nor
 flight would be successful. Instead she smiles coyly, arches her back, and bites her lower lip
-before speaking. She purrs gazing at your fully
-erect cock.
+before speaking.
+<<if _flaccid>>
+She glances down at your limp cock and hides a grin.
+<<else>>
+She purrs gazing at your fully erect cock.
+<</if>>
 <br /><br />
 <<anongirl>>
 <em>*shivers helplessly, her wide vulnerable eyes glancing over at the wet clothes on the bank, then back at your physique, her body just begging to be warmed up...*</em>
@@ -58,6 +67,12 @@ erect cock.
 	<</if>>
 	<<if $player.int < 50 && !_dejavu>>
 	  	<<set $player.stats.waterfall.tricked++>>
+	<<if _flaccid>>
+		You walk forward and embrace this water goddess. Tracing your calloused hands over her full tits and
+		perky ass produces sultry moans and playful giggles. Your cock stays limp, but she doesn't seem to mind.
+		She takes you by the hand and leads you over towards the flat grassy bank. All your attention is focused
+		on her as she lies down and pats the grass beside her.
+	<<else>>
 	  <center>
 		  [img[setup.ImagePath+'places/explore/waterfall_handjob.webp']]
 	  </center>
@@ -68,8 +83,10 @@ erect cock.
   painfully hard erection and she uses your cock like a joystick to guide you over towards the flat
   grassy bank. All your attention is focused on her as she slides onto all fours and wriggles her
   ass at you in unmistakeable invitation to fuck her.
+	<</if>>
 		<br /><br />
-		<<linkreplace 'Fuck her'>>
+		<<set _waterfallLabel = _flaccid ? 'Lie down with her' : 'Fuck her'>>
+		<<linkreplace _waterfallLabel>>
 			<<run setup.blinkScreen()>>
 			<center>
 		  		[img[setup.ImagePath+'places/explore/waterfall_wakeup.webp']]
@@ -107,7 +124,7 @@ erect cock.
 		  	<</link>>
 		<</linkreplace>>
 	<<else>>
-		You walk forward and embrace this water goddess, eager to fuck the daylights out of her.
+		You walk forward and embrace this water goddess<<if !_flaccid>>, eager to fuck the daylights out of her<</if>>.
 		<br />
 		Suddenly she lets out a <strong>shrill, piercing cry</strong>, a signal! When you turn around you see 2 big guys rushing at you.
 		<br /><br />
