@@ -52,7 +52,7 @@
 /* Group sex at the night school: partners come from whoever is in evening class (see setup.eveningSchool.classmates) */
 <<set _atNightSchool = setup.eveningSchool.isAtNightSchool($tmpGirl)>>
 
-<<if $tmpGirl.location !== 'gloryhole' && [0, 2].includes($tmpGirl.gender) && (setup.NpcInHome($tmpGirl) || _atNightSchool)>>
+<<if $tmpGirl.location !== 'gloryhole' && setup.gender.isFemale($tmpGirl) && (setup.NpcInHome($tmpGirl) || _atNightSchool)>>
 	<<link 'Threesome'>>
 		<<set $tmpGirlViewBack = 'NPC view - guest'>>
 		<<script>>
@@ -66,17 +66,17 @@
 <</if>>
 
 /* The foursome scene is written for women only (foursome_ff_ texts and images), so the lead must be a cis woman too */
-<<if $tmpGirl.gender === 0 && (setup.NpcInHome($tmpGirl) || _atNightSchool)>>
+<<if $tmpGirl.gender === setup.GENDER.WOMAN && (setup.NpcInHome($tmpGirl) || _atNightSchool)>>
 	<<if setup.spouseRoom.inBedroom($tmpGirl)>>
 		/* a wife in the MC's room: who's around depends on the hour (setup.spouseRoom.bedroomPool) */
 		<<set _fsPool = setup.spouseRoom.bedroomPool($tmpGirl, _charactersInLocation)>>
-		<<set _eligibleForFoursome = _fsPool.guests.map(i => $guests[i]).concat(_fsPool.chars.map(k => $characters[k])).filter(n => n && n.gender === 0 && (n.likesGuys ?? true) && (n.horny ?? 0) >= 20 && setup.getAge(n) >= 18)>>
+		<<set _eligibleForFoursome = _fsPool.guests.map(i => $guests[i]).concat(_fsPool.chars.map(k => $characters[k])).filter(n => n && n.gender === setup.GENDER.WOMAN && (n.likesGuys ?? true) && (n.horny ?? 0) >= 20 && setup.getAge(n) >= 18)>>
 	<<elseif _atNightSchool>>
-		<<set _eligibleForFoursome = setup.eveningSchool.classmates($tmpGirl).filter(e => e.npc.gender === 0 && (e.npc.likesGuys ?? true) && (e.npc.horny ?? 0) >= 20)>>
+		<<set _eligibleForFoursome = setup.eveningSchool.classmates($tmpGirl).filter(e => e.npc.gender === setup.GENDER.WOMAN && (e.npc.likesGuys ?? true) && (e.npc.horny ?? 0) >= 20)>>
 	<<elseif ($tmpGirl.basementVoluntary ?? false)>>
 		<<set _eligibleForFoursome = []>>
 		<<for _fsi, _fsnpc range $slaves>>
-			<<if _fsnpc.gender !== 0 || !(_fsnpc.likesGuys ?? true) || (_fsnpc.horny ?? 0) < 20 || setup.getAge(_fsnpc) < 18>><<continue>><</if>>
+			<<if _fsnpc.gender !== setup.GENDER.WOMAN || !(_fsnpc.likesGuys ?? true) || (_fsnpc.horny ?? 0) < 20 || setup.getAge(_fsnpc) < 18>><<continue>><</if>>
 			<<run _eligibleForFoursome.push(_fsi)>>
 		<</for>>
 	<<else>>

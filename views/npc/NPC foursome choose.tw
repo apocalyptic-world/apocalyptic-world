@@ -7,26 +7,26 @@
 	<<set _fcPool = setup.spouseRoom.bedroomPool($tmpGirl, _charactersInLocation)>>
 	<<for _fci range _fcPool.guests>>
 		<<set _fcg = $guests[_fci]>>
-		<<if _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
+		<<if _fcg.gender !== setup.GENDER.WOMAN || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
 		<<if !setup.percentageChance(setup.sexChance(_fcg))>><<continue>><</if>>
 		<<run _eligible.push({type: 'guest', id: _fci})>>
 	<</for>>
 	<<for _fci range _fcPool.chars>>
 		<<set _fcg = $characters[_fci]>>
-		<<if !_fcg || _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
+		<<if !_fcg || _fcg.gender !== setup.GENDER.WOMAN || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
 		<<if !setup.percentageChance(setup.sexChance(_fcg))>><<continue>><</if>>
 		<<run _eligible.push({type: 'char', id: _fci})>>
 	<</for>>
 
 <<elseif _foursomeLoc === 'church'>>
 	<<for _fci, _fcg range $guests>>
-		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
+		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== setup.GENDER.WOMAN || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
 		<<if _fcg.assignedTo !== 'church' || !setup.isAtWork(_fcg, $weather)>><<continue>><</if>>
 		<<if !setup.percentageChance(setup.sexChance(_fcg))>><<continue>><</if>>
 		<<run _eligible.push({type: 'guest', id: _fci})>>
 	<</for>>
 	<<for _fci, _fcg range $slaves>>
-		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
+		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== setup.GENDER.WOMAN || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
 		<<if _fcg.assignedTo !== 'church' || !setup.isAtWork(_fcg, $weather)>><<continue>><</if>>
 		<<if !setup.percentageChance(setup.sexChance(_fcg))>><<continue>><</if>>
 		<<run _eligible.push({type: 'slave', id: _fci})>>
@@ -34,13 +34,13 @@
 
 <<elseif _foursomeLoc === 'hospital'>>
 	<<for _fci, _fcg range $guests>>
-		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
+		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== setup.GENDER.WOMAN || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
 		<<if !(_fcg.assignedTo === 'hospital' && setup.isAtWork(_fcg, $weather)) && typeof _fcg.sick === 'undefined'>><<continue>><</if>>
 		<<if !setup.percentageChance(setup.sexChance(_fcg))>><<continue>><</if>>
 		<<run _eligible.push({type: 'guest', id: _fci})>>
 	<</for>>
 	<<for _fci, _fcg range $slaves>>
-		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
+		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== setup.GENDER.WOMAN || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
 		<<if typeof _fcg.sick === 'undefined'>><<continue>><</if>>
 		<<if !setup.percentageChance(setup.sexChance(_fcg))>><<continue>><</if>>
 		<<run _eligible.push({type: 'slave', id: _fci})>>
@@ -50,14 +50,14 @@
 	/* Night school: instructors and students in class */
 	<<for _fcEntry range setup.eveningSchool.classmates($tmpGirl)>>
 		<<set _fcg = _fcEntry.npc>>
-		<<if _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
+		<<if _fcg.gender !== setup.GENDER.WOMAN || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
 		<<if !setup.percentageChance(setup.sexChance(_fcg))>><<continue>><</if>>
 		<<run _eligible.push({type: _fcEntry.type, id: _fcEntry.index})>>
 	<</for>>
 
 <<elseif _foursomeLoc === 'bathhouse'>>
 	<<for _fci, _fcg range $guests>>
-		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
+		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== setup.GENDER.WOMAN || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
 		<<set _fBsd = setup.bathSchedule[_fcg.assignedTo]>>
 		<<if _fBsd && !timeBetween(_fBsd.from, _fBsd.to)>><<continue>><</if>>
 		<<if !setup.percentageChance(setup.sexChance(_fcg))>><<continue>><</if>>
@@ -66,7 +66,7 @@
 
 <<elseif ($tmpGirl.basementVoluntary ?? false)>>
 	<<for _fci, _fcg range $slaves>>
-		<<if _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
+		<<if _fcg.gender !== setup.GENDER.WOMAN || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
 		<<if !setup.percentageChance(setup.sexChance(_fcg))>><<continue>><</if>>
 		<<run _eligible.push({type: 'slave', id: _fci})>>
 	<</for>>
@@ -74,7 +74,7 @@
 <<else>>
 	/* Default: all guests */
 	<<for _fci, _fcg range $guests>>
-		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== 0 || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
+		<<if _fcg.id === $tmpGirl.id || _fcg.gender !== setup.GENDER.WOMAN || !(_fcg.likesGuys ?? true) || (_fcg.horny ?? 0) < 20 || setup.getAge(_fcg) < 18>><<continue>><</if>>
 		<<if !setup.percentageChance(setup.sexChance(_fcg))>><<continue>><</if>>
 		<<run _eligible.push({type: 'guest', id: _fci})>>
 	<</for>>
