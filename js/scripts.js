@@ -733,6 +733,14 @@ setup.sickDisplayName = function (npc) {
     return '<span class="gender-' + setup.genderClass(npc) + '" style="' + _style + '"><span class="glyph" data-balloon-length="medium" aria-label="' + setup.sickTooltip(npc).replace(/"/g, '&quot;') + '" data-balloon-pos="up-left"><strong>' + npc.name + '</strong></span></span>';
 };
 
+/* Bold line for event outcomes: where a newly sick/injured NPC is recovering (hospital if built) and for how long */
+setup.recoveryNote = function (npc) {
+    const days = Math.max(0, Number(npc?.sick?.days) || 0);
+    const where = variables().game?.location?.hospital ? 'in the hospital' : 'at home';
+    return '<strong>' + npc.name + ' is recovering ' + where + ' and will need ' + days + (days === 1 ? ' day' : ' days')
+        + ' before ' + setup.pronounceWhat(npc) + ' is back on ' + setup.pronounceWhos(npc) + ' feet.</strong>';
+};
+
 setup.getNpcByKey = function (key) {
     var splitKey = key.split(':');
     if (splitKey[0] === 'guest') {
