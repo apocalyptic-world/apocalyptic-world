@@ -486,7 +486,7 @@ setup.peopleHunter = {
         const him = setup.pronounceWho(bandit);
         const He = ucfirst(setup.pronounceWhat(bandit));
         const who = setup.pronounceWhat(h);
-        const toCity = bandit.gender === 1 && this.malesTo() === 'city';
+        const toCity = bandit.gender === setup.GENDER.MAN && this.malesTo() === 'city';
         if (!this.hasRope(h)) {
             return 'With no rope to tie ' + him + ' up, ' + who + ' just drove ' + him + ' off.';
         }

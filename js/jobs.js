@@ -2,9 +2,9 @@ setup.jobs = {
     getStreetsEarned(npc)
     {
         let _moneyEarned = 0;
-        if (!npc.gender) {
+        if (setup.gender.isCisWoman(npc)) {
             _moneyEarned = randomInteger(4, 8);
-        } else if (npc.gender == 2) {
+        } else if (npc.gender === setup.GENDER.TRANS_WOMAN) {
             _moneyEarned = randomInteger(2, 6);
         } else {
             _moneyEarned = randomInteger(0, 4);

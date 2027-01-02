@@ -9,7 +9,7 @@ setup.labInsemination = {
         aren't pregnant; guests only if their relationship or submission is over 50, slaves regardless */
     candidates: function () {
         const v = variables();
-        const fertile = npc => npc.gender === 0 && setup.canGetPregnant(npc);
+        const fertile = npc => npc.gender === setup.GENDER.WOMAN && setup.canGetPregnant(npc);
         const willing = npc => (npc.relationship ?? 0) > 50 || (npc.sub ?? 0) > 50;
         const list = [];
         (v.guests ?? []).forEach((npc, index) => {

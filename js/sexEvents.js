@@ -41,7 +41,7 @@ setup.sexEvents = {
 
     /** an adult guest woman who is home, free and would sleep with the MC */
     eligible(g, minRel = 40) {
-        if (!g || g.gender !== 0 || !(g.likesGuys ?? false) || (g.relationship ?? 0) < minRel) return false;
+        if (!g || g.gender !== setup.GENDER.WOMAN || !(g.likesGuys ?? false) || (g.relationship ?? 0) < minRel) return false;
         if (setup.getAge(g) < 18 || typeof g.sick !== 'undefined' || g.location === 'school') return false;
         if ((g.traits ?? []).includes('feral') || g.chastityBelt === true) return false;
         return setup.Tangle.eligible(g);

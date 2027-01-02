@@ -34,7 +34,7 @@ setup.coupleThreesome = {
 
 	/** Are these two threesome partners wife and husband, in that order? */
 	isCouple(wife, husband) {
-		return wife?.gender === 0 && husband?.gender === 1 && setup.npc.areMarriedToEachOther(wife, husband);
+		return wife?.gender === setup.GENDER.WOMAN && husband?.gender === setup.GENDER.MAN && setup.npc.areMarriedToEachOther(wife, husband);
 	},
 
 	/** The key of the lines for action; at her climax and just before it, sometimes about that instead */

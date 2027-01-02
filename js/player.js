@@ -342,7 +342,7 @@ setup.player = {
                     }
                 }
                 if(out.length) {
-                    const isWifeRole = [0, 2].includes(npc.gender);
+                    const isWifeRole = setup.gender.isFemale(npc);
                     const label = isWifeRole
                         ? ('Ex-Husband' + (out.length > 1 ? 's' : ''))
                         : (out.length > 1 ? 'Ex-Wives' : 'Ex-Wife');

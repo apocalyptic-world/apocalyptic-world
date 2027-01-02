@@ -47,7 +47,7 @@ setup.hairRoll = function(_race, _age, _gender) {
 	if (_age >= 50) {
 		_hair = 'gray';
 	}
-	if (_gender == 1 && setup.percentageChance(_age - 10)) {
+	if (_gender === setup.GENDER.MAN && setup.percentageChance(_age - 10)) {
 		_hair = 'bald';
 	}
 	return _hair;
@@ -102,19 +102,19 @@ setup.eyesRoll = function(_race, _hair) {
 
 setup.orientationRoll = function(gender) {
 
-	if (!settings.gaysEnabled && [1, 3].includes(gender)) {
+	if (!settings.gaysEnabled && setup.gender.isMale({ gender })) {
 		return 'straight';
 	}
-	if (!settings.lesbiansEnabled && [0, 2].includes(gender)) {
+	if (!settings.lesbiansEnabled && setup.gender.isFemale({ gender })) {
 		return 'straight';
 	}
 	var _orientationRoll = window.randomInteger(1, 100);
 
-	if (gender == 0 || gender == 1) {
+	if (!setup.gender.isTrans({ gender })) {
 		if (_orientationRoll <= 70) {
 			return 'straight';
 		} else if (_orientationRoll <= 75) {
-			return ['lesbian','gay'][gender];
+			return setup.gender.isFemale({ gender }) ? 'lesbian' : 'gay';
 		} else if (_orientationRoll <= 95) {
 			return 'bisexual';
 		} else {
@@ -124,7 +124,7 @@ setup.orientationRoll = function(gender) {
 		if (_orientationRoll <= 20) {
 			return 'straight';
 		} else if (_orientationRoll <= 50) {
-			return ['lesbian','gay'][gender-2];
+			return setup.gender.isFemale({ gender }) ? 'lesbian' : 'gay';
 		} else if (_orientationRoll <= 70) {
 			return 'bisexual';
 		} else if (_orientationRoll <= 90) {
@@ -145,16 +145,16 @@ setup.displayOrientation = function(person) {
 	else if (person.likesGuys == true && person.likesGirls == true) {
 		return 'bisexual';
 	}
-	else if ((person.gender == 1 || person.gender == 3) && person.likesGirls == true) {
+	else if (setup.gender.isMale(person) && person.likesGirls == true) {
 		return 'straight';
 	}
-	else if ((person.gender == 0 || person.gender == 2) && person.likesGuys == true) {
+	else if (setup.gender.isFemale(person) && person.likesGuys == true) {
 		return 'straight';
 	}
-	else if ((person.gender == 1 || person.gender == 3) && person.likesGuys == true) {
+	else if (setup.gender.isMale(person) && person.likesGuys == true) {
 		return 'gay';
 	}
-	else if ((person.gender == 0 || person.gender == 2) && person.likesGirls == true) {
+	else if (setup.gender.isFemale(person) && person.likesGirls == true) {
 		return 'lesbian';
 	}
 
@@ -177,11 +177,13 @@ setup.displayOrientationIcon = function(person) {
 
 setup.setSexuality = function(person, orientation) {
 	var _orientation = orientation;
+	// not setup.gender.isFemale: characters not met yet have no gender when this runs on load, and must stay undecided
+	const isFemale = [setup.GENDER.WOMAN, setup.GENDER.TRANS_WOMAN].includes(person.gender);
 
-	if (!settings.gaysEnabled && [1, 3].includes(person.gender)) {
+	if (!settings.gaysEnabled && setup.gender.isMale(person)) {
 		_orientation = 'straight';
 	}
-	if (!settings.lesbiansEnabled && [0, 2].includes(person.gender)) {
+	if (!settings.lesbiansEnabled && isFemale) {
 		_orientation = 'straight';
 	}
 
@@ -197,7 +199,7 @@ setup.setSexuality = function(person, orientation) {
 	person.bj = 0;
 	person.dp = 0;
 
-	if (person.gender == 0 || person.gender == 3 ) {
+	if (setup.humans.has(person.gender, 'pussy')) {
 		person.pussy = 0;
 	}
 
@@ -217,11 +219,11 @@ setup.setSexuality = function(person, orientation) {
 		person.likesTGuys = setup.percentageChance(30);
 		person.likesTGirls = setup.percentageChance(15);
 	}
-	else if ((person.gender == 0 || person.gender == 2) && _orientation == 'straight') {
+	else if (isFemale && _orientation == 'straight') {
 		person.likesGuys = true;
 		person.likesTGuys = setup.percentageChance(10);
 	}
-	else if ((person.gender == 1 || person.gender == 3) && _orientation == 'straight') {
+	else if (setup.gender.isMale(person) && _orientation == 'straight') {
 		person.likesGirls = true;
 		person.likesTGirls = setup.percentageChance(10);
 	}
@@ -263,19 +265,19 @@ setup.setSexuality = function(person, orientation) {
 		person.dp = window.randomInteger(0, 20);
 	}
 
-	if ((person.gender == 0 || person.gender == 3) && _orientation !== 'asexual') {
+	if (setup.humans.has(person.gender, 'pussy') && _orientation !== 'asexual') {
 		person.pussy = window.randomInteger(10, 30);
 	}
 
-	if (person.gender !== 1 && _orientation !== 'asexual' && setup.percentageChance(50)) {
+	if (person.gender !== setup.GENDER.MAN && _orientation !== 'asexual' && setup.percentageChance(50)) {
 		person.anal = window.randomInteger(5, 20);
 	}
 
-	if (person.gender == 1 && _orientation !== 'straight' && _orientation !== 'asexual' && setup.percentageChance(50)) {
+	if (person.gender === setup.GENDER.MAN && _orientation !== 'straight' && _orientation !== 'asexual' && setup.percentageChance(50)) {
 		person.anal = window.randomInteger(5, 20);
 	}
 
-	if (person.gender == 1 && _orientation == 'straight' && setup.percentageChance(10)) {
+	if (person.gender === setup.GENDER.MAN && _orientation == 'straight' && setup.percentageChance(10)) {
 		person.anal = window.randomInteger(5, 20);
 	}
 
@@ -292,7 +294,7 @@ setup.setToVirgin = function(person) {
 	person.bj = 0;
 	person.dp = 0;
 
-	if (person.gender == 0 || person.gender == 3) {
+	if (setup.humans.has(person.gender, 'pussy')) {
 		person.virgin = true;
 		person.pussy = 0;
 		delete person.pregnancy;
@@ -336,7 +338,7 @@ setup.npcMaleClothes = {
 
 setup.getRandomNpcClothes = function(npc)
 {
-	if ([1,3].includes(npc.gender)) {
+	if (setup.gender.isMale(npc)) {
 		return {
 			mask: setup.percentageChance(15) ? setup.getRandomElement(setup.npcMaleClothes.mask) : null,
 			panties: setup.getRandomElement(setup.npcMaleClothes.panties),
@@ -345,7 +347,7 @@ setup.getRandomNpcClothes = function(npc)
 		};
 	}
 
-	if (![0,2].includes(npc.gender)) {
+	if (setup.gender.parse(npc.gender) === null) {
 		return null;
 	}
 

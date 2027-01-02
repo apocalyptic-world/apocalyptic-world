@@ -306,7 +306,7 @@ setup.churchEncounters = {
                 /* A wife and husband, with the wife someone the player could be with once her husband agrees */
                 const couples = self.couples(self.guestsHere([nun]))
                     .map(pair => pair.slice().sort((a, b) => a.gender - b.gender))
-                    .filter(([wife, husband]) => wife.gender === 0 && husband.gender === 1 && self.mcOkWithSpouse(wife));
+                    .filter(([wife, husband]) => wife.gender === setup.GENDER.WOMAN && husband.gender === setup.GENDER.MAN && self.mcOkWithSpouse(wife));
                 if (!couples.length) {
                     return null;
                 }
@@ -432,7 +432,7 @@ setup.churchEncounters = {
             cast: function (nun) {
                 const self = setup.churchEncounters;
                 const day = variables().game.day;
-                const fertile = self.guestsHere([nun]).filter(npc => npc.gender === 0
+                const fertile = self.guestsHere([nun]).filter(npc => npc.gender === setup.GENDER.WOMAN
                     && setup.getAge(npc) < self.FERTILE_AGE_BELOW
                     && !npc.virgin
                     && setup.canGetPregnant(npc)
@@ -741,8 +741,8 @@ setup.churchEncounters = {
 
     /** Whether the game settings allow these two together */
     settingsAllow: function (a, b) {
-        const trans = [a, b].some(npc => [2, 3].includes(npc.gender));
-        const femme = npc => [0, 2].includes(npc.gender);
+        const trans = [a, b].some(npc => setup.gender.isTrans(npc));
+        const femme = npc => setup.gender.isFemale(npc);
         if (trans && !settings.transEnabled) return false;
         if (femme(a) && femme(b) && !settings.lesbiansEnabled) return false;
         if (!femme(a) && !femme(b) && !settings.gaysEnabled) return false;
@@ -758,7 +758,7 @@ setup.churchEncounters = {
             return true;
         }
         if (npc.family?.husband === 'mc') {
-            return [0, 2].includes(other.gender);
+            return setup.gender.isFemale(other);
         }
         if (!variables().player?.baseManagement?.noOutOfMarriageSex) {
             return true;
@@ -775,12 +775,12 @@ setup.churchEncounters = {
     pairOk: function (a, b, waive = null) {
         const policy = variables().player?.baseManagement ?? {};
         if (!a || !b || a === b || setup.getAge(a) < 18 || setup.getAge(b) < 18) return false;
-        if (a.chastityBelt || b.chastityBelt || [a, b].some(npc => npc.gender === 3)) return false;
+        if (a.chastityBelt || b.chastityBelt || [a, b].some(npc => npc.gender === setup.GENDER.TRANS_MAN)) return false;
         if (!this.settingsAllow(a, b)) return false;
         if (policy.noSex) return false;
         if (policy.noIncest && setup.family.isIncest(a, b)) return false;
         if (!this.marriageAllows(a, b) || !this.marriageAllows(b, a)) return false;
-        const mixed = [a, b].some(npc => npc.gender === 1) && [a, b].some(npc => [0, 2].includes(npc.gender));
+        const mixed = [a, b].some(npc => npc.gender === setup.GENDER.MAN) && [a, b].some(npc => setup.gender.isFemale(npc));
         if (policy.noOutOfMarriageSex && mixed && !setup.npc.areMarriedToEachOther(a, b)) return false;
         return (a === waive || this.likes(a, b)) && (b === waive || this.likes(b, a));
     },
@@ -788,8 +788,8 @@ setup.churchEncounters = {
     /** Whether the MC can be with npc: attracted to him (setup.npcs.mcAttraction covers incest and marriage), adult, no belt */
     mcOk: function (npc) {
         if (!npc || setup.getAge(npc) < 18 || npc.chastityBelt) return false;
-        if (npc.gender === 1 && !settings.gaysEnabled) return false;
-        if ([2, 3].includes(npc.gender) && !settings.transEnabled) return false;
+        if (npc.gender === setup.GENDER.MAN && !settings.gaysEnabled) return false;
+        if (setup.gender.isTrans(npc) && !settings.transEnabled) return false;
         return setup.npcs.mcAttraction(npc).attracted;
     },
 
@@ -817,7 +817,7 @@ setup.churchEncounters = {
     /** The foursome scene is written for women only */
     foursomeOk: function (npcs) {
         const policy = variables().player?.baseManagement ?? {};
-        return npcs.every(npc => npc.gender === 0 && this.mcOk(npc))
+        return npcs.every(npc => npc.gender === setup.GENDER.WOMAN && this.mcOk(npc))
             && this.pairs(npcs, (a, b) => policy.noIncest && setup.family.isIncest(a, b)).length === 0;
     },
 
@@ -988,7 +988,7 @@ setup.churchEncounters = {
      */
     mcOkWithSpouse: function (npc) {
         if (this.mcOk(npc)) return true;
-        if (!npc || setup.getAge(npc) < 18 || npc.chastityBelt || npc.gender !== 0) return false;
+        if (!npc || setup.getAge(npc) < 18 || npc.chastityBelt || npc.gender !== setup.GENDER.WOMAN) return false;
         const attraction = setup.npcs.mcAttraction(npc);
         return attraction.blocker === 'married'
             && (!!npc.likesGuys || (npc.traits ?? []).includes('nymphomaniac') || setup.npc.isExOfMc(npc));

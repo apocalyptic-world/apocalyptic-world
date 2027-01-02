@@ -245,7 +245,7 @@ setup.blair.houseRulesFavorite = function () {
     const guests = variables().guests ?? [];
     let best = -1, bestRel = 59;
     guests.forEach(function (g, i) {
-        if (g.gender !== 0 || setup.getAge(g) < 18 || (g.traits ?? []).includes('feral')) return;
+        if (g.gender !== setup.GENDER.WOMAN || setup.getAge(g) < 18 || (g.traits ?? []).includes('feral')) return;
         if (!setup.fitsSceneLook(g, 'house_rules_guest')) return;   // the scene image shows an asian guest with black hair
         if ((g.relationship ?? 0) > bestRel) { best = i; bestRel = g.relationship; }
     });

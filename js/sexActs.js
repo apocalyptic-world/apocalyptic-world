@@ -524,7 +524,7 @@ setup.sexActs = (function () {
                 return;
             }
             this.mcSceneAction(actionKey, girls[0]);
-            if (girls.length === 2 && girls[1]?.gender === 1) {
+            if (girls.length === 2 && girls[1]?.gender === setup.GENDER.MAN) {
                 if (FINISHES_WITH_MAN.includes(actionKey)) this.partnerFinish(actionKey, girls[1], girls[0]);
             } else if (SHARED_FINISHES[girls.length === 2 ? 'threesome' : 'foursome'].includes(actionKey)) {
                 girls.slice(1).forEach(girl => this.mcSceneAction(actionKey, girl));

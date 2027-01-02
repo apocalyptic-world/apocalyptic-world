@@ -365,9 +365,9 @@ setup.sleep.processNpc = function(npc, opts) {
                 // Horny: 15% chance to raise by 7-15 if below 80 and stimulation is enabled
                 if ((sv.player.baseManagement?.attendantStimulate ?? true) && slaves[ai].horny < 80 && setup.percentageChance(15)) {
                     let hornyGain = window.randomInteger(7, 15);
-                    const slaveAttrToAtt = npc.gender === 0 ? slaves[ai].likesGirls
-                                         : npc.gender === 1 ? slaves[ai].likesGuys
-                                         : npc.gender === 2 ? slaves[ai].likesTGirls
+                    const slaveAttrToAtt = npc.gender === setup.GENDER.WOMAN ? slaves[ai].likesGirls
+                                         : npc.gender === setup.GENDER.MAN ? slaves[ai].likesGuys
+                                         : npc.gender === setup.GENDER.TRANS_WOMAN ? slaves[ai].likesTGirls
                                          :                    slaves[ai].likesTGuys;
                     if (!slaveAttrToAtt) {
                         hornyGain = Math.ceil(hornyGain / 2);
@@ -380,9 +380,9 @@ setup.sleep.processNpc = function(npc, opts) {
                     setup.sleepMessages.addJob(npc.name + ' got a little frisky with ' + setup.displayName(slaves[ai]) + ' in the shower, increasing ' + setup.pronounceWhos(slaves[ai]) + ' arousal.' + hornySuffix);
 
                     // Attendant gets a little aroused too if attracted to this slave
-                    const attAttrToSlave = slaves[ai].gender === 0 ? npc.likesGirls
-                                         : slaves[ai].gender === 1 ? npc.likesGuys
-                                         : slaves[ai].gender === 2 ? npc.likesTGirls
+                    const attAttrToSlave = slaves[ai].gender === setup.GENDER.WOMAN ? npc.likesGirls
+                                         : slaves[ai].gender === setup.GENDER.MAN ? npc.likesGuys
+                                         : slaves[ai].gender === setup.GENDER.TRANS_WOMAN ? npc.likesTGirls
                                          :                            npc.likesTGuys;
                     if (attAttrToSlave) npc.horny = Math.min(81, (npc.horny ?? 0) + window.randomInteger(2, 5));
                 }
@@ -424,7 +424,7 @@ setup.sleep.processNpc = function(npc, opts) {
 
         // Scavenging: stat tick + full return logic (guests only)
         // People hunter: roams the same land as the scavengers, so hostile settlements may take her (js/peopleHunter.js)
-        if (job === 'people_hunter' && isGuest && !isDayOff && !isSandStorm && npc.gender === 0 && !(sv.game.capturedGuest ?? false)) {
+        if (job === 'people_hunter' && isGuest && !isDayOff && !isSandStorm && npc.gender === setup.GENDER.WOMAN && !(sv.game.capturedGuest ?? false)) {
             /* a rescue goes through the World page in the Garage: no captures before the MC can get there */
             const phHostiles = !(sv.game.location?.garage && sv.game.location?.world) ? [] : setup.settlements.getAll().filter(function (s) {
                 return s.discovered && !s.destroyed && setup.settlements.isHostile(s);
@@ -476,7 +476,7 @@ setup.sleep.processNpc = function(npc, opts) {
                 return s.discovered && !s.destroyed && setup.settlements.isHostile(s);
             });
             // a bandit hunter on patrol may stop it (setup.peopleHunter.intercepts)
-            const captor = hostiles.length && !(sv.game.capturedGuest ?? false) && setup.percentageChance(2) && npc.gender === 0
+            const captor = hostiles.length && !(sv.game.capturedGuest ?? false) && setup.percentageChance(2) && npc.gender === setup.GENDER.WOMAN
                 ? hostiles[window.randomInteger(0, hostiles.length - 1)] : null;
             if (captor && !setup.peopleHunter.intercepts('scavenger', captor, npc)) {
                 captor.captiveId   = npc.id;

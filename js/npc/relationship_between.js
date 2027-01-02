@@ -522,10 +522,10 @@ setup.relationshipBetween = {
             // Guests and slaves: a like is a personal feeling. Only guest-guest likes reach the wedding matcher (getMatches)
             let targetNpc = household.find(g => String(g.id) === String(targetNpcId));
             if (targetNpc && setup.getAge(targetNpc) >= 18 && this.npc.relationshipBetween.stats[targetNpcId] >= this.LIKE_FROM && (
-                (this.npc.likesGirls && targetNpc.gender === 0) || 
-                (this.npc.likesGuys && targetNpc.gender === 1) || 
-                (this.npc.likesTGirls && targetNpc.gender === 2) ||
-                (this.npc.likesTGuys && targetNpc.gender === 3)
+                (this.npc.likesGirls && targetNpc.gender === setup.GENDER.WOMAN) || 
+                (this.npc.likesGuys && targetNpc.gender === setup.GENDER.MAN) || 
+                (this.npc.likesTGirls && targetNpc.gender === setup.GENDER.TRANS_WOMAN) ||
+                (this.npc.likesTGuys && targetNpc.gender === setup.GENDER.TRANS_MAN)
             ) && !this.incestBlocked(this.npc, targetNpc)) {
                 likeableGuests.push(targetNpcId);
             }
@@ -643,8 +643,9 @@ setup.relationshipBetween = {
                     continue;
                 }
 
-                // Only male and female for now; id1 must be the male (proposer)
-                if (npc1.gender + npc2.gender !== 1) {
+                // One man or trans man and one woman or trans woman, as when the MC offers a bride; id1 must be the male (proposer)
+                // TODO: same-sex couples never ask; the marriage data (family.husband / wives) and the wedding scenes assume a husband and a wife
+                if (setup.gender.isMale(npc1) === setup.gender.isMale(npc2)) {
                     continue;
                 }
 
@@ -662,8 +663,8 @@ setup.relationshipBetween = {
                     continue;
                 }
 
-                const maleId   = npc1.gender === 1 ? _npc1Id : _npc2Id;
-                const femaleId = npc1.gender === 1 ? _npc2Id : _npc1Id;
+                const maleId   = setup.gender.isMale(npc1) ? _npc1Id : _npc2Id;
+                const femaleId = setup.gender.isMale(npc1) ? _npc2Id : _npc1Id;
                 _matchesBetween.push([maleId, femaleId]);
             }
         }

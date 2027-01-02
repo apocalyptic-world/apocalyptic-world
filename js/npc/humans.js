@@ -298,11 +298,11 @@ setup.humans = (function () {
             npc.skills = setup.getRandomSkills(npc);
         }
 
-        if (gender === 1) {
+        if (gender === setup.GENDER.MAN) {
             npc.strength = randInt(rng, 20, 40);
             npc.sub = randInt(rng, 5, 13);
         }
-        if (gender === 0 || gender === 3) {
+        if (has(gender, 'pussy')) {
             npc.virgin = false;
             npc.orgasms = 0;
         }
@@ -312,7 +312,7 @@ setup.humans = (function () {
             npc = setup.setToVirgin(npc);
         }
 
-        if (gender === 1) {
+        if (gender === setup.GENDER.MAN) {
             if ((npc.likesGuys || npc.likesTGirls) && chance(rng, 25)) {
                 npc.traits = [pick(rng, ['analslut', 'cumslut', 'deepthroat'])];
             } else {
@@ -320,11 +320,11 @@ setup.humans = (function () {
             }
         } else if (chance(rng, 50)) {
             const count = chance(rng, 30) ? 2 : 1;
-            const exclude = gender === 3 ? undefined : (npc.traitsLocked ?? []).concat(['feral']);
+            const exclude = gender === setup.GENDER.TRANS_MAN ? undefined : (npc.traitsLocked ?? []).concat(['feral']);
             npc.traits = setup.getRandomTraits(npc, count, exclude);
         }
 
-        if (gender === 0 && !npc.virgin && chance(rng, 5)) {
+        if (gender === setup.GENDER.WOMAN && !npc.virgin && chance(rng, 5)) {
             npc.piercedBoobs = true;
         }
         return npc;

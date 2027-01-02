@@ -44,7 +44,7 @@ setup.interrogation = {
     },
 
     canSeduce(npc) {
-        return [0, 2].includes(npc.gender) && (npc.likesGuys ?? true);
+        return setup.gender.isFemale(npc) && (npc.likesGuys ?? true);
     },
 
     askedToday(npc) {

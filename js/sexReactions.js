@@ -41,7 +41,7 @@ setup.sexReactions = {
 		// also a sister who shares a parent with the MC but is in neither siblings list
 		if ((f.siblings ?? []).includes('mc') || (hasId && (pf.siblings ?? []).includes(npc.id)) || setup.family.mcSiblingType(npc)) return 'sister';
 		// the MC's mother; 'mc' in kids alone counts only for a woman, so his father never speaks as his mother
-		if (hasId && npc.id !== pf.father && (npc.id === pf.mother || ((f.kids ?? []).includes('mc') && (npc.gender === 0 || npc.gender === 2)))) return 'mother';
+		if (hasId && npc.id !== pf.father && (npc.id === pf.mother || ((f.kids ?? []).includes('mc') && setup.gender.isFemale(npc)))) return 'mother';
 		return null;
 	},
 
@@ -1126,7 +1126,7 @@ setup.sexReactions = {
 				"*thrusting* You like it rough, %mcName%?  I'll make you beg...",
 				"Mmm, tight!  Just the way I like it, %mcName%."
 			] },
-			{ when: npc => !npc.gender, lines: [
+			{ when: npc => setup.gender.isCisWoman(npc), lines: [
 				"Do you like getting pegged, %mcName%?",
 				"Mmm, you make me wish I had a real one, %mcName%...",
 				"You like switching things up, %mcName%?"
@@ -1157,7 +1157,7 @@ setup.sexReactions = {
 				"Mmm, take it, %mcName%! Take it all the way down your throat...",
 				"Mmmm, you look so good down on your knees, %mcName%.."
 			] },
-			{ when: npc => !npc.gender, lines: [
+			{ when: npc => setup.gender.isCisWoman(npc), lines: [
 				"Get that toy nice and wet, %mcName%!",
 				"Damn, this makes me wish I had a real one, %mcName%...",
 				"You like that hard rubber in your mouth, %mcName%?"

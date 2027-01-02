@@ -3,7 +3,7 @@
 <br />
 <<set _npc1 = setup.getNpcById($tmpEventWedding.id1)>>
 <<set _npc2 = setup.getNpcById($tmpEventWedding.id2)>>
-<<if _npc1.gender !== 1>>
+<<if !setup.gender.isMale(_npc1)>>
     <<set _tmpSwap = _npc1>>
     <<set _npc1 = _npc2>>
     <<set _npc2 = _tmpSwap>>
@@ -96,6 +96,8 @@ The square feels quieter as you consider his request, the weight of his words bl
                     Is… everything alright?
                 <</sayNpc>>
                 <br />
+                /* TODO: write versions of this scene for the brides it doesn't cover (trans women): text, videos and the cum image are for a pussy */
+                <<if setup.sexActs.hasPussy(_npc2)>>
                 <<linkreplace 'In this settlement, the leader goes first'>>
                     <<sayNpc _npc1>>
                         Please… this night… it’s supposed to be ours. You gave us your blessing.
@@ -190,6 +192,7 @@ The square feels quieter as you consider his request, the weight of his words bl
                         <</linkreplace>>
                     <</linkreplace>>
                 <</linkreplace>>
+                <</if>>
             <</linkreplace>>
         <</linkreplace>>
         <<link 'Leave'>>

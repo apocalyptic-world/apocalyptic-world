@@ -118,7 +118,7 @@ setup.loyaltyTrial = setup.loyaltyTrial || {};
 /** Adult women who came from a settlement that is hostile now and have not been put on trial yet. */
 setup.loyaltyTrial.suspects = function () {
     return (variables().guests ?? []).filter(function (g) {
-        if (g.gender !== 0 || setup.getAge(g) < 18 || typeof g.loyaltyTrialDay !== 'undefined' || typeof g.sick !== 'undefined') {
+        if (g.gender !== setup.GENDER.WOMAN || setup.getAge(g) < 18 || typeof g.loyaltyTrialDay !== 'undefined' || typeof g.sick !== 'undefined') {
             return false;
         }
         const origin = (g.history ?? []).find(function (h) {

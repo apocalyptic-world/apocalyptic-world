@@ -95,7 +95,7 @@ setup.photoStudio = {
         const guests = variables().guests ?? [];
         const out = [];
         guests.forEach((g, i) => {
-            if (!g || g.gender !== 0 || !(g.likesGuys ?? false) || (g.relationship ?? 0) < this.MIN_REL) return;
+            if (!g || g.gender !== setup.GENDER.WOMAN || !(g.likesGuys ?? false) || (g.relationship ?? 0) < this.MIN_REL) return;
             if (typeof g.sick !== 'undefined' || g.location === 'school' || (g.traits ?? []).includes('feral')) return;
             if (setup.isAtWork && setup.isAtWork(g, variables().weather)) return;
             if (g.chastityBelt === true || !setup.Tangle.eligible(g) || this.photographed(g)) return;

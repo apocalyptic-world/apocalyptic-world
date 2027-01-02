@@ -105,7 +105,7 @@ setup.noticeBoard = {
     /** Adult guests who can pin a note. who: 'women' (women and trans women), 'men' (men and trans men), or everyone */
     adultGuests: function (who) {
         return (variables().guests ?? []).filter(g => setup.getAge(g) >= 18 && !(g.traits ?? []).includes('feral')
-            && (!who || (who === 'men') === [1, 3].includes(g.gender ?? 0)));
+            && (!who || (who === 'men') === setup.gender.isMale(g)));
     },
 
     /** Adult feral guests: they can't write, but they can draw */
@@ -673,7 +673,7 @@ setup.noticeBoard = {
     fillText: function (text, req) {
         // the giver's pronouns; notes from before giverGender existed were all written by women
         const p = { gender: req.giverGender ?? 0 };
-        const self = [1, 3].includes(p.gender) ? 'himself' : 'herself';
+        const self = setup.gender.isMale(p) ? 'himself' : 'herself';
         return (text ?? '').replace(/%G%/g, req.giverName ?? 'her').replace(/%A%/g, req.giverName ?? '').replace(/%B%/g, req.otherName ?? '')
             .replace(/%S%/g, req.settlementName ?? 'the settlement').replace(/%ITEM%/g, req.data?.item ? this.itemName(req.data.item).toLowerCase() : '')
             .replace(/%They%/g, setup.pronounceWhat(p, true)).replace(/%they%/g, setup.pronounceWhat(p))

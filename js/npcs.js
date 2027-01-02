@@ -286,6 +286,6 @@ setup.getRandomPersonIds = function (persons, limit = 2) {
 
 /** Up to limit distinct random positions in persons of adult women. */
 setup.getRandomPersonIdsGirls = function (persons, limit = 2) {
-    const isAdultWoman = i => persons[i] && !persons[i].gender && setup.getAge(persons[i]) >= 18;
+    const isAdultWoman = i => persons[i] && setup.gender.isCisWoman(persons[i]) && setup.getAge(persons[i]) >= 18;
     return setup.npcs.pick(Array.isArray(persons) ? persons.map((_, i) => i) : [], limit, isAdultWoman);
 };
