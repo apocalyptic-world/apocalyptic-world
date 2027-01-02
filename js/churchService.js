@@ -39,8 +39,7 @@ setup.churchService = {
 
     /** Who a nun's care reaches: the guests, and the slaves too if the policy allows */
     served: function () {
-        const v = variables();
-        return (v.guests ?? []).concat(this.servesSlaves() ? v.slaves ?? [] : []);
+        return setup.npcs.all({ slaves: this.servesSlaves() });
     },
 
     introDue: function () {

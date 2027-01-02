@@ -23,11 +23,12 @@ setup.sexActs = (function () {
         'VaginalCreampie', 'AssCreampie', 'PussyFingering', 'PussyFisting', 'AssFingering', 'AssFisting',
         'DoublePenetrationAssVagina', 'DoublePenetrationVagina', 'DoublePenetrationAss',
         'BlowJob', 'LickPussy', 'EatAss', 'DeepThroatCock', 'PussyFucked', 'AssFucked', 'PussyDildo', 'AssDildo',
-        'Grind', 'CumInMouth', 'CumFacial', 'CumTits', 'CumStomach', 'CumPussy', 'CumAss', 'CumBack', 'NippleLick'
+        'Grind', 'CumInMouth', 'CumFacial', 'CumTits', 'CumStomach', 'CumPussy', 'CumAss', 'CumBack', 'NippleLick',
+        'AssSpanked', 'Choked'
     ].map(name => 'received' + name);
     const GIVEN = [
         'FuckAss', 'FuckPussy', 'BlowJob', 'LickPussy', 'EatAss', 'DeepThroatCock',
-        'HandJob', 'TitJob', 'FootJob', 'AssJob', 'Grind', 'NippleLick'
+        'HandJob', 'TitJob', 'FootJob', 'AssJob', 'Grind', 'NippleLick', 'SpankAss', 'Choke'
     ].map(name => 'given' + name);
     /** Acts where both partners give and receive at the same time: recorded the same way on both. */
     const MUTUAL = ['SixtyNine'].map(name => 'mutual' + name);
@@ -218,6 +219,14 @@ setup.sexActs = (function () {
             record(active, passive, 'givenGrind', 'receivedGrind');
         },
 
+        /* rough play (js/roughSex.js): anyone can do or receive it */
+        spanks: function (active, passive) {
+            record(active, passive, 'givenSpankAss', 'receivedAssSpanked');
+        },
+        chokes: function (active, passive) {
+            record(active, passive, 'givenChoke', 'receivedChoked');
+        },
+
         /* both at once: no active or passive, anyone can (everyone has a cock, a strap-on or a pussy) */
         sixtyNine: function (partner1, partner2) {
             record(partner1, partner2, 'mutualSixtyNine', 'mutualSixtyNine');
@@ -291,6 +300,8 @@ setup.sexActs = (function () {
         assjob: (mc, npc) => acts.givesAssJob(npc, mc),
         grind: (mc, npc) => acts.grinds(npc, mc),
         nipple_lick: (mc, npc) => acts.licksNipples(mc, npc),
+        spank: (mc, npc) => acts.spanks(mc, npc),
+        choke: (mc, npc) => acts.chokes(mc, npc),
         cum_in_pussy: (mc, npc) => acts.cumsInPussy(mc, npc),
         cum_in_ass: (mc, npc) => acts.cumsInAss(mc, npc),
         cum_in_mouth: (mc, npc) => acts.cumsInMouth(mc, npc),
@@ -314,6 +325,9 @@ setup.sexActs = (function () {
         'cum_in_pussy', 'cum_in_ass', 'cum_in_mouth', 'cum_in_throat', 'cum_throat', 'cum_on_face', 'cum_on_tits',
         'cum_on_stomach', 'grind_cum', 'cum_on_pussy', 'cum_on_ass', 'assjob_cum', 'cum_on_back'
     ]);
+    /** Counted on every click like the finishes: finishes, and each spank or choke (js/roughSex.js), its own event too
+        (a choke escalates with every use). */
+    const PER_CLICK = new Set([...FINISHES, 'spank', 'choke']);
 
     /** Group scene stat categories (the stats / stats2 / stats3 of the threesome and foursome actions). */
     const MC_SCENE_CATEGORIES = {
@@ -322,6 +336,9 @@ setup.sexActs = (function () {
         pussy: (mc, npc) => acts.fucksPussy(mc, npc),
         anal: (mc, npc) => acts.fucksAss(mc, npc)
     };
+
+    /** Group scene actions whose stat category is only the experience they give: fingers or a fist, not the MC's cock. */
+    const HAND_ACTIONS = ['anal_fingering', 'anal_fisting'];
 
     /** Group scene actions that need more than their stat categories: key → acts between the MC and girls [1, 2(, 3)]. */
     const GROUP_SCENE_ACTIONS = {
@@ -339,6 +356,15 @@ setup.sexActs = (function () {
             }
         }
     };
+
+    /** Group scene endings that reach more than girl 1, as the scene texts tell them (Texts/female/threesome.js, foursome.js,
+        Texts/transfemale). Every other ending is the MC's on girl 1 alone. */
+    const SHARED_FINISHES = {
+        threesome: ['cum_in_mouth', 'cum_on_face', 'cum_on_tits', 'cum_on_stomach', 'cum_on_back'],
+        foursome: ['cum_on_face', 'cum_on_stomach']
+    };
+    /** With a man as girl 2 ('threesome_m_…': "%name2% and you cum …"), he finishes on girl 1 too. */
+    const FINISHES_WITH_MAN = ['cum_in_ass', 'cum_in_mouth', 'cum_on_ass', 'cum_on_back', 'cum_on_face', 'cum_on_stomach', 'cum_on_tits'];
 
     /** Mistress scene action keys (views/npc/fuck/mistress/fuck.tw) → acts between the mistress and the slave. */
     const MISTRESS_SCENE_ACTIONS = {
@@ -456,22 +482,62 @@ setup.sexActs = (function () {
             delete variables().sexRate;
         },
 
-        /** Records a one-on-one scene action ($sexAction) between the MC and npc: once per scene, except finishes
-            (FINISHES), which count once per click (history turn). */
+        /** Records a one-on-one scene action ($sexAction) between the MC and npc: once per scene, except finishes and
+            rough play (PER_CLICK), which count once per click (history turn). */
         mcSceneAction: function (actionKey, npc) {
             const recordIt = MC_SCENE_ACTIONS[actionKey];
             if (!recordIt) {
                 return;
             }
-            if (FINISHES.has(actionKey)) {
+            if (PER_CLICK.has(actionKey)) {
                 onceThisTurn(npc, actionKey, () => recordIt(variables().player, npc));
             } else {
                 onceThisScene(npc, actionKey, () => recordIt(variables().player, npc));
             }
         },
 
-        /** Records a group scene stat category ('bj', 'dp', 'pussy', 'anal') between the MC and npc, once per scene. */
-        mcSceneCategory: function (category, npc) {
+        /** Records a finish (FINISHES) of another partner in the MC's group scene, on npc: once per click, like the MC's. */
+        partnerFinish: function (actionKey, partner, npc) {
+            if (FINISHES.has(actionKey)) {
+                onceThisTurn(npc, actionKey + ':by:' + (partner?.id ?? partner?.name), () => MC_SCENE_ACTIONS[actionKey](partner, npc));
+            }
+        },
+
+        /** Records what npc does or gets with another partner in the MC's group scene ('bj', 'dp', 'pussy',
+            'anal'), once per scene. Counts nothing
+            when partner has no cock or strap-on. */
+        partnerSceneCategory: function (category, partner, npc) {
+            const recordIt = MC_SCENE_CATEGORIES[category];
+            if (recordIt && canPenetrate(partner)) {
+                onceThisScene(npc, 'category:' + category + ':by:' + (partner?.id ?? partner?.name), () => recordIt(partner, npc));
+            }
+        },
+
+        /** Records a threesome / foursome ending ($sexAction) on everyone it reaches: girls = [1, 2(, 3)]. Anything that is
+            no ending is ignored, and so is 'double_cum': the scene records it, as it depends on who is where. */
+        groupSceneFinish: function (actionKey, ...girls) {
+            if (actionKey === 'triple_facial') {
+                girls.forEach(girl => this.mcSceneAction('cum_on_face', girl));
+                return;
+            }
+            if (!FINISHES.has(actionKey)) {
+                return;
+            }
+            this.mcSceneAction(actionKey, girls[0]);
+            if (girls.length === 2 && girls[1]?.gender === 1) {
+                if (FINISHES_WITH_MAN.includes(actionKey)) this.partnerFinish(actionKey, girls[1], girls[0]);
+            } else if (SHARED_FINISHES[girls.length === 2 ? 'threesome' : 'foursome'].includes(actionKey)) {
+                girls.slice(1).forEach(girl => this.mcSceneAction(actionKey, girl));
+            }
+        },
+
+        /** Records a group scene stat category ('bj', 'dp', 'pussy', 'anal') between the MC and npc, once per scene.
+            actionKey: the scene action it belongs to; fingering and fisting are recorded as such (HAND_ACTIONS). */
+        mcSceneCategory: function (category, npc, actionKey) {
+            if (HAND_ACTIONS.includes(actionKey)) {
+                this.mcSceneAction(actionKey, npc);
+                return;
+            }
             const recordIt = MC_SCENE_CATEGORIES[category];
             if (recordIt) {
                 onceThisScene(npc, 'category:' + category, () => recordIt(variables().player, npc));

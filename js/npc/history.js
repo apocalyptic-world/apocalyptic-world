@@ -18,8 +18,8 @@ Object.assign(setup.npc ??= {}, {
 		const day = 'Day ' + entry.day + ': ';
 		const withName = !entry.with ? ''
 			: entry.with === 'mc' ? (variables().playerName ?? 'you')
-			: (setup.npc.findById(entry.with)?.name ?? 'someone');
-		const byName = entry.by ? (setup.npc.findById(entry.by)?.name ?? null) : null;
+			: (setup.npcs.byId(entry.with)?.name ?? 'someone');
+		const byName = entry.by ? (setup.npcs.byId(entry.by)?.name ?? null) : null;
 		switch (entry.event) {
 			case 'virgin_lost':      return day + 'Lost virginity' + (withName ? ' to ' + withName : '');
 			case 'married':          return day + 'Married ' + (withName || 'someone');
@@ -33,7 +33,7 @@ Object.assign(setup.npc ??= {}, {
 			case 'taken_in':         return day + 'Taken in' + (byName ? ' by ' + byName : '') + (entry.place ? ' from ' + entry.place : '');
 			case 'born': {
 				// motherName/place: mothers who live elsewhere (settlement leaders) can't be looked up by id
-				const mother = (entry.mother ? setup.npc.findById(entry.mother)?.name : null) ?? entry.motherName;
+				const mother = (entry.mother ? setup.npcs.byId(entry.mother)?.name : null) ?? entry.motherName;
 				return day + 'Born' + (mother ? ' to ' + mother : '') + (entry.place ? ' in ' + entry.place : '');
 			}
 			case 'tribute_accepted': return day + 'Accepted as tribute from ' + (entry.place ?? 'a settlement');

@@ -31,7 +31,8 @@
 	<</link>>
 <</if>>
 
-<<if ($tmpGirl.traits ?? []).includes('masochist') && setup.NpcInHome($tmpGirl)>>
+/* Not when she's already down there (Invite to the basement): plain "Fuck her" happens in the basement then */
+<<if ($tmpGirl.traits ?? []).includes('masochist') && setup.NpcInHome($tmpGirl) && !($tmpGirl.basementVoluntary ?? false) && $tmpGirl.location !== 'basement'>>
 	<<set _linkBasement = 'In the basement'>>
 	<<link `_linkBasement`>>
 		<<set $tmpGirlViewBack = 'NPC view - guest'>>
@@ -56,7 +57,7 @@
 		<<set $tmpGirlViewBack = 'NPC view - guest'>>
 		<<script>>
 			var _tscLocLabels = { church: 'Church', hospital: 'Hospital', bathhouse: 'Bathhouse', school: 'Night school' };
-			var _tscLabel = _tscLocLabels[State.variables.tmpGirl && State.variables.tmpGirl.location] || 'Guesthouse';
+			var _tscLabel = setup.spouseRoom.inBedroom(State.variables.tmpGirl) ? 'Bedroom' : (_tscLocLabels[State.variables.tmpGirl && State.variables.tmpGirl.location] || 'Guesthouse');
 			Dialog.setup(_tscLabel + " - Ask for threesome", "Guesthouse - Ask for threesome");
 			Dialog.wiki(Story.get("Guesthouse - Ask for threesome choose").processText());
 			Dialog.open();
@@ -66,7 +67,11 @@
 
 /* The foursome scene is written for women only (foursome_ff_ texts and images), so the lead must be a cis woman too */
 <<if $tmpGirl.gender === 0 && (setup.NpcInHome($tmpGirl) || _atNightSchool)>>
-	<<if _atNightSchool>>
+	<<if setup.spouseRoom.inBedroom($tmpGirl)>>
+		/* a wife in the MC's room: who's around depends on the hour (setup.spouseRoom.bedroomPool) */
+		<<set _fsPool = setup.spouseRoom.bedroomPool($tmpGirl, _charactersInLocation)>>
+		<<set _eligibleForFoursome = _fsPool.guests.map(i => $guests[i]).concat(_fsPool.chars.map(k => $characters[k])).filter(n => n && n.gender === 0 && (n.likesGuys ?? true) && (n.horny ?? 0) >= 20 && setup.getAge(n) >= 18)>>
+	<<elseif _atNightSchool>>
 		<<set _eligibleForFoursome = setup.eveningSchool.classmates($tmpGirl).filter(e => e.npc.gender === 0 && (e.npc.likesGuys ?? true) && (e.npc.horny ?? 0) >= 20)>>
 	<<elseif ($tmpGirl.basementVoluntary ?? false)>>
 		<<set _eligibleForFoursome = []>>

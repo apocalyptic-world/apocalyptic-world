@@ -27,9 +27,8 @@
 
 				if (!idA || !idB || idA === idB) return;
 
-				var guests = variables().guests ?? [];
-				var npcA = guests.find(function(g) { return g.id === idA; });
-				var npcB = guests.find(function(g) { return g.id === idB; });
+				var npcA = setup.npcs.byId(idA, 'guest');
+				var npcB = setup.npcs.byId(idB, 'guest');
 
 				if (!npcA || !npcB) return;
 
@@ -56,8 +55,7 @@
 			var idA = selA.value;
 			var idB = selB.value;
 			if (!idA || !idB || idA === idB) return;
-			var guests = variables().guests ?? [];
-			var npcA = guests.find(function(g) { return g.id === idA; });
+			var npcA = setup.npcs.byId(idA, 'guest');
 			inp.value = npcA ? (((npcA.relationshipBetween || {}).stats || {})[idB] ?? 0) : 0;
 		};
 

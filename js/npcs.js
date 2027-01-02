@@ -1,8 +1,68 @@
 /**
  * NPC list helpers. Kept free of SugarCube globals (no variables(), State, random() or $lists inside):
- * callers pass the lists in.
+ * callers pass the lists in. The exceptions are the lookups (byId, all, listOf) and mcAttraction, which read the
+ * story variables.
  */
 setup.npcs = setup.npcs ?? {};
+
+/**
+ * The NPC with this id: guest, slave, nursery child, character (dead ones too) or the MC ('mc'); null when there is
+ * nobody. It is the NPC in the list, not a copy, so changes to it are kept. Same search as setup.getNpcById, but a
+ * missing id and a character not met yet (a placeholder without a name) give null.
+ * list: look only among the 'guest', 'slave' or 'nursery' NPCs, for "is she (still) a guest?".
+ *
+ *   setup.npcs.byId($forestTollEvent.npcId)
+ *   setup.npcs.byId($tmpGirl.id, 'slave') !== null
+ */
+setup.npcs.byId = function (id, list = null) {
+    const lists = { guest: 'guests', slave: 'slaves', nursery: 'nursery' };
+    if (list !== null && !Object.hasOwn(lists, list)) {
+        throw new Error('setup.npcs.byId: unknown list "' + list + '"');
+    }
+    if (id === undefined || id === null || id === '') {
+        return null;
+    }
+    if (list !== null) {
+        return (variables()[lists[list]] ?? []).find(npc => npc?.id === id) ?? null;
+    }
+    const npc = setup.getNpcById(id);
+    return npc && (id === 'mc' || npc.name) ? npc : null;
+};
+
+/**
+ * A new array with everyone in the chosen lists: guests and slaves unless told otherwise. Characters are left out by
+ * default because the story depends on them: don't include them where someone may leave, die or be sold. Only living
+ * characters the MC has met are returned.
+ *
+ *   setup.npcs.all()                                      // guests and slaves
+ *   setup.npcs.all({ slaves: false, characters: true })   // guests and characters
+ */
+setup.npcs.all = function ({ guests = true, slaves = true, nursery = false, characters = false } = {}) {
+    const v = variables();
+    return [
+        ...(guests ? v.guests ?? [] : []),
+        ...(slaves ? v.slaves ?? [] : []),
+        ...(nursery ? v.nursery ?? [] : []),
+        ...(characters ? Object.values(v.characters ?? {}).filter(c => setup.npc.isLivingCharacter(c)) : [])
+    ].filter(Boolean);
+};
+
+/**
+ * Where an NPC lives: 'guest', 'slave', 'nursery' or 'character' (dead ones too); null for anyone else (the MC,
+ * strangers, characters not met yet). Goes by id, so a copy such as $tmpGirl works; also takes the id itself.
+ */
+setup.npcs.listOf = function (npcOrId) {
+    const npc = setup.npcs.byId(npcOrId !== null && typeof npcOrId === 'object' ? npcOrId.id : npcOrId);
+    if (!npc) {
+        return null;
+    }
+    const v = variables();
+    if ((v.guests ?? []).includes(npc)) return 'guest';
+    if ((v.slaves ?? []).includes(npc)) return 'slave';
+    if ((v.nursery ?? []).includes(npc)) return 'nursery';
+    if (Object.values(v.characters ?? {}).includes(npc)) return 'character';
+    return null;
+};
 
 /**
  * Up to n distinct random items from list, optionally only those passing filter. Never mutates list, never loops

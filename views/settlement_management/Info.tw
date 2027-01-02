@@ -48,7 +48,7 @@
 	return '<span class="glyph" data-balloon-length="medium" data-balloon-pos="right" aria-label="' + names.join(', ').replace(/\x22/g, '&quot;') + '">' + names.length + '</span>';
 }>>
 
-<<for _statsNpcI, _statsNpc range ($guests ?? []).concat($slaves ?? []).concat($nursery ?? [])>>
+<<for _statsNpcI, _statsNpc range setup.npcs.all({ nursery: true })>>
 	<<if _statsNpc.assignedTo>>
 		<<set _job = _statsNpc.assignedTo>>
 	<<elseif _companionGuests.has(_statsNpc.id)>>

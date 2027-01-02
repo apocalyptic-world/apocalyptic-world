@@ -162,8 +162,7 @@ Object.assign(setup.npc ??= {}, {
 			return this.mcNameUC(variables().mcNameWife ?? player.name)
 		}
 
-		const slaves = variables().slaves ?? [];
-		if (slaves.some(s => s.id === npc.id)) {
+		if (setup.npcs.byId(npc.id, 'slave') !== null) {
 	        return this.mcNameUC(variables().mcNameSlave ?? 'master');
 		}
 
@@ -171,8 +170,7 @@ Object.assign(setup.npc ??= {}, {
 			return this.mcNameUC(variables().mcNameSub ?? 'sir');
 		}
 
-		const guests = variables().guests ?? [];
-		if (guests.some(g => g.id === npc.id)) {
+		if (setup.npcs.byId(npc.id, 'guest') !== null) {
 			return this.mcNameUC(variables().mcNameGuest ?? player.name)
 		}
 
@@ -187,7 +185,7 @@ Object.assign(setup.npc ??= {}, {
 		const name2id = {}; // {name}[ids...]
 		const number  = new Map; // number{id} = number for that name
 
-        const persons = [variables().player].concat((Object.values(variables().characters ?? {})), (variables().slaves ?? [], variables().guests ?? []), (variables().nursery ?? []));
+        const persons = [variables().player].concat((Object.values(variables().characters ?? {})), setup.npcs.all({ nursery: true }));
 		for (const person of persons) {
 			name2id[person.name] ??= [];
 			name2id[person.name].push(person.id);
@@ -202,13 +200,9 @@ Object.assign(setup.npc ??= {}, {
 		return number;
 	},
 
-	/* Find any NPC across all collections by their id */
+	/* Old name of setup.npcs.byId, kept for runtime-loaded scripts (js/actions.js, packs/) */
 	findById: function(id) {
-		const v = variables();
-		for (const npc of (v.slaves ?? [])) { if (npc.id === id) return npc; }
-		for (const key in (v.guests ?? {}))      { if (v.guests[key].id === id)      return v.guests[key]; }
-		for (const key in (v.characters ?? {}))  { if (v.characters[key].id === id)  return v.characters[key]; }
-		return null;
+		return setup.npcs.byId(id);
 	},
 
 	/* $characters holds placeholder entries before they are met, and dead Characters stay listed */

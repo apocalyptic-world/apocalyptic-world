@@ -90,9 +90,11 @@
             <<goto `passage()`>>
         <</link>>
     <</if>>
-    <<if ['pussy_b_anal'].includes($sexAction) && $tmpGirl2.gender === 1>>
+    <<if ['pussy_b_anal', 'anal_b_pussy'].includes($sexAction) && $tmpGirl2.gender === 1>>
         <<link 'Double cum'>>
             <<horny_reset>>
+            /* each cums where he already is: the MC in her ass and the other man in her pussy, or the other way around */
+            <<set $doubleCumMcInAss = $sexAction === 'anal_b_pussy'>>
             <<set $sexAction = 'double_cum'>>
             <<goto `passage()`>>
         <</link>>
@@ -148,7 +150,7 @@
     <</if>>
 
     <<link 'End'>>
-	    <<unset $sexAction>>
+	    <<unset $sexAction, $doubleCumMcInAss>>
 	    <<run setup.lactation.sceneEnd()>>
         <<if typeof $tmpGirl2 !== 'undefined'>>
             <<if typeof $slaveId2 !== 'undefined'>><<set $slaves[$slaveId2] = $tmpGirl2>>

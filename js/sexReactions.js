@@ -6,7 +6,8 @@
  *   when(npc, V)  condition (V = story variables); may roll its own setup.percentageChance
  *   chance        percent roll, only made when `when` is true
  *   lines         one is picked at random; %mcName% / %McName% become setup.npc.mcName(npc) (capitalised),
- *                 %husband% her watching husband's name (husbandWatching branches)
+ *                 %husband% her watching husband's name (husbandWatching branches), %wife% the name of one of his
+ *                 watching wives (wifeWatching branches)
  *   branches      a nested list, same rules (nothing applies: no reaction)
  *   use           the branches of another action (sn: half bj, half pussy_lick)
  * Actions that say the same as another one are in ALIASES ('_fisting', '_cum_oral', … are shared by several actions).
@@ -54,6 +55,16 @@ setup.sexReactions = {
 		return !!setup.cuckReactions.watcher(npc);
 	},
 
+	/** One of his wives is watching this scene */
+	wifeWatching(npc) {
+		return setup.cuckReactions.watchingWives(npc).length > 0;
+	},
+
+	/** He has a living wife and none of his wives is watching: "she can't know" lines */
+	wifeUnaware(npc) {
+		return (npc.family?.wives ?? []).some(id => id !== 'mc' && !setup.npc.isSpouseLost(id)) && !this.wifeWatching(npc);
+	},
+
 	/** A reaction line for npc after action ('generic' when the action has none), or '' when no branch applies. */
 	line(npc, action, V = variables()) {
 		const key = this.has(action) ? (this.ALIASES[action] ?? action) : 'generic';
@@ -63,7 +74,8 @@ setup.sexReactions = {
 		return lines[Math.floor(Math.random() * lines.length)]
 			.replace(/%McName%/g, setup.npc.mcName(npc, true))
 			.replace(/%mcName%/g, setup.npc.mcName(npc, false))
-			.replace(/%husband%/g, () => setup.cuckReactions.watcher(npc)?.name ?? 'him');
+			.replace(/%husband%/g, () => setup.cuckReactions.watcher(npc)?.name ?? 'him')
+			.replace(/%wife%/g, () => setup.cuckReactions.watchingWives(npc)[0]?.name ?? 'her');
 	},
 
 	/** What she says when the act is her turn-off (setup.turnOns.dislikes), instead of the lines in REACTIONS. */
@@ -337,6 +349,16 @@ setup.sexReactions = {
 					"Mmmhh, %mcName%...  My husband doesn't even know I like this...  you figured it out immediately.",
 					"Ahh, %mcName%...  He'd never dare...  That's the difference between you two right there.",
 					"*whispering* He doesn't get this from me...  but I can't say no to you, %mcName%..."
+				] },
+				{ when: npc => setup.sexReactions.wifeWatching(npc), chance: 50, lines: [
+					"*glancing at %wife%* Now you know what I've been missing, honey...",
+					"Mmmhh, %mcName%...  She's staring...  *pushing back* let her.",
+					"*gasping* Don't look so shocked, %wife%...  It feels incredible."
+				] },
+				{ when: npc => setup.sexReactions.wifeUnaware(npc), chance: 40, lines: [
+					"*gasping* My wife thinks I'm out fixing the fence, %mcName%...",
+					"Ahh, %mcName%...  She can't give me this...  nobody else can.",
+					"*through his teeth* If she asks why I'm limping...  I fell.  Mmmhh..."
 				] },
 				{ when: npc => (npc.pregnancy ?? 0) >= 8, chance: 35, lines: [
 					"*carefully* My pussy needs a little break right now...  this is my gift to you in the meantime, %mcName%.",
@@ -741,6 +763,16 @@ setup.sexReactions = {
 				"*kissing up the shaft* You taste different from him, %mcName%...  Better...",
 				"Mmmhh, %mcName%...  This is the most honest thing I've done all week..."
 			] },
+			{ when: npc => setup.sexReactions.wifeWatching(npc), chance: 50, lines: [
+				"*pulling off to look at %wife%* Taking notes, honey?",
+				"*muffled, eyes on %wife%* Mmmhh...  *popping off* Now I know why you like doing this.",
+				"Mmm, %mcName%...  *glancing sideways* She can't take her eyes off us."
+			] },
+			{ when: npc => setup.sexReactions.wifeUnaware(npc), chance: 40, lines: [
+				"*muffled* Mmmhh, %mcName%...  My wife must never hear about this.",
+				"*wiping his mouth* I kissed her goodbye an hour ago, %mcName%...  and now look at me.",
+				"Mmm, %mcName%...  I think about this when I'm lying next to her."
+			] },
 			{ when: npc => setup.companions.has(npc), chance: 35, lines: [
 				"*muffled* Mmmhh, %mcName%...  After a rough run I've thought about doing this for you.  So let me.",
 				"Mmm, %mcName%...  You fight for me out there.  I'll do this for you in here.",
@@ -871,6 +903,14 @@ setup.sexReactions = {
 				"*muffled* Gulck! Nng, %mcName%...  I'm doing things with you my husband doesn't even know exist...",
 				"Mmmmhh, %mcName%!  He'd never dare, but you go right to the edge..."
 			] },
+			{ when: npc => setup.sexReactions.wifeWatching(npc), chance: 50, lines: [
+				"*muffled, eyes watering, looking at %wife%* Gulck...  *gasp* ...Bet you didn't know I could do that.",
+				"*catching his breath* She's watching me take all of you, %mcName%...  Again."
+			] },
+			{ when: npc => setup.sexReactions.wifeUnaware(npc), chance: 40, lines: [
+				"*muffled* Gulck! Nng...  *gasp* My wife would faint if she saw this, %mcName%...",
+				"*hoarse* I'll have to tell her I'm catching a cold, %mcName%...  *going back down*"
+			] },
 			{ when: npc => setup.companions.has(npc), chance: 35, lines: [
 				"*muffled* Nng, %mcName%...  Out in the wastes you push every limit.  In here you push mine.",
 				"Mmmmhh, %mcName%!  You never ask for less than everything out there — good thing I can give it in here too..."
@@ -903,6 +943,16 @@ setup.sexReactions = {
 				"*moaning softly* %McName%...  I feel passion in your lips that I can never find at home...",
 				"Mmmmhh, %mcName%...  I know it's wrong, but I don't want to stop...",
 				"*pulling away slightly* ...I'm sorry...  *leaning back in* ...no I'm not."
+			] },
+			{ when: npc => setup.sexReactions.wifeWatching(npc), chance: 50, lines: [
+				"*breaking the kiss to glance at %wife%* She's watching us, %mcName%...  *pulling you back in* Let her.",
+				"Mmmm, %mcName%...  *whispering* I can feel her eyes on us.",
+				"*breathless* Sorry, %wife%...  *kissing you again* no, I'm not."
+			] },
+			{ when: npc => setup.sexReactions.wifeUnaware(npc), chance: 40, lines: [
+				"*whispering* I shouldn't, %mcName%...  I have a wife...  *kissing you harder*",
+				"Mmmm, %mcName%...  It's never like this at home.",
+				"*resting his forehead on yours* She can't find out about us, %mcName%."
 			] },
 			{ when: npc => setup.companions.has(npc), chance: 35, lines: [
 				"*softly* Out there you're the person I trust most.  In here...  *kissing you again* ...I think that's still true, %mcName%.",
@@ -997,6 +1047,14 @@ setup.sexReactions = {
 				"Does that feel good through there, %mcName%?  I wish I could see your face right now...",
 				"*squeezing gently* The way it twitches when I grip it...  beautiful..."
 			] },
+			{ when: npc => setup.sexReactions.wifeWatching(npc), chance: 50, lines: [
+				"*stroking, eyes on %wife%* See how thick he is, honey?",
+				"Mmm, %mcName%...  *glancing sideways* She's watching my hand.  Should I slow down for her?"
+			] },
+			{ when: npc => setup.sexReactions.wifeUnaware(npc), chance: 40, lines: [
+				"*stroking* With my wedding ring on, too...  I'm a terrible husband, %mcName%.",
+				"Mmm, so hard, %mcName%...  My wife has no idea what these hands get up to."
+			] },
 			{ lines: [
 				"Does that feel good, %mcName%..?",
 				"*bites her lip* Wow...You're so big, %mcName%. ",
@@ -1054,6 +1112,14 @@ setup.sexReactions = {
 		],
 
 		anal_reverse: [
+			{ when: npc => setup.sexReactions.wifeWatching(npc), chance: 50, lines: [
+				"*thrusting, eyes on %wife%* You're next, honey...",
+				"Nngh, %mcName%...  She's watching me fuck you...  I'd better make it good."
+			] },
+			{ when: npc => setup.sexReactions.wifeUnaware(npc), chance: 40, lines: [
+				"*thrusting* I told my wife I'd be home early, %mcName%...  Nngh, she can wait.",
+				"Ahh, so tight, %mcName%...  She'd never believe this if I told her."
+			] },
 			{ when: npc => (npc.traits ?? []).includes('sadistic'), chance: 60, lines: [
 				"Yeah, take it, %mcName%. Take it like a bitch!",
 				"*Spank* Your ass is mine, %mcName%...",
@@ -1077,6 +1143,14 @@ setup.sexReactions = {
 		],
 
 		bj_reverse: [
+			{ when: npc => setup.sexReactions.wifeWatching(npc), chance: 50, lines: [
+				"*looking at %wife%* Watch how he does it, honey...  mmmhh...",
+				"Ahh, %mcName%...  She's watching you suck me...  don't stop..."
+			] },
+			{ when: npc => setup.sexReactions.wifeUnaware(npc), chance: 40, lines: [
+				"Ahh, %mcName%...  You're better at this than my wife...  don't ever tell her that.",
+				"*gripping your hair* She never does it like this, %mcName%..."
+			] },
 			{ when: npc => (npc.traits ?? []).includes('sadistic'), chance: 60, lines: [
 				"Yeah, suck it, %mcName%. Suck it like a bitch!",
 				"Enough talking, %mcName%.  Use that mouth for what it's good for!",
@@ -1207,6 +1281,14 @@ setup.sexReactions = {
 				"*gasping* Through the wall, deep inside me...  I can feel you throbbing, %mcName%...",
 				"Mmmhh...  You filled my ass perfectly through this hole, %mcName%, I can feel every drop...",
 				"*trembling* The wall between us doesn't stop me from feeling every pulse, %mcName%..."
+			] },
+			{ when: npc => setup.sexReactions.wifeWatching(npc), chance: 50, lines: [
+				"*shivering, looking at %wife%* He filled me up, honey...  right in front of you.",
+				"Ahh, %mcName%...  %wife% saw everything...  *grinning weakly* good."
+			] },
+			{ when: npc => setup.sexReactions.wifeUnaware(npc), chance: 40, lines: [
+				"*gasping* I'm going home to my wife with you still inside me, %mcName%...",
+				"Ahh, %mcName%...  She can never find out how much I like this..."
 			] },
 			{ lines: [
 				"*gasps* You came so deep inside me, %mcName%!",

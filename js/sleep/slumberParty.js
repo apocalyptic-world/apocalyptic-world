@@ -32,9 +32,8 @@ setup.slumberParty = {
 
     /** Call before the nightly NPC loops. */
     beginNight: function () {
-        const v = variables();
         this.drunk = {};
-        for (const npc of (v.slaves ?? []).concat(v.guests ?? [])) {
+        for (const npc of setup.npcs.all()) {
             this.drunk[npc.id] = npc.drunk ?? 0;
         }
     },

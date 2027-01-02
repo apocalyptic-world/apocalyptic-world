@@ -22,8 +22,7 @@ setup.fever.COOLDOWN_DAYS    = 30;
 
 /** Everyone who can catch it: guests and basement NPCs old enough to be up and about. */
 setup.fever.pool = function () {
-    const v = variables();
-    return (v.guests ?? []).concat(v.slaves ?? []).filter(function (n) {
+    return setup.npcs.all().filter(function (n) {
         return setup.getAge(n) >= 5;
     });
 };

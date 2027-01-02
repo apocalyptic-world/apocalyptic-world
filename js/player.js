@@ -44,7 +44,7 @@ setup.player = {
         if (!meeting || npc?.id == null || meeting.npcId !== npc.id) {
             return null;
         }
-        const settled = [v.guests, v.slaves, v.nursery].some(list => (list ?? []).some(n => n?.id === npc.id));
+        const settled = ['guest', 'slave', 'nursery'].some(list => setup.npcs.byId(npc.id, list) !== null);
         return settled ? null : meeting;
     },
 

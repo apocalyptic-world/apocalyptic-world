@@ -79,17 +79,18 @@ setup.biCurious = {
     },
 
     /**
-     * The MC's threesome / foursome scenes, on every action: npcs = [$tmpGirl, $tmpGirl2, ...], climaxer = whoever climaxed
-     * on this action. Exposure counts once per scene for each of them, the climax once per scene. Returns the message lines.
+     * The MC's threesome / foursome scenes, on every action: npcs = [$tmpGirl, $tmpGirl2, ...], climaxers = whoever climaxed
+     * on this action (one npc or a list). Exposure counts once per scene for each of them, the climax once per scene. Returns the message lines.
      */
-    mcGroupScene: function (npcs, climaxer) {
+    mcGroupScene: function (npcs, climaxers) {
         const group = npcs.filter(Boolean);
         const everyone = [variables().player].concat(group);
+        const climaxed = [].concat(climaxers ?? []);
         const lines = [];
         for (const npc of group) {
             const id = npc.id ?? npc.name;
             if (this.onceThisScene(id + ':exposed')) lines.push(...this.expose(npc, everyone, false));
-            if (npc === climaxer && this.onceThisScene(id + ':climaxed')) {
+            if (climaxed.includes(npc) && this.onceThisScene(id + ':climaxed')) {
                 for (const gender of this.curiousAbout(npc, everyone)) lines.push(this.gain(npc, gender, this.CLIMAX));
             }
         }

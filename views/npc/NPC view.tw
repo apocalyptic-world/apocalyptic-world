@@ -212,7 +212,7 @@
 	<<if !$tmpGirl.offeredFood && $tmpGirl.location === 'basement'>>
 		<<set _linkName = 'Offer ' + _himOrHer + ' an extra food portion'>>
 		<<set _foodNeeded = 1>>
-		<<for _fi range ($guests ?? []).concat($slaves ?? []).concat($nursery ?? [])>>
+		<<for _fi range setup.npcs.all({ nursery: true })>>
 			<<if setup.getAge(_fi) >= 5>><<set _foodNeeded++>><</if>>
 		<</for>>
 		<<if $backpack.count('food') > _foodNeeded>>
